@@ -47,6 +47,9 @@ export const CONFIG = {
   /** Größe des Protokoll-Ausschnitts in der Würfeln-Ansicht */
   recentRolls: 8,
 
+  /** Eigene Optik der Inventar-Ansicht je Charakter-ID ('tech' = Technik-Look) */
+  inventoryTheme: { scoria: 'tech' } as Record<string, 'tech'>,
+
   limits: {
     nameLength: 40,
     playerLength: 40,
