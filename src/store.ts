@@ -1,0 +1,502 @@
+/**
+ * Zustand + alle Schreibwege. Jeder Schreibweg prüft Rolle/Besitz im Code,
+ * validiert die Daten und prüft die Metadata-Größe. (Client-seitige Sperre,
+ * Owlbear erzwingt das nicht serverseitig. Siehe README.)
+ */
+import { CONFIG, difficultyByKey } from './config';
+import { canReroll, evaluate, OUTCOME_LABEL, rollD100, type Outcome } from './dice';
+import { emptyCatalog, loadCatalog, lookupItem, nameKey, type Catalog } from './catalog';
+import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
+import {
+  CATS, KEY, applyUpdate, byteSize, checkSize, clampGold, clampInt, clampQty, clampSkillValue, decodeChar,
+  decodeCheck, decodeGroup, decodeLog, decodeLogEntry, defaultCheck, defaultTalents, encodeChar, encodeCheck,
+  encodeGroup, encodeLog, encodeLogEntry, makeId, sanitizeCat, sanitizeCharacter, sanitizeGroup, sanitizeSkills,
+  sanitizeText,
+  type Cat, type Character, type CatalogItem, type Check, type Group, type ImportResult, type LogEntry,
+} from './validate';
+
+export const ROLL_CHANNEL = `${CONFIG.namespace}/roll`;
+
+const collator = new Intl.Collator('de', { sensitivity: 'base', numeric: true });
+export const byName = (a: string, b: string) => collator.compare(a, b);
+
+/** Was nötig ist, um einen Wurf zu wiederholen (Geistesblitz) und das Ergebnis zu zeigen. */
+export interface LastRoll {
+  charId: string;
+  entry: LogEntry;
+  cat: Cat;
+  damage: string;
+  reroll: boolean;
+}
+
+interface RollSpec { label: string; value: number; cat: Cat; damage?: string }
+
+export interface Weapon { index: number; key: string; name: string; dice: number; damage: string }
+
+export class Store {
+  role: Role = 'PLAYER';
+  pid = '';
+  pname = '';
+  chars = new Map<string, Character>();
+  check: Check = defaultCheck();
+  log: LogEntry[] = [];
+  size = 0;
+  party: PartyMember[] = [];
+  viewId = '';
+  last: LastRoll | null = null;
+  group: Group = { gold: 0, items: [] };
+  groupExists = false;
+  catalog: Catalog = emptyCatalog();
+  ready = false;
+
+  private listeners = new Set<() => void>();
+
+  constructor(private b: Backend) {}
+
+  get backend() { return this.b; }
+  get isGM() { return this.role === 'GM'; }
+  get ratio() { return this.size / CONFIG.metadataLimitBytes; }
+
+  subscribe(fn: () => void) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  private emit() { this.listeners.forEach((f) => f()); }
+
+  async init() {
+    await this.b.ready();
+    [this.role, this.pid, this.pname] = await Promise.all([this.b.getRole(), this.b.getPlayerId(), this.b.getPlayerName()]);
+    // Katalog parallel laden; Fehler ergeben einen leeren Katalog (nur Namen)
+    const cat = loadCatalog(`${import.meta.env.BASE_URL}data/characters.json`).then((c) => { this.catalog = c; this.emit(); });
+    this.ingest(await this.b.getRoomMetadata());
+    this.b.onRoomMetadataChange((m) => this.ingest(m));
+    this.b.onBroadcast(ROLL_CHANNEL, (d) => this.onRollMessage(d));
+    this.party = await this.b.getParty().catch(() => []);
+    this.b.onPartyChange((p) => { this.party = p; this.emit(); });
+    this.ready = true;
+    this.emit();
+    await cat;
+  }
+
+  // ---------- Lesen ----------
+
+  private ingest(meta: Record<string, unknown>) {
+    const chars = new Map<string, Character>();
+    for (const [k, v] of Object.entries(meta)) {
+      if (!k.startsWith(KEY.charPrefix)) continue;
+      const c = decodeChar(k.slice(KEY.charPrefix.length), v);
+      if (c) chars.set(c.id, c);
+    }
+    this.chars = chars;
+    this.group = decodeGroup(meta[KEY.group]);
+    this.groupExists = KEY.group in meta;
+    this.check = decodeCheck(meta[KEY.check]);
+    this.log = decodeLog(meta[KEY.log]);
+    this.size = byteSize(meta);
+    if (!this.chars.has(this.viewId)) this.viewId = this.sortedChars()[0]?.id ?? '';
+    void this.syncMirror();
+    this.emit();
+  }
+
+  sortedChars(): Character[] {
+    return [...this.chars.values()].sort((a, b) => byName(a.name, b.name));
+  }
+
+  get owned(): Character | undefined {
+    return [...this.chars.values()].find((c) => c.owner === this.pid);
+  }
+
+  /** Charakter, der im Blatt angezeigt wird. */
+  get current(): Character | undefined {
+    return this.isGM ? this.chars.get(this.viewId) : this.owned;
+  }
+
+  /** Untertitel/Porträt: gespeicherter Wert, sonst aus dem Katalog. */
+  subtitleOf(c: Character): string { return c.subtitle || this.catalog.chars.get(c.id)?.subtitle || ''; }
+  portraitOf(c: Character): string { return c.portrait || this.catalog.chars.get(c.id)?.portrait || ''; }
+
+  itemInfo(key: string): CatalogItem | null { return lookupItem(this.catalog, key); }
+
+  /** Waffen = gehaltene Gegenstände mit Würfelwert im Katalog. */
+  weapons(c: Character): Weapon[] {
+    const out: Weapon[] = [];
+    c.items.forEach((it, index) => {
+      const info = this.itemInfo(it.key);
+      if (info && info.dice > 0) out.push({ index, key: it.key, name: info.name, dice: info.dice, damage: info.damage });
+    });
+    return out;
+  }
+
+  get canEditGroup(): boolean { return this.isGM || !!this.owned; }
+
+  unclaimed(): Character[] {
+    return this.sortedChars().filter((c) => !c.owner);
+  }
+
+  canEdit(id: string): boolean {
+    const c = this.chars.get(id);
+    return !!c && (this.isGM || (c.owner !== '' && c.owner === this.pid));
+  }
+
+  setView(id: string) {
+    if (this.chars.has(id)) { this.viewId = id; this.emit(); }
+  }
+
+  private lastMirror: string | null = null;
+  /** Spiegelt den Besitz (Quelle: Room-Metadata) in die Player-Metadata. */
+  private async syncMirror() {
+    if (this.isGM || !this.pid) return;
+    const want = this.owned?.id ?? '';
+    if (want === this.lastMirror) return;
+    this.lastMirror = want;
+    try { await this.b.setPlayerMetadata({ [KEY.playerChar]: want }); } catch { this.lastMirror = null; }
+  }
+
+  async refreshParty() {
+    this.party = await this.b.getParty().catch(() => []);
+    this.emit();
+  }
+
+  say(msg: string, variant: NotifyVariant = 'DEFAULT') {
+    void this.b.notify(msg, variant).catch(() => {});
+  }
+
+  // ---------- Schreiben ----------
+
+  /** Einziger Weg zu setRoomMetadata: prüft Größe, schreibt Teil-Update, aktualisiert den Zustand. */
+  private async write(update: Record<string, unknown>): Promise<boolean> {
+    const cur = await this.b.getRoomMetadata();
+    const c = checkSize(cur, update);
+    if (!c.ok) {
+      this.say(`Speicher voll (${c.size} von ${c.limit} Byte). Änderung abgelehnt.`, 'ERROR');
+      return false;
+    }
+    try {
+      await this.b.setRoomMetadata(update);
+    } catch {
+      this.say('Speichern fehlgeschlagen.', 'ERROR');
+      return false;
+    }
+    this.ingest(applyUpdate(cur, update));
+    return true;
+  }
+
+  private async fresh(id: string): Promise<Character | null> {
+    const meta = await this.b.getRoomMetadata();
+    return decodeChar(id, meta[KEY.char(id)]);
+  }
+
+  private deny(msg = 'Keine Berechtigung.') { this.say(msg, 'ERROR'); return false; }
+
+  /**
+   * Ändert einen Charakter. Spieler nur den eigenen, und nur LP, Credits, Geistesblitzpunkte,
+   * Fertigkeitswerte und Gegenstände (nicht Name, Porträt, Fertigkeitsliste, Begabungswerte, LP-Maximum).
+   */
+  async editChar(id: string, mutate: (c: Character) => void): Promise<boolean> {
+    if (!this.canEdit(id)) return this.deny();
+    const cur = await this.fresh(id);
+    if (!cur) return this.deny('Charakter nicht gefunden.');
+    if (!this.isGM && cur.owner !== this.pid) return this.deny();
+    const draft: Character = structuredClone(cur);
+    mutate(draft);
+    const next = sanitizeCharacter({ ...draft, id });
+    if (!next) return this.deny('Ungültige Daten.');
+    if (!this.isGM) {
+      const talents = defaultTalents();
+      for (const k of CATS) {
+        const t = cur.talents[k];
+        talents[k] = { value: t.value, gbpMax: t.gbpMax, gbp: Math.min(t.gbpMax, Math.max(0, next.talents[k].gbp)) };
+      }
+      const allowed: Character = {
+        ...cur,
+        lp: Math.min(cur.lpMax, next.lp),
+        gold: next.gold,
+        talents,
+        skills: cur.skills.map((s) => ({ ...s, value: next.skills.find((x) => x.name === s.name)?.value ?? s.value })),
+        items: next.items,
+      };
+      return this.write({ [KEY.char(id)]: encodeChar(allowed) });
+    }
+    return this.write({ [KEY.char(id)]: encodeChar(next) });
+  }
+
+  setSkillValue(id: string, skill: string, value: unknown) {
+    const v = clampSkillValue(value);
+    if (v === null) { this.emit(); return Promise.resolve(false); }
+    return this.editChar(id, (c) => { const s = c.skills.find((x) => x.name === skill); if (s) s.value = v; });
+  }
+  addSkill(id: string, name: string, value: unknown, cat: unknown = 'handeln') {
+    if (!this.isGM) return Promise.resolve(this.deny());
+    const n = sanitizeText(name, CONFIG.limits.skillNameLength);
+    const v = clampSkillValue(value);
+    if (!n || v === null) return Promise.resolve(false);
+    return this.editChar(id, (c) => { c.skills = sanitizeSkills([...c.skills, { name: n, value: v, cat: sanitizeCat(cat) }]); });
+  }
+  removeSkill(id: string, name: string) {
+    if (!this.isGM) return Promise.resolve(this.deny());
+    return this.editChar(id, (c) => { c.skills = c.skills.filter((s) => s.name !== name); });
+  }
+  /** Nur GM */
+  setTalentValue(id: string, cat: Cat, value: unknown) {
+    if (!this.isGM) return Promise.resolve(this.deny());
+    const v = clampSkillValue(value);
+    if (v === null) { this.emit(); return Promise.resolve(false); }
+    return this.editChar(id, (c) => { c.talents[cat].value = v; });
+  }
+  setLp(id: string, lp: unknown) {
+    const v = clampInt(lp, 0, 1_000_000);
+    if (v === null) { this.emit(); return Promise.resolve(false); }
+    return this.editChar(id, (c) => { c.lp = Math.min(c.lpMax, v); });
+  }
+  /** Geistesblitzpunkt ausgeben (-1) oder zurückholen (+1). */
+  adjustGbp(id: string, cat: Cat, delta: number) {
+    return this.editChar(id, (c) => { c.talents[cat].gbp = Math.min(c.talents[cat].gbpMax, Math.max(0, c.talents[cat].gbp + delta)); });
+  }
+  setGold(id: string, gold: unknown) { return this.editChar(id, (c) => { c.gold = clampGold(gold); }); }
+
+  private static addTo(items: { key: string; qty: number }[], name: string, qty: unknown, max: number) {
+    const n = sanitizeText(name, CONFIG.limits.itemNameLength);
+    if (!n) return;
+    const q = clampQty(qty);
+    const same = items.find((i) => nameKey(i.key) === nameKey(n));
+    if (same) same.qty = clampQty(same.qty + q);
+    else if (items.length < max) items.push({ key: n, qty: q });
+  }
+
+  addItem(id: string, name: string, qty: unknown) {
+    return this.editChar(id, (c) => Store.addTo(c.items, name, qty, CONFIG.limits.maxItems));
+  }
+  setItemQty(id: string, index: number, qty: unknown) {
+    return this.editChar(id, (c) => { if (c.items[index]) c.items[index].qty = clampQty(qty); });
+  }
+  removeItem(id: string, index: number) {
+    return this.editChar(id, (c) => { c.items.splice(index, 1); });
+  }
+
+  /** Nur GM (editChar erzwingt das für Name/Spieler nicht, daher hier explizit). */
+  async rename(id: string, name: string, player: string) {
+    if (!this.isGM) return this.deny();
+    const n = sanitizeText(name, CONFIG.limits.nameLength);
+    if (!n) return false;
+    return this.editChar(id, (c) => { c.name = n; c.player = sanitizeText(player, CONFIG.limits.playerLength); });
+  }
+
+  // ---------- Gruppe ----------
+
+  /** Gruppeninventar: GM und jeder Spieler mit Charakter. */
+  async editGroup(mutate: (g: Group) => void): Promise<boolean> {
+    if (!this.canEditGroup) return this.deny();
+    const meta = await this.b.getRoomMetadata();
+    const draft = decodeGroup(meta[KEY.group]);
+    mutate(draft);
+    return this.write({ [KEY.group]: encodeGroup(sanitizeGroup(draft)) });
+  }
+  setGroupGold(gold: unknown) { return this.editGroup((g) => { g.gold = clampGold(gold); }); }
+  addGroupItem(name: string, qty: unknown) {
+    return this.editGroup((g) => Store.addTo(g.items, name, qty, CONFIG.limits.maxGroupItems));
+  }
+  setGroupItemQty(index: number, qty: unknown) {
+    return this.editGroup((g) => { if (g.items[index]) g.items[index].qty = clampQty(qty); });
+  }
+  removeGroupItem(index: number) {
+    return this.editGroup((g) => { g.items.splice(index, 1); });
+  }
+
+  // ---------- Besitz ----------
+
+  async claim(id: string): Promise<boolean> {
+    if (this.isGM) return this.deny();
+    if (this.owned) return this.deny('Du hast schon einen Charakter.');
+    const cur = await this.fresh(id);
+    if (!cur) return this.deny('Charakter nicht gefunden.');
+    if (cur.owner && cur.owner !== this.pid) return this.deny('Schon vergeben.');
+    const ok = await this.write({ [KEY.char(id)]: encodeChar({ ...cur, owner: this.pid, ownerName: sanitizeText(this.pname, CONFIG.limits.playerLength) }) });
+    if (!ok) return false;
+    const check = await this.fresh(id); // Wer zuletzt schrieb, gewinnt: prüfen
+    if (check?.owner !== this.pid) return this.deny('Schon vergeben.');
+    return true;
+  }
+
+  async release(): Promise<boolean> {
+    const mine = this.owned;
+    if (!mine) return false;
+    const cur = await this.fresh(mine.id);
+    if (!cur || cur.owner !== this.pid) return this.deny();
+    return this.write({ [KEY.char(mine.id)]: encodeChar({ ...cur, owner: '', ownerName: '' }) });
+  }
+
+  async setOwner(id: string, ownerId: string, ownerName: string): Promise<boolean> {
+    if (!this.isGM) return this.deny();
+    const cur = await this.fresh(id);
+    if (!cur) return this.deny('Charakter nicht gefunden.');
+    // Spieler besitzt höchstens einen Charakter
+    const update: Record<string, unknown> = {};
+    if (ownerId) {
+      for (const c of this.chars.values()) {
+        if (c.id !== id && c.owner === ownerId) update[KEY.char(c.id)] = encodeChar({ ...c, owner: '', ownerName: '' });
+      }
+    }
+    update[KEY.char(id)] = encodeChar({ ...cur, owner: sanitizeText(ownerId, 64), ownerName: sanitizeText(ownerName, CONFIG.limits.playerLength) });
+    return this.write(update);
+  }
+
+  // ---------- GM ----------
+
+  async createChar(name: string): Promise<boolean> {
+    if (!this.isGM) return this.deny();
+    const n = sanitizeText(name, CONFIG.limits.nameLength);
+    if (!n) return false;
+    const id = makeId(n, new Set(this.chars.keys()));
+    const fresh = sanitizeCharacter({ id, name: n });
+    if (!fresh) return false;
+    const ok = await this.write({ [KEY.char(id)]: encodeChar(fresh) });
+    if (ok) this.viewId = id;
+    this.emit();
+    return ok;
+  }
+
+  async deleteChar(id: string): Promise<boolean> {
+    if (!this.isGM) return this.deny();
+    return this.write({ [KEY.char(id)]: undefined });
+  }
+
+  async setCheck(patch: Partial<Check>): Promise<boolean> {
+    if (!this.isGM) return this.deny();
+    const next = decodeCheck(encodeCheck({ ...this.check, ...patch }));
+    return this.write({ [KEY.check]: encodeCheck(next) });
+  }
+
+  /** "Neuer Abend": alle Geistesblitzpunkte aller Charaktere auf das Maximum. */
+  async newEvening(): Promise<boolean> {
+    if (!this.isGM) return this.deny();
+    const meta = await this.b.getRoomMetadata();
+    const update: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(meta)) {
+      if (!k.startsWith(KEY.charPrefix)) continue;
+      const c = decodeChar(k.slice(KEY.charPrefix.length), v);
+      if (!c) continue;
+      for (const cat of CATS) c.talents[cat].gbp = c.talents[cat].gbpMax;
+      update[k] = encodeChar(c);
+    }
+    if (Object.keys(update).length === 0) return false;
+    return this.write(update);
+  }
+
+  /** Namen der Einträge, die beim Import vorhandene überschreiben würden. */
+  importConflicts(res: ImportResult): string[] {
+    const names = res.characters.filter((c) => this.chars.has(c.id)).map((c) => c.name);
+    if (res.group && this.groupExists) names.push('Gruppe');
+    return names;
+  }
+
+  /** Gegenstände, die der Katalog nicht kennt, werden als eigene (Name) gespeichert, damit nie eine rohe ID erscheint. */
+  private resolveImportKeys(items: { key: string; qty: number }[], res: ImportResult) {
+    const byId = new Map(res.items.map((i) => [i.id, i]));
+    return items.map((it) => {
+      const info = byId.get(it.key);
+      return info && !this.catalog.byId.has(info.id) ? { key: info.name, qty: it.qty } : it;
+    });
+  }
+
+  async importChars(res: ImportResult): Promise<boolean> {
+    if (!this.isGM) return this.deny();
+    const update: Record<string, unknown> = {};
+    for (const raw of res.characters) {
+      const c = sanitizeCharacter(raw);
+      if (!c) continue;
+      const old = this.chars.get(c.id);
+      update[KEY.char(c.id)] = encodeChar({ ...c, items: this.resolveImportKeys(c.items, res), owner: old?.owner ?? '', ownerName: old?.ownerName ?? '' });
+    }
+    if (res.group) {
+      const g = sanitizeGroup(res.group);
+      update[KEY.group] = encodeGroup({ ...g, items: this.resolveImportKeys(g.items, res) });
+    }
+    if (Object.keys(update).length === 0) return false;
+    return this.write(update);
+  }
+
+  // ---------- Würfeln ----------
+
+  rollSkill(id: string, skillName: string): Promise<LogEntry | null> {
+    const s = this.chars.get(id)?.skills.find((x) => x.name === skillName);
+    return s ? this.perform(id, { label: s.name, value: s.value, cat: s.cat }) : Promise.resolve(null);
+  }
+
+  rollTalent(id: string, cat: Cat): Promise<LogEntry | null> {
+    const c = this.chars.get(id);
+    if (!c) return Promise.resolve(null);
+    const label = CONFIG.talents.find((t) => t.key === cat)?.label ?? cat;
+    return this.perform(id, { label: `Begabung: ${label}`, value: c.talents[cat].value, cat });
+  }
+
+  rollWeapon(id: string, key: string): Promise<LogEntry | null> {
+    const info = this.chars.get(id)?.items.some((i) => i.key === key) ? this.itemInfo(key) : null;
+    if (!info || info.dice <= 0) return Promise.resolve(null);
+    return this.perform(id, { label: info.name, value: info.dice, cat: 'handeln', damage: info.damage });
+  }
+
+  private async perform(id: string, spec: RollSpec, opts: { bonus?: number; target?: number; reroll?: boolean } = {}): Promise<LogEntry | null> {
+    if (!this.canEdit(id)) { this.deny(); return null; }
+    const c = this.chars.get(id);
+    if (!c) return null;
+    const diff = difficultyByKey(this.check.difficulty) ?? difficultyByKey(CONFIG.defaultDifficulty)!;
+    const bonus = opts.bonus ?? this.check.bonus;
+    const target = opts.target ?? diff.target;
+    const natural = rollD100();
+    const { total, outcome } = evaluate({ natural, skill: spec.value, bonus, target });
+    const entry: LogEntry = { ts: Date.now(), char: c.name, skill: sanitizeText(spec.label, CONFIG.limits.labelLength), natural, value: spec.value, bonus, total, target, outcome };
+    if (opts.reroll) entry.reroll = true;
+    this.last = { charId: id, entry, cat: spec.cat, damage: spec.damage ?? '', reroll: !!opts.reroll };
+    this.emit();
+    await this.b.broadcast(ROLL_CHANNEL, encodeLogEntry(entry)).catch(() => {});
+    await this.appendLog(entry);
+    // Ein Neuwurf behält den Bonus des ersten Wurfs; zurückgesetzt wird nur nach dem ersten Wurf
+    if (!opts.reroll && entry.bonus !== 0) await this.resetBonus();
+    return entry;
+  }
+
+  /** Darf der letzte eigene Wurf per Geistesblitz wiederholt werden? */
+  get canRerollLast(): boolean {
+    const l = this.last;
+    const c = l && this.chars.get(l.charId);
+    return !!l && !!c && this.canEdit(l.charId) && canReroll(l.entry.outcome, c.talents[l.cat].gbp, l.reroll);
+  }
+
+  /** Geistesblitz: 1 Punkt der passenden Begabung ausgeben, gleicher Zielwert und Bonus noch einmal würfeln. */
+  async reroll(): Promise<LogEntry | null> {
+    const l = this.last;
+    if (!l || !this.canEdit(l.charId)) { this.deny(); return null; }
+    const cur = await this.fresh(l.charId);
+    if (!cur || !canReroll(l.entry.outcome, cur.talents[l.cat].gbp, l.reroll)) return null;
+    if (!(await this.adjustGbp(l.charId, l.cat, -1))) return null;
+    const e = l.entry;
+    return this.perform(l.charId, { label: e.skill, value: e.value, cat: l.cat, damage: l.damage }, { bonus: e.bonus, target: e.target, reroll: true });
+  }
+
+  private async appendLog(entry: LogEntry) {
+    const meta = await this.b.getRoomMetadata();
+    const log = [...decodeLog(meta[KEY.log]), entry];
+    // Bei Platzmangel zuerst die ältesten Einträge verwerfen
+    while (log.length > 0) {
+      const update = { [KEY.log]: encodeLog(log) };
+      if (checkSize(meta, update).ok) {
+        await this.write(update);
+        return;
+      }
+      log.shift();
+    }
+    this.say('Speicher voll: Wurf nicht protokolliert.', 'WARNING');
+  }
+
+  /** Automatischer Bonus-Reset nach einem Wurf (einziger Schreibweg für Nicht-GMs auf den Check). */
+  private async resetBonus() {
+    const meta = await this.b.getRoomMetadata();
+    const cur = decodeCheck(meta[KEY.check]);
+    if (cur.bonus === 0) return;
+    await this.write({ [KEY.check]: encodeCheck({ difficulty: cur.difficulty, bonus: 0 }) });
+  }
+
+  private onRollMessage(data: unknown) {
+    const e = decodeLogEntry(data);
+    if (!e) return;
+    const variant: Record<Outcome, NotifyVariant> = { crit: 'SUCCESS', success: 'SUCCESS', fail: 'WARNING', fumble: 'ERROR' };
+    this.say(`${e.char}: ${e.skill} ${e.total} / ${e.target}. ${OUTCOME_LABEL[e.outcome]}${e.reroll ? ' (Geistesblitz)' : ''}`, variant[e.outcome]);
+  }
+}

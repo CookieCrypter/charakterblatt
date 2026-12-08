@@ -1,0 +1,722 @@
+{
+ "version": 2,
+ "characters": [
+  {
+   "id": "aren",
+   "name": "Aren Valcor",
+   "subtitle": "Erbe der Valcorp Firma · Reicher Sohn / Ingenieur · M · 24",
+   "portrait": "aren.jpg",
+   "player": "",
+   "lp": 85,
+   "lpMax": 100,
+   "gold": 0,
+   "talents": {
+    "handeln": {
+     "value": 10,
+     "gbp": 1,
+     "gbpMax": 1
+    },
+    "wissen": {
+     "value": 20,
+     "gbp": 2,
+     "gbpMax": 2
+    },
+    "soziales": {
+     "value": 10,
+     "gbp": 1,
+     "gbpMax": 1
+    }
+   },
+   "skills": [
+    {
+     "name": "Nahkampf",
+     "value": 40,
+     "cat": "handeln"
+    },
+    {
+     "name": "Fernkampf",
+     "value": 40,
+     "cat": "handeln"
+    },
+    {
+     "name": "Athletik",
+     "value": 30,
+     "cat": "handeln"
+    },
+    {
+     "name": "Heimlichkeit",
+     "value": 30,
+     "cat": "handeln"
+    },
+    {
+     "name": "Ingenieurskunst",
+     "value": 80,
+     "cat": "wissen"
+    },
+    {
+     "name": "Informatik",
+     "value": 60,
+     "cat": "wissen"
+    },
+    {
+     "name": "Geologie",
+     "value": 60,
+     "cat": "wissen"
+    },
+    {
+     "name": "Chemie",
+     "value": 50,
+     "cat": "wissen"
+    },
+    {
+     "name": "Machtstrukturen",
+     "value": 40,
+     "cat": "wissen"
+    },
+    {
+     "name": "Wahrnehmung",
+     "value": 30,
+     "cat": "wissen"
+    },
+    {
+     "name": "Manipulation",
+     "value": 40,
+     "cat": "soziales"
+    },
+    {
+     "name": "Charm",
+     "value": 30,
+     "cat": "soziales"
+    },
+    {
+     "name": "Feilschen",
+     "value": 30,
+     "cat": "soziales"
+    },
+    {
+     "name": "Menschenkenntnis",
+     "value": 30,
+     "cat": "soziales"
+    },
+    {
+     "name": "Authorität",
+     "value": 20,
+     "cat": "soziales"
+    }
+   ],
+   "items": [
+    {
+     "id": "bastard-helm",
+     "name": "Bastard-Helm",
+     "type": "Rüstung",
+     "slot": "kopf",
+     "qty": 1,
+     "effect": "Sauerstoffversorgung · Funk · Diagnose-HUD",
+     "desc": "Verstärkter Bergbau-Helm mit integrierter Sauerstoffversorgung, Funkkommunikation und Diagnose-HUD. Teil des Valcorp VC-MX9 „Der Bastard\" · Seriennr. 8457-ARD.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "bastard-torso",
+     "name": "Bastard-Torsopanzer",
+     "type": "Rüstung",
+     "slot": "oberkoerper",
+     "qty": 1,
+     "effect": "Hitze-/Kälte-/Strahlungsresistenz · Schubdüsen (Low-G)",
+     "desc": "VALCORP Aegis-Polymer mit Stahlhärte bei geringem Gewicht. Extrem resistent gegen Hitze, Kälte und Strahlung — ausgelegt, massive Felslasten abzufangen. Rückseitige Schubdüsen für 0/Low-Gravity.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "bastard-gauntlets",
+     "name": "Bastard-Servogauntlets",
+     "type": "Rüstung",
+     "slot": "haende",
+     "qty": 1,
+     "effect": "Kraftverstärkung · Bohrer · Werkzeug-Schnittstellen",
+     "desc": "Industrielle Servomotoren zur Kraftverstärkung, Hochleistungsbohrer für Gesteinsdurchdringung, modulare Werkzeug-Schnittstellen.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "bastard-beine",
+     "name": "Bastard-Beinservos",
+     "type": "Rüstung",
+     "slot": "beine",
+     "qty": 1,
+     "effect": "Lastenstabilisierung · kein Ortungschip",
+     "desc": "Lastentragende Bein-Servos mit Stabilisierung für Verschüttungs-Szenarien. Ortungschip von Aren fachgerecht entfernt.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "exo-faeuste",
+     "name": "Exoskelett-Fäuste",
+     "type": "Waffe",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Wucht",
+     "desc": "Servoverstärkte Schläge des Bastard-Exoskeletts.",
+     "dice": 40,
+     "damage": "4W10"
+    },
+    {
+     "id": "flammenwerfer",
+     "name": "Flammenwerfer (mod.)",
+     "type": "Waffe",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Feuer / Flächenschaden",
+     "desc": "Modifizierter Schweißbrenner. Illegale Eigenbau-Modifikation.",
+     "dice": 40,
+     "damage": "4W10"
+    },
+    {
+     "id": "unterarm-laser",
+     "name": "Unterarm-Laseremitter (mod.)",
+     "type": "Waffe",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Energie",
+     "desc": "In den Gauntlet integrierter Laseremitter. Illegale Eigenbau-Modifikation.",
+     "dice": 40,
+     "damage": "6W10"
+    },
+    {
+     "id": "schulter-raketen",
+     "name": "Schulter-Raketenmodul (mod.)",
+     "type": "Waffe",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Explosion / Fläche",
+     "desc": "Aufgeschraubtes Raketenmodul. Sehr illegal, sehr laut.",
+     "dice": 40,
+     "damage": "8W10"
+    }
+   ]
+  },
+  {
+   "id": "cosmo",
+   "name": "Cosmo Redway",
+   "subtitle": "Ex-Werbestar und Space-Trucker von ganzem Herzen · 45 · Religion: The Hubbrothers",
+   "portrait": "cosmo.jpg",
+   "player": "",
+   "lp": 100,
+   "lpMax": 100,
+   "gold": 0,
+   "talents": {
+    "handeln": {
+     "value": 18,
+     "gbp": 2,
+     "gbpMax": 2
+    },
+    "wissen": {
+     "value": 12,
+     "gbp": 1,
+     "gbpMax": 1
+    },
+    "soziales": {
+     "value": 11,
+     "gbp": 1,
+     "gbpMax": 1
+    }
+   },
+   "skills": [
+    {
+     "name": "Steuern/Navigieren",
+     "value": 75,
+     "cat": "handeln"
+    },
+    {
+     "name": "Improvisieren",
+     "value": 54,
+     "cat": "handeln"
+    },
+    {
+     "name": "Athletik",
+     "value": 50,
+     "cat": "handeln"
+    },
+    {
+     "name": "Nahkampf",
+     "value": 50,
+     "cat": "handeln"
+    },
+    {
+     "name": "Infiltration",
+     "value": 40,
+     "cat": "handeln"
+    },
+    {
+     "name": "Wahrnehmung",
+     "value": 51,
+     "cat": "wissen"
+    },
+    {
+     "name": "Logistik",
+     "value": 50,
+     "cat": "wissen"
+    },
+    {
+     "name": "Schwarzmarkt",
+     "value": 50,
+     "cat": "wissen"
+    },
+    {
+     "name": "Charme/Auftreten",
+     "value": 50,
+     "cat": "soziales"
+    },
+    {
+     "name": "Menschenkenntnis",
+     "value": 40,
+     "cat": "soziales"
+    },
+    {
+     "name": "Verhandeln",
+     "value": 30,
+     "cat": "soziales"
+    },
+    {
+     "name": "Berühmtheit",
+     "value": 30,
+     "cat": "soziales"
+    }
+   ],
+   "items": [
+    {
+     "id": "glueckskappe",
+     "name": "Glückskappe der Hubbrothers",
+     "type": "Kleidung",
+     "slot": "kopf",
+     "qty": 1,
+     "effect": "",
+     "desc": "Abgewetzte Trucker-Kappe mit dem verblichenen Logo der Hubbrothers. Wurde nie gewaschen — „das wäscht das Glück raus\".",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "truckerjacke",
+     "name": "Lederjacke „Milchstraße 66\"",
+     "type": "Kleidung",
+     "slot": "oberkoerper",
+     "qty": 1,
+     "effect": "",
+     "desc": "Schwere Trucker-Lederjacke, übersät mit Aufnähern von hundert Raststationen zwischen hier und dem Kern. Jede Naht eine Geschichte, die Cosmo gern zweimal erzählt.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "pilotenhandschuhe",
+     "name": "Fingerlose Pilotenhandschuhe",
+     "type": "Kleidung",
+     "slot": "haende",
+     "qty": 1,
+     "effect": "",
+     "desc": "Speckiges Wildleder, perfekt eingegroovt. „Mit Handschuhen fühlt man das Schiff nicht.\"",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "bleifuss-stiefel",
+     "name": "Stahlkappenstiefel „Bleifuß\"",
+     "type": "Kleidung",
+     "slot": "beine",
+     "qty": 1,
+     "effect": "",
+     "desc": "Ehrliche Arbeitsstiefel. Der rechte ist merklich abgewetzter — vom Gaspedal.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "toasty",
+     "name": "Toasty",
+     "type": "Waffe",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Physisch",
+     "desc": "Nahkampfwaffe unbekannter Bauart — wahrscheinlich ein improvisiertes bzw. stark modifiziertes Werkzeug. Stellt Fragen nicht, beantwortet sie.",
+     "dice": 50,
+     "damage": "3W10"
+    },
+    {
+     "id": "lenkrad-cog",
+     "name": "Glücksbringer-Lenkrad „Cog\"",
+     "type": "Artefakt",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "+/−10 Steuern/Navigieren (situativ) · +20 Hyperfokus · ohne Lenkrad −20 auf alle Handeln-Skills",
+     "desc": "Cosmos Talisman. Ohne das Lenkrad sticht er nie ins All.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "droide-cb",
+     "name": "Droide CB",
+     "type": "Begleiter",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "+10 Technik (Unterstützung)",
+     "desc": "Treuer Begleiter-Droide. Piepst missbilligend, wenn Cosmo improvisiert.",
+     "dice": 0,
+     "damage": ""
+    }
+   ]
+  },
+  {
+   "id": "elara",
+   "name": "Elara Vex",
+   "subtitle": "Eiskalte Rebellenfrau mit einem Faible für Laserkanonen · Söldnerin · W · 38",
+   "portrait": "elara.jpg",
+   "player": "",
+   "lp": 90,
+   "lpMax": 90,
+   "gold": 0,
+   "talents": {
+    "handeln": {
+     "value": 21,
+     "gbp": 2,
+     "gbpMax": 2
+    },
+    "wissen": {
+     "value": 11,
+     "gbp": 1,
+     "gbpMax": 1
+    },
+    "soziales": {
+     "value": 9,
+     "gbp": 1,
+     "gbpMax": 1
+    }
+   },
+   "skills": [
+    {
+     "name": "Fernkampf (LK)",
+     "value": 86,
+     "cat": "handeln"
+    },
+    {
+     "name": "Nahkampf (Messer)",
+     "value": 76,
+     "cat": "handeln"
+    },
+    {
+     "name": "Athletik",
+     "value": 76,
+     "cat": "handeln"
+    },
+    {
+     "name": "Infiltration",
+     "value": 51,
+     "cat": "handeln"
+    },
+    {
+     "name": "Waffenkunde",
+     "value": 61,
+     "cat": "wissen"
+    },
+    {
+     "name": "Politik",
+     "value": 41,
+     "cat": "wissen"
+    },
+    {
+     "name": "Wahrnehmung",
+     "value": 41,
+     "cat": "wissen"
+    },
+    {
+     "name": "Überzeugen",
+     "value": 39,
+     "cat": "soziales"
+    },
+    {
+     "name": "Menschenkenntnis",
+     "value": 39,
+     "cat": "soziales"
+    },
+    {
+     "name": "Leadership",
+     "value": 34,
+     "cat": "soziales"
+    }
+   ],
+   "items": [
+    {
+     "id": "taktik-visier",
+     "name": "Taktisches Visier",
+     "type": "Rüstung",
+     "slot": "kopf",
+     "qty": 1,
+     "effect": "Zieloptik · Nachtsicht",
+     "desc": "Klappbares Zielvisier mit Restlichtverstärker. Rebellen-Ausrüstung — die Seriennummer ist sorgfältig herausgefräst.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "kampfweste",
+     "name": "Söldner-Kampfweste",
+     "type": "Rüstung",
+     "slot": "oberkoerper",
+     "qty": 1,
+     "effect": "Leichter Schutz · schnelle Magazinwechsel",
+     "desc": "Leichte Panzerweste mit Magazintaschen — Narben aus drei Karrieren (Mafia, Söldnerei, Rebellion). Elara flickt sie selbst, jede Naht sitzt.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "schiesshandschuhe",
+     "name": "Schießhandschuhe",
+     "type": "Kleidung",
+     "slot": "haende",
+     "qty": 1,
+     "effect": "",
+     "desc": "Dünnes, griffiges Leder. Abzugsfinger freigeschnitten.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "gefechtsstiefel",
+     "name": "Gefechtsstiefel mit Messerscheide",
+     "type": "Kleidung",
+     "slot": "beine",
+     "qty": 1,
+     "effect": "Messer blitzschnell ziehbar",
+     "desc": "Hohe Stiefel, lautlose Sohle. In der rechten Schaftinnenseite steckt die Scheide für ihr Messer.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "laserwaffe",
+     "name": "Schwere Laserwaffe",
+     "type": "Waffe",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Schusswaffe (nicht parierbar) · schwer versteckbar",
+     "desc": "Elaras Markenzeichen. Schwer, laut, unmissverständlich.",
+     "dice": 86,
+     "damage": "6W10"
+    },
+    {
+     "id": "messer",
+     "name": "Messer",
+     "type": "Waffe",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Parierbar · versteckbar",
+     "desc": "Unauffälliges Standardmesser. Leicht zu verbergen — und deshalb immer da.",
+     "dice": 76,
+     "damage": "2W10"
+    },
+    {
+     "id": "knochenmarienkaefer",
+     "name": "Knochenmarienkäfer",
+     "type": "Kreatur",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "Sandhaut-Widerstand im Sturm (Preis: Erinnerungen)",
+     "desc": "Getauscht gegen Essen beim Ghoul-Mädchen in den Höhlen von Ralus. Gezündet gibt seine Sandhaut hohen Widerstand im Sturm — Preis sind Erinnerungen an Namen und Gesichter.",
+     "dice": 0,
+     "damage": ""
+    }
+   ]
+  },
+  {
+   "id": "scoria",
+   "name": "Scoria",
+   "subtitle": "Necromancer · Religion: Bio-Apothese",
+   "portrait": "scoria.jpg",
+   "player": "",
+   "lp": 100,
+   "lpMax": 100,
+   "gold": 0,
+   "talents": {
+    "handeln": {
+     "value": 15,
+     "gbp": 2,
+     "gbpMax": 2
+    },
+    "wissen": {
+     "value": 17,
+     "gbp": 2,
+     "gbpMax": 2
+    },
+    "soziales": {
+     "value": 8,
+     "gbp": 1,
+     "gbpMax": 1
+    }
+   },
+   "skills": [
+    {
+     "name": "Servitor Kontrolle",
+     "value": 80,
+     "cat": "handeln"
+    },
+    {
+     "name": "Waffenkunst-NK",
+     "value": 50,
+     "cat": "handeln"
+    },
+    {
+     "name": "Athletik",
+     "value": 50,
+     "cat": "handeln"
+    },
+    {
+     "name": "Heimlichkeit",
+     "value": 30,
+     "cat": "handeln"
+    },
+    {
+     "name": "Wahrnehmung",
+     "value": 69,
+     "cat": "wissen"
+    },
+    {
+     "name": "Bio-Engenieierung",
+     "value": 60,
+     "cat": "wissen"
+    },
+    {
+     "name": "Informatik",
+     "value": 55,
+     "cat": "wissen"
+    },
+    {
+     "name": "Medizin",
+     "value": 50,
+     "cat": "wissen"
+    },
+    {
+     "name": "Einschüchtern",
+     "value": 60,
+     "cat": "soziales"
+    },
+    {
+     "name": "Menschenkenntnis",
+     "value": 40,
+     "cat": "soziales"
+    }
+   ],
+   "items": [
+    {
+     "id": "okular-maske",
+     "name": "Maske mit Okular-Array",
+     "type": "Rüstung",
+     "slot": "kopf",
+     "qty": 1,
+     "effect": "",
+     "desc": "Schädelmaske mit vier unabhängig fokussierenden Okularen. Die Patienten finden es beruhigend. Sagt Scoria.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "brustpanzer",
+     "name": "Brustpanzer mit Reliquienfach",
+     "type": "Rüstung",
+     "slot": "oberkoerper",
+     "qty": 1,
+     "effect": "Aufbewahrung für Bio-Material",
+     "desc": "Gepanzerter Brustharnisch. Das gepolsterte Innenfach beherbergt sorgfältig etikettiertes Bio-Material.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "servoarme",
+     "name": "Servoarme (Universal-Medical-Tools)",
+     "type": "Werkzeug",
+     "slot": "haende",
+     "qty": 1,
+     "effect": "Bonus auf Medizin-Proben · Chirurgie · Servitoren bauen/reparieren",
+     "desc": "Präzisions-Servoarme für chirurgische Eingriffe, Körperersatz und Servitoren-Konstruktion.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "beinschienen",
+     "name": "Gepanzerte Beinschienen",
+     "type": "Rüstung",
+     "slot": "beine",
+     "qty": 1,
+     "effect": "",
+     "desc": "Gedämpfter Schritt. Auf die Knie ist ein Paar Kniescheiben aufgemalt.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "skalpell",
+     "name": "Kurzschwert „Skalpell\"",
+     "type": "Waffe",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Parierbar · chirurgisch",
+     "desc": "Präzisionsklinge — im Kampf wie am OP-Tisch. Für Scoria ist beides dasselbe.",
+     "dice": 50,
+     "damage": "4W10"
+    },
+    {
+     "id": "centraler-cortex",
+     "name": "Centraler Cortex",
+     "type": "Technologie",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Sicht durch Servitor-Augen · Fernbefehle via Servitor Kontrolle",
+     "desc": "Neurales Verbindungssystem — teilt Scorias Wahrnehmung in Echtzeit mit den Servitoren.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "servitor-befehl",
+     "name": "Servitor befehligen",
+     "type": "Fähigkeit",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Befehl über Centraler Cortex, auch aus der Ferne",
+     "desc": "Direktbefehl an einen verbundenen Servitor.",
+     "dice": 80,
+     "damage": ""
+    },
+    {
+     "id": "servitor-schwester",
+     "name": "Servitor „Schwester\"",
+     "type": "Begleiter",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "LP 80 · Athletik 65 · Nahkampf",
+     "desc": "Nahkampf-Servitor, aus Leichen und Maschinen gebaut. Agiert autonom oder per Centraler Cortex.",
+     "dice": 65,
+     "damage": "2W10"
+    },
+    {
+     "id": "servitor-partient-106",
+     "name": "Servitor „Partient 106\"",
+     "type": "Begleiter",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "LP 80 · Fernkampf 65",
+     "desc": "Fernkampf-Servitor, aus Leichen und Maschinen gebaut. Agiert autonom oder per Centraler Cortex.",
+     "dice": 65,
+     "damage": "6W10"
+    }
+   ]
+  }
+ ],
+ "group": {
+  "gold": 1000,
+  "note": "Kasse: 1.000 Cr Anzahlung von Sir Lock Hammersome (weitere 2.000 Cr bei Abschluss des Auftrags).",
+  "items": [
+   {
+    "id": "leuchtender-pilz",
+    "name": "Leuchtender Pilz",
+    "type": "Pflanze",
+    "slot": "",
+    "qty": 1,
+    "effect": "",
+    "desc": "Fund aus den Höhlen von Ralus. Dient als Lichtquelle im Dunkeln.",
+    "dice": 0,
+    "damage": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import type { Backend, Role } from './backend';
+import { Store } from './store';
+import { KEY, encodeChar, sanitizeCharacter, type Character } from './validate';
+
+function fakeBackend(role: Role, pid: string, meta: Record<string, unknown>): Backend {
+  const listeners = new Set<(m: Record<string, unknown>) => void>();
+  return {
+    kind: 'local',
+    ready: async () => {},
+    getRole: async () => role,
+    getPlayerId: async () => pid,
+    getPlayerName: async () => pid,
+    getPlayerMetadata: async () => ({}),
+    setPlayerMetadata: async () => {},
+    getRoomMetadata: async () => ({ ...meta }),
+    setRoomMetadata: async (u) => {
+      for (const [k, v] of Object.entries(u)) { if (v === undefined) delete meta[k]; else meta[k] = v; }
+      listeners.forEach((f) => f({ ...meta }));
+    },
+    onRoomMetadataChange: (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
+    broadcast: async () => {},
+    onBroadcast: () => () => {},
+    notify: async () => {},
+    getTheme: async () => ({ mode: 'LIGHT', primary: '', primaryContrast: '', background: '', paper: '', text: '', textSecondary: '' }),
+    onThemeChange: () => () => {},
+    getParty: async () => [],
+    onPartyChange: () => () => {},
+  };
+}
+
+const mk = (id: string, owner: string, extra: Partial<Character> = {}): Character => ({
+  ...sanitizeCharacter({
+    id, name: id.toUpperCase(), lp: 50, lpMax: 100, gold: 5,
+    talents: { handeln: { value: 20, gbp: 1, gbpMax: 2 }, wissen: { value: 30, gbp: 2, gbpMax: 2 }, soziales: { value: 40, gbp: 0, gbpMax: 1 } },
+    skills: [{ name: 'Nahkampf', value: 40, cat: 'handeln' }],
+    items: [{ key: 'Seil', qty: 1 }],
+  })!,
+  owner, ...extra,
+});
+
+async function setup(role: Role, pid: string) {
+  const meta: Record<string, unknown> = {
+    [KEY.char('mine')]: encodeChar(mk('mine', 'p1')),
+    [KEY.char('other')]: encodeChar(mk('other', 'p2')),
+  };
+  const store = new Store(fakeBackend(role, pid, meta));
+  await store.init();
+  return { store, meta };
+}
+
+describe('Rechte im Store', () => {
+  it('Spieler ändert LP, Credits, GBP, Skillwerte und Gegenstände des eigenen Charakters', async () => {
+    const { store } = await setup('PLAYER', 'p1');
+    expect(await store.setLp('mine', 10)).toBe(true);
+    expect(await store.setGold('mine', 77)).toBe(true);
+    expect(await store.adjustGbp('mine', 'handeln', -1)).toBe(true);
+    expect(await store.setSkillValue('mine', 'Nahkampf', 55)).toBe(true);
+    expect(await store.addItem('mine', 'Lampe', 2)).toBe(true);
+    const c = store.chars.get('mine')!;
+    expect(c).toMatchObject({ lp: 10, gold: 77 });
+    expect(c.talents.handeln.gbp).toBe(0);
+    expect(c.skills[0].value).toBe(55);
+    expect(c.items).toContainEqual({ key: 'Lampe', qty: 2 });
+  });
+  it('Spieler kann fremde Charaktere, Skilllisten und Begabungswerte nicht ändern', async () => {
+    const { store } = await setup('PLAYER', 'p1');
+    expect(await store.setLp('other', 1)).toBe(false);
+    expect(await store.addSkill('mine', 'Neu', 10)).toBe(false);
+    expect(await store.setTalentValue('mine', 'handeln', 99)).toBe(false);
+    // direkter editChar-Versuch: Name, lpMax, Begabungswert, gbpMax und Skillliste bleiben
+    await store.editChar('mine', (c) => {
+      c.name = 'Hack'; c.lpMax = 999; c.talents.handeln.value = 99; c.talents.handeln.gbpMax = 9; c.skills = [];
+    });
+    const c = store.chars.get('mine')!;
+    expect(c.name).toBe('MINE');
+    expect(c.lpMax).toBe(100);
+    expect(c.talents.handeln).toMatchObject({ value: 20, gbpMax: 2 });
+    expect(c.skills).toHaveLength(1);
+    expect(await store.newEvening()).toBe(false);
+  });
+  it('Gruppeninventar: Besitzer und GM dürfen, Spieler ohne Charakter nicht', async () => {
+    const { store } = await setup('PLAYER', 'p1');
+    expect(await store.setGroupGold(500)).toBe(true);
+    expect(await store.addGroupItem('Zelt', 1)).toBe(true);
+    expect(await store.addGroupItem('zelt', 2)).toBe(true); // gleicher Name: Menge addiert
+    expect(store.group).toEqual({ gold: 500, items: [{ key: 'Zelt', qty: 3 }] });
+    expect(await store.removeGroupItem(0)).toBe(true);
+    expect(store.group.items).toHaveLength(0);
+
+    const { store: stranger } = await setup('PLAYER', 'nobody');
+    expect(await stranger.setGroupGold(1)).toBe(false);
+    const { store: gm } = await setup('GM', 'gm');
+    expect(await gm.setGroupGold(9)).toBe(true);
+  });
+  it('Neuer Abend füllt alle Geistesblitzpunkte (nur GM)', async () => {
+    const { store } = await setup('GM', 'gm');
+    await store.adjustGbp('mine', 'wissen', -1);
+    expect(store.chars.get('mine')!.talents.wissen.gbp).toBe(1);
+    expect(await store.newEvening()).toBe(true);
+    for (const c of store.chars.values()) for (const t of Object.values(c.talents)) expect(t.gbp).toBe(t.gbpMax);
+  });
+});
+
+describe('Geistesblitz im Store', () => {
+  it('Neuwurf verbraucht einen Punkt, gleiches Ziel und gleicher Bonus, kein zweiter Neuwurf', async () => {
+    const { store } = await setup('PLAYER', 'p1');
+    const gbpBefore = store.chars.get('mine')!.talents.handeln.gbp;
+    // Skill 1, Ziel hoch: Misserfolg ist wahrscheinlich; bis ein normaler Misserfolg fällt
+    let fail = false;
+    for (let i = 0; i < 200 && !fail; i++) {
+      await store.setSkillValue('mine', 'Nahkampf', 1);
+      await store.adjustGbp('mine', 'handeln', 5);
+      await store.rollSkill('mine', 'Nahkampf');
+      fail = store.last!.entry.outcome === 'fail';
+    }
+    expect(fail).toBe(true);
+    expect(gbpBefore).toBeGreaterThan(0);
+    const first = store.last!.entry;
+    const gbp = store.chars.get('mine')!.talents.handeln.gbp;
+    expect(store.canRerollLast).toBe(true);
+    const re = await store.reroll();
+    expect(re).not.toBeNull();
+    expect(re!.reroll).toBe(true);
+    expect(re!.target).toBe(first.target);
+    expect(re!.bonus).toBe(first.bonus);
+    expect(store.chars.get('mine')!.talents.handeln.gbp).toBe(gbp - 1);
+    expect(store.canRerollLast).toBe(false);
+    expect(await store.reroll()).toBeNull();
+    expect(store.log.at(-1)!.reroll).toBe(true);
+  });
+});

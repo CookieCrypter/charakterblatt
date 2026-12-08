@@ -1,0 +1,16 @@
+{
+  "name": "Charakterblatt",
+  "version": "2.0.0",
+  "manifest_version": 1,
+  "author": "CookieCrypter",
+  "homepage_url": "https://cookiecrypter.github.io/charakterblatt/",
+  "icon": "/charakterblatt/icon.svg",
+  "description": "Charakterblatt mit eingebautem Würfeln (W100 + Skill)",
+  "action": {
+    "title": "Charakterblatt",
+    "icon": "/charakterblatt/icon.svg",
+    "popover": "/charakterblatt/",
+    "height": 640,
+    "width": 960
+  }
+}
