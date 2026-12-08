@@ -32,7 +32,7 @@ describe('Katalog', () => {
   });
   it('ignoriert kaputte Einträge und merkt sich Untertitel/Porträt je Charakter', () => {
     expect(cat.byId.size).toBe(3);
-    expect(cat.chars.get('a')).toEqual({ subtitle: 'Sub A', portrait: 'a.jpg' });
+    expect(cat.chars.get('a')).toMatchObject({ subtitle: 'Sub A', portrait: 'a.jpg' });
   });
   it('leerer oder kaputter Katalog: nur Namen', () => {
     for (const bad of [null, 'x', 42, {}, { characters: 'nope' }]) {

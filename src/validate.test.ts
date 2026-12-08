@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from './config';
-import {
+import { isLegacyRecord, upgradeFromTemplate,
   KEY, applyUpdate, checkSize, decodeChar, decodeCheck, decodeGroup, decodeLog, decodeLogEntry, defaultCheck, encodeChar, encodeCheck,
   encodeGroup, encodeLog, encodeLogEntry, isNearLimit, makeId, parseImport, sanitizeCharacter, sanitizeGroup, sanitizeId, sanitizePortrait,
   sanitizeText, type Character, type LogEntry,
@@ -245,5 +245,34 @@ describe('Import', () => {
     expect(c.talents).toEqual({ handeln: { value: 10, gbp: 1, gbpMax: 1 }, wissen: { value: 10, gbp: 1, gbpMax: 1 }, soziales: { value: 10, gbp: 1, gbpMax: 1 } });
     expect(c.items).toEqual([{ key: 'Seil', qty: 2 }]);
     expect(c.portrait).toBe('');
+  });
+});
+
+describe('Alte Raumdaten (Version 1)', () => {
+  const tpl = sanitizeCharacter({
+    id: 'aren', name: 'Aren', portrait: 'aren.jpg', lp: 85, lpMax: 100,
+    talents: { handeln: { value: 10, gbp: 1, gbpMax: 1 }, wissen: { value: 20, gbp: 2, gbpMax: 2 }, soziales: { value: 10, gbp: 1, gbpMax: 1 } },
+    skills: [{ name: 'Athletik', value: 30, cat: 'handeln' }, { name: 'Chemie', value: 50, cat: 'wissen' }, { name: 'Charm', value: 30, cat: 'soziales' }],
+    items: [{ key: 'helm', qty: 1 }],
+  })!;
+  const v1 = { n: 'Aren', p: '', o: 'p1', on: 'Anna', s: [['Athletik', 45], ['Chemie', 50]], g: 7, i: [['Helm', 1]] };
+
+  it('erkennt das alte Format und lässt das neue in Ruhe', () => {
+    expect(isLegacyRecord(v1)).toBe(true);
+    expect(isLegacyRecord(encodeChar(tpl))).toBe(false);
+    expect(isLegacyRecord(null)).toBe(false);
+  });
+
+  it('ordnet Skills ihrer Begabung zu und behält geänderte Werte, Credits und Besitzer', () => {
+    const up = upgradeFromTemplate(decodeChar('aren', v1)!, tpl);
+    const by = Object.fromEntries(up.skills.map((s) => [s.name, s]));
+    expect(by['Athletik']).toMatchObject({ value: 45, cat: 'handeln' });
+    expect(by['Chemie'].cat).toBe('wissen');
+    expect(by['Charm']).toMatchObject({ value: 30, cat: 'soziales' });   // fehlender Skill kommt aus der Vorlage
+    expect(up.talents.wissen).toEqual({ value: 20, gbp: 2, gbpMax: 2 });
+    expect(up.gold).toBe(7);
+    expect(up.owner).toBe('p1');
+    expect(up.portrait).toBe('aren.jpg');
+    expect(isLegacyRecord(encodeChar(up))).toBe(false);
   });
 });

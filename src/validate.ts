@@ -459,3 +459,26 @@ export function checkSize(current: Record<string, unknown>, update: MetaUpdate):
 export function isNearLimit(size: number): boolean {
   return size / CONFIG.metadataLimitBytes >= CONFIG.warnThreshold;
 }
+
+// ---------- Alte Raumdaten (Version 1) ----------
+
+/** Erkennt einen Charakter, der noch im alten Format im Raum liegt: ohne Begabungen oder mit Skills ohne Begabungs-Angabe. */
+export function isLegacyRecord(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object') return false;
+  const r = raw as Record<string, unknown>;
+  const skills = Array.isArray(r.s) ? r.s : [];
+  return !Array.isArray(r.t) || skills.some((t) => Array.isArray(t) && t.length < 3);
+}
+
+/**
+ * Ergänzt einen alten Charakter aus der Vorlage der Datendatei: Begabung je Skill, Begabungen, LP, Porträt.
+ * Im Raum geänderte Skillwerte, Credits, Besitzer und vorhandene Gegenstände bleiben erhalten.
+ */
+export function upgradeFromTemplate(c: Character, tpl: Character): Character {
+  const key = (s: string) => s.toLocaleLowerCase('de');
+  const cats = new Map<string, Cat>(tpl.skills.map((s) => [key(s.name), s.cat]));
+  const have = new Set(c.skills.map((s) => key(s.name)));
+  const skills = c.skills.map((s) => ({ ...s, cat: cats.get(key(s.name)) ?? s.cat })).concat(tpl.skills.filter((s) => !have.has(key(s.name))));
+  const next = sanitizeCharacter({ ...c, portrait: c.portrait || tpl.portrait, subtitle: c.subtitle || tpl.subtitle, lp: tpl.lp, lpMax: tpl.lpMax, talents: tpl.talents, skills, items: c.items.length ? c.items : tpl.items });
+  return next ? { ...next, owner: c.owner, ownerName: c.ownerName } : c;
+}

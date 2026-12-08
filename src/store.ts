@@ -8,7 +8,7 @@ import { canReroll, evaluate, OUTCOME_LABEL, rollD100, type Outcome } from './di
 import { emptyCatalog, loadCatalog, lookupItem, nameKey, type Catalog } from './catalog';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
 import {
-  CATS, KEY, applyUpdate, byteSize, checkSize, clampGold, clampInt, clampQty, clampSkillValue, decodeChar,
+  CATS, KEY, applyUpdate, byteSize, checkSize, clampGold, clampInt, clampQty, clampSkillValue, decodeChar, isLegacyRecord, upgradeFromTemplate,
   decodeCheck, decodeGroup, decodeLog, decodeLogEntry, defaultCheck, defaultTalents, encodeChar, encodeCheck,
   encodeGroup, encodeLog, encodeLogEntry, makeId, sanitizeCat, sanitizeCharacter, sanitizeGroup, sanitizeSkills,
   sanitizeText,
@@ -50,6 +50,8 @@ export class Store {
   ready = false;
 
   private listeners = new Set<() => void>();
+  private lastMeta: Record<string, unknown> | null = null;
+  private migrated = new Set<string>();
 
   constructor(private b: Backend) {}
 
@@ -64,7 +66,7 @@ export class Store {
     await this.b.ready();
     [this.role, this.pid, this.pname] = await Promise.all([this.b.getRole(), this.b.getPlayerId(), this.b.getPlayerName()]);
     // Katalog parallel laden; Fehler ergeben einen leeren Katalog (nur Namen)
-    const cat = loadCatalog(`${import.meta.env.BASE_URL}data/characters.json`).then((c) => { this.catalog = c; this.emit(); });
+    const cat = loadCatalog(`${import.meta.env.BASE_URL}data/characters.json`).then((c) => { this.catalog = c; if (this.lastMeta) this.ingest(this.lastMeta); else this.emit(); });
     this.ingest(await this.b.getRoomMetadata());
     this.b.onRoomMetadataChange((m) => this.ingest(m));
     this.b.onBroadcast(ROLL_CHANNEL, (d) => this.onRollMessage(d));
@@ -77,11 +79,32 @@ export class Store {
 
   // ---------- Lesen ----------
 
+  /** Liest einen Charakter; alte Raumdaten (Version 1) werden aus der Vorlage der Datendatei ergänzt. */
+  private decode(id: string, raw: unknown): Character | null {
+    const c = decodeChar(id, raw);
+    const tpl = this.catalog.chars.get(id)?.template;
+    return c && tpl && isLegacyRecord(raw) ? upgradeFromTemplate(c, tpl) : c;
+  }
+
+  /** Der Spielleiter schreibt alte Charaktere einmalig im neuen Format zurück. */
+  private async migrateLegacy() {
+    if (!this.isGM || !this.lastMeta) return;
+    for (const [k, v] of Object.entries(this.lastMeta)) {
+      if (!k.startsWith(KEY.charPrefix) || !isLegacyRecord(v)) continue;
+      const id = k.slice(KEY.charPrefix.length);
+      if (this.migrated.has(id) || !this.catalog.chars.get(id)?.template) continue;
+      this.migrated.add(id);
+      const c = this.decode(id, v);
+      if (c) await this.write({ [KEY.char(id)]: encodeChar(c) });
+    }
+  }
+
   private ingest(meta: Record<string, unknown>) {
+    this.lastMeta = meta;
     const chars = new Map<string, Character>();
     for (const [k, v] of Object.entries(meta)) {
       if (!k.startsWith(KEY.charPrefix)) continue;
-      const c = decodeChar(k.slice(KEY.charPrefix.length), v);
+      const c = this.decode(k.slice(KEY.charPrefix.length), v);
       if (c) chars.set(c.id, c);
     }
     this.chars = chars;
@@ -93,6 +116,7 @@ export class Store {
     if (!this.chars.has(this.viewId)) this.viewId = this.sortedChars()[0]?.id ?? '';
     void this.syncMirror();
     this.emit();
+    void this.migrateLegacy();
   }
 
   sortedChars(): Character[] {
@@ -180,7 +204,7 @@ export class Store {
 
   private async fresh(id: string): Promise<Character | null> {
     const meta = await this.b.getRoomMetadata();
-    return decodeChar(id, meta[KEY.char(id)]);
+    return this.decode(id, meta[KEY.char(id)]);
   }
 
   private deny(msg = 'Keine Berechtigung.') { this.say(msg, 'ERROR'); return false; }

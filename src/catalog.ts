@@ -2,10 +2,11 @@
  * Statischer Katalog (data/characters.json im Deployment): Gegenstandsdetails und
  * Untertitel/Porträt je Charakter. Wird nie in die Room-Metadata geschrieben.
  */
-import { sanitizeCatalogItem, sanitizeId, sanitizePortrait, sanitizeText, type CatalogItem } from './validate';
+import { parseImport, sanitizeCatalogItem, sanitizeId, sanitizePortrait, sanitizeText, type CatalogItem, type Character } from './validate';
 import { CONFIG } from './config';
 
-export interface CatalogChar { subtitle: string; portrait: string }
+/** template = vollständiger Charakter aus der Datendatei, dient als Vorlage für alte Raumdaten */
+export interface CatalogChar { subtitle: string; portrait: string; template?: Character | null }
 
 export interface Catalog {
   byId: Map<string, CatalogItem>;
@@ -34,12 +35,14 @@ export function buildCatalog(raw: unknown): Catalog {
       if (!cat.byName.has(nameKey(ci.name))) cat.byName.set(nameKey(ci.name), ci);
     }
   };
+  const templates = new Map<string, Character>();
+  try { for (const c of parseImport(raw).characters) templates.set(c.id, c); } catch { /* ohne Vorlagen weiter */ }
   if (Array.isArray(r.characters)) {
     for (const c of r.characters) {
       if (!c || typeof c !== 'object') continue;
       const cr = c as Record<string, unknown>;
       const id = sanitizeId(cr.id);
-      if (id) cat.chars.set(id, { subtitle: sanitizeText(cr.subtitle, CONFIG.limits.subtitleLength), portrait: sanitizePortrait(cr.portrait) });
+      if (id) cat.chars.set(id, { subtitle: sanitizeText(cr.subtitle, CONFIG.limits.subtitleLength), portrait: sanitizePortrait(cr.portrait), template: templates.get(id) ?? null });
       add(cr.items);
     }
   }

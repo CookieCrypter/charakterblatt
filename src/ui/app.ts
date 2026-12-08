@@ -22,6 +22,7 @@ export function applyTheme(t: ThemeInfo) {
 export function mountApp(root: HTMLElement, store: Store) {
   const ui: UiState = { tab: 'roll', edit: false, scope: 'own', open: null, pendingImport: null };
   const mq = window.matchMedia('(min-width: 700px)');
+  const mqRoomy = window.matchMedia('(min-width: 880px)');
   let pending = false;
 
   // ---------- Rendern (während Eingaben nicht stören) ----------
@@ -37,8 +38,9 @@ export function mountApp(root: HTMLElement, store: Store) {
   root.addEventListener('change', (e) => (e.target as HTMLElement).blur?.());
   store.subscribe(schedule);
   mq.addEventListener('change', () => render());
+  mqRoomy.addEventListener('change', () => render());
 
-  const ctx: Ctx = { store, ui, render: () => render(), get wide() { return mq.matches; } };
+  const ctx: Ctx = { store, ui, render: () => render(), get wide() { return mq.matches; }, get roomy() { return mqRoomy.matches; } };
 
   function render() {
     pending = false;

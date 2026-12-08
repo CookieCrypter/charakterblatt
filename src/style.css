@@ -46,7 +46,7 @@ button { font: inherit; }
 /* Seitenaufbau */
 .page { padding: 12px 20px 28px; }
 .narrow-page { max-width: 420px; margin: 0 auto; }
-.two-col { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) 252px; gap: 22px; align-items: start; }
 .side-col { position: sticky; top: 12px; min-width: 0; }
 .side-col.wide-side { position: static; }
 .side-col > :first-child { margin-top: 0; }
@@ -72,29 +72,39 @@ button { font: inherit; }
 .step:disabled { opacity: .35; cursor: default; }
 
 /* Kopf */
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+/* Kopf: Zeile 1 Porträt und Name, Zeile 2 Lebenspunkte und Credits. Feste Zeilen, damit nichts ineinanderläuft. */
+.head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px; }
 .portrait { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; flex-shrink: 0; background: var(--hover); }
 .portrait[hidden] { display: none; }
-.who-wrap { flex: 1 1 180px; min-width: 0; }
+.who-wrap { min-width: 0; }
+.head > .who-wrap:first-child { grid-column: 1 / -1; }
 .who-wrap .select { margin-top: 4px; padding: 3px 8px; font-size: 13px; }
 .name { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sub { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vitals { flex: 1 1 260px; display: flex; align-items: center; gap: 14px; min-width: 0; }
-.lp { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
-.bar { flex: 1; min-width: 40px; height: 6px; border-radius: 3px; background: var(--hover); overflow: hidden; }
+.vitals { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-width: 0; }
+.lp { flex: 1 1 250px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lp > .num, .lp > .lp-num { flex: 0 0 46px; width: 46px; text-align: right; }
+.lp > .step { flex: 0 0 auto; }
+.bar { flex: 1 1 60px; min-width: 60px; height: 6px; border-radius: 3px; background: var(--hover); overflow: hidden; }
 .bar-fill { height: 100%; background: var(--ok); border-radius: 3px; }
 .bar-fill.low { background: var(--bad); }
 .lp-num { font-weight: 650; font-variant-numeric: tabular-nums; }
-.lp-max { font-size: 13px; margin-left: -4px; white-space: nowrap; }
-.credits, .gold-row { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.lp-max { flex: 0 0 auto; font-size: 13px; white-space: nowrap; }
+.credits, .gold-row { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.credits { flex: 0 0 auto; }
+.credits > .num, .credits > .lp-num { flex: 0 0 76px; width: 76px; text-align: right; }
 .gold-row { font-size: 15px; justify-content: space-between; background: var(--paper); border-radius: var(--radius); padding: 6px 12px 6px 14px; margin: 12px 0 0; }
 
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 10px; }
 .checkline { color: var(--text2); margin: 0; }
 
 /* Begabungs-Spalten */
-.cols { display: grid; grid-template-columns: 1fr; gap: 12px; }
-@media (min-width: 520px) { .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Drei Tabellen nebeneinander, solange jede mindestens 180 px bekommt. Sonst rücken sie untereinander statt Namen abzuschneiden. */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: start; }
+/* Mit Ergebnis-Spalte daneben (breites Fenster) bleiben es immer drei Tabellen nebeneinander */
+.two-col .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.two-col .cols .row-btn { padding: 9px 11px; gap: 6px; font-size: 14.5px; }
+.two-col .cols .col-head { padding-left: 11px; }
 .col, .weapons, .itype .rows { background: var(--paper); border-radius: var(--radius); overflow: hidden; }
 .col-head { display: flex; align-items: center; gap: 6px; padding: 8px 8px 6px 14px; border-bottom: 1px solid var(--line); }
 .col-name { flex: 1; margin: 0; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--text); font-weight: 650; }

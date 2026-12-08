@@ -21,6 +21,8 @@ export interface Ctx {
   render: () => void;
   /** Breites Layout (>= 700 px) */
   wide: boolean;
+  /** Genug Platz für die Ergebnis-Spalte neben den drei Skill-Tabellen (>= 880 px) */
+  roomy: boolean;
 }
 
 export const sign = (n: number) => (n >= 0 ? `+${n}` : String(n));

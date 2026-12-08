@@ -141,7 +141,7 @@ export function rollView(ctx: Ctx): Node {
   const weap = weapons(ctx, c, can);
   const recent = recentList(store);
 
-  if (ctx.wide) {
+  if (ctx.roomy) {
     return h('div', { class: 'page two-col' },
       h('div', { class: 'main-col' }, head, toolbar, cols, add, weap),
       h('aside', { class: 'side-col' }, result, recent));
