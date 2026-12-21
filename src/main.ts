@@ -1,6 +1,8 @@
 import './style.css';
 import { createBackend } from './backend';
-import { Store } from './store';
+import { ROLL_CHANNEL, Store } from './store';
+import { decodeLogEntry } from './validate';
+import { playDice } from './dice-animation';
 import { applyTheme, mountApp } from './ui/app';
 
 async function start() {
@@ -12,6 +14,15 @@ async function start() {
   const store = new Store(backend);
   await store.init();
   mountApp(root, store);
+  if (backend.kind === 'local') {
+    let close: (() => void) | undefined;
+    backend.onBroadcast(ROLL_CHANNEL, (data) => {
+      const entry = decodeLogEntry(data);
+      if (!entry) return;
+      close?.();
+      close = playDice(entry);
+    });
+  }
 }
 
 start().catch((e) => {

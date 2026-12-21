@@ -31,7 +31,7 @@ export interface LastRoll {
 
 interface RollSpec { label: string; value: number; cat: Cat; damage?: string }
 
-export interface Weapon { index: number; key: string; name: string; dice: number; damage: string }
+export interface Weapon { index: number; key: string; name: string; label: string; dice: number; damage: string }
 
 export class Store {
   role: Role = 'PLAYER';
@@ -141,9 +141,14 @@ export class Store {
   /** Waffen = gehaltene Gegenstände mit Würfelwert im Katalog. */
   weapons(c: Character): Weapon[] {
     const out: Weapon[] = [];
+    const counts = new Map<string, number>();
     c.items.forEach((it, index) => {
       const info = this.itemInfo(it.key);
-      if (info && info.dice > 0) out.push({ index, key: it.key, name: info.name, dice: info.dice, damage: info.damage });
+      if (!info || info.dice <= 0) return;
+      const type = info.type === 'Waffe' ? 'Angriff' : info.type === 'Begleiter' ? 'Begleiter' : 'Fähigkeit';
+      const number = (counts.get(type) ?? 0) + 1;
+      counts.set(type, number);
+      out.push({ index, key: it.key, name: info.name, label: `${type} ${number}`, dice: info.dice, damage: info.damage });
     });
     return out;
   }
@@ -287,11 +292,17 @@ export class Store {
   addItem(id: string, name: string, qty: unknown) {
     return this.editChar(id, (c) => Store.addTo(c.items, name, qty, CONFIG.limits.maxItems));
   }
-  setItemQty(id: string, index: number, qty: unknown) {
-    return this.editChar(id, (c) => { if (c.items[index]) c.items[index].qty = clampQty(qty); });
+  setItemQty(id: string, item: number | string, qty: unknown) {
+    return this.editChar(id, (c) => {
+      const target = typeof item === 'number' ? c.items[item] : c.items.find((i) => i.key === item);
+      if (target) target.qty = clampQty(qty);
+    });
   }
-  removeItem(id: string, index: number) {
-    return this.editChar(id, (c) => { c.items.splice(index, 1); });
+  removeItem(id: string, item: number | string) {
+    return this.editChar(id, (c) => {
+      const index = typeof item === 'number' ? item : c.items.findIndex((i) => i.key === item);
+      if (index >= 0) c.items.splice(index, 1);
+    });
   }
 
   /** Nur GM (editChar erzwingt das für Name/Spieler nicht, daher hier explizit). */
@@ -316,11 +327,17 @@ export class Store {
   addGroupItem(name: string, qty: unknown) {
     return this.editGroup((g) => Store.addTo(g.items, name, qty, CONFIG.limits.maxGroupItems));
   }
-  setGroupItemQty(index: number, qty: unknown) {
-    return this.editGroup((g) => { if (g.items[index]) g.items[index].qty = clampQty(qty); });
+  setGroupItemQty(item: number | string, qty: unknown) {
+    return this.editGroup((g) => {
+      const target = typeof item === 'number' ? g.items[item] : g.items.find((i) => i.key === item);
+      if (target) target.qty = clampQty(qty);
+    });
   }
-  removeGroupItem(index: number) {
-    return this.editGroup((g) => { g.items.splice(index, 1); });
+  removeGroupItem(item: number | string) {
+    return this.editGroup((g) => {
+      const index = typeof item === 'number' ? item : g.items.findIndex((i) => i.key === item);
+      if (index >= 0) g.items.splice(index, 1);
+    });
   }
 
   // ---------- Besitz ----------
@@ -451,9 +468,10 @@ export class Store {
   }
 
   rollWeapon(id: string, key: string): Promise<LogEntry | null> {
-    const info = this.chars.get(id)?.items.some((i) => i.key === key) ? this.itemInfo(key) : null;
-    if (!info || info.dice <= 0) return Promise.resolve(null);
-    return this.perform(id, { label: info.name, value: info.dice, cat: 'handeln', damage: info.damage });
+    const c = this.chars.get(id);
+    const action = c && this.weapons(c).find((w) => w.key === key);
+    if (!action) return Promise.resolve(null);
+    return this.perform(id, { label: action.label, value: action.dice, cat: 'handeln', damage: action.damage });
   }
 
   private async perform(id: string, spec: RollSpec, opts: { bonus?: number; target?: number; reroll?: boolean } = {}): Promise<LogEntry | null> {

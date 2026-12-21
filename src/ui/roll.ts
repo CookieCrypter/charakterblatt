@@ -3,43 +3,33 @@ import { byName } from '../store';
 import type { Cat, Character } from '../validate';
 import { charSwitcher, checkLine, noCharacterView, numberInput, recentList, resultCard, type Ctx } from './common';
 import { h } from './dom';
+import { icon } from './icons';
 
 const BASE = import.meta.env.BASE_URL;
 
-function header(ctx: Ctx, c: Character, can: boolean): Node {
+function header(ctx: Ctx, c: Character): Node {
   const { store } = ctx;
   const portrait = store.portraitOf(c);
-  const img = portrait
-    ? h('img', { class: 'portrait', src: `${BASE}portraits/${portrait}`, alt: '', width: 56, height: 56, loading: 'lazy' })
-    : null;
-  img?.addEventListener('error', () => { img.hidden = true; });
+  const stem = portrait.replace(/\.(jpe?g|png|webp)$/i, '');
+  const builtIn = ['aren', 'cosmo', 'elara', 'scoria'].includes(stem);
+  const gif = builtIn ? `${stem}-loop.gif` : portrait;
+  const full = builtIn ? `${stem}-full.jpg` : portrait;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sources = [...new Set([reduced ? full : gif, full, portrait])].filter(Boolean);
+  const first = sources.shift();
+  const img = first ? h('img', { class: 'hero-img', src: `${BASE}portraits/${first}`, alt: `Porträt von ${c.name}` }) : null;
+  img?.addEventListener('error', () => {
+    const next = sources.shift();
+    if (next) img.src = `${BASE}portraits/${next}`;
+    else img.hidden = true;
+  });
 
   const who = h('div', { class: 'who' },
-    h('div', { class: 'name', text: c.name }),
+    h('h1', { class: 'name', text: c.name }),
     h('div', { class: 'sub muted', text: store.subtitleOf(c) }));
-  const switcher = charSwitcher(store);
-
-  const pct = c.lpMax > 0 ? Math.round((c.lp / c.lpMax) * 100) : 0;
-  const lp = h('div', { class: 'lp' },
-    h('button', { type: 'button', class: 'step', text: '−', 'aria-label': 'Lebenspunkte verringern', disabled: !can || c.lp <= 0, on: { click: () => { void store.setLp(c.id, c.lp - 1); } } }),
-    h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Lebenspunkte', 'aria-valuemin': 0, 'aria-valuemax': c.lpMax, 'aria-valuenow': c.lp },
-      h('div', { class: `bar-fill${pct <= 25 ? ' low' : ''}`, style: `width:${pct}%` })),
-    h('button', { type: 'button', class: 'step', text: '+', 'aria-label': 'Lebenspunkte erhöhen', disabled: !can || c.lp >= c.lpMax, on: { click: () => { void store.setLp(c.id, c.lp + 1); } } }),
-    can
-      ? numberInput({ value: c.lp, min: 0, max: c.lpMax, label: 'Lebenspunkte', cls: 'num bare', onChange: (v) => { void store.setLp(c.id, v); } })
-      : h('span', { class: 'lp-num', text: String(c.lp) }),
-    h('span', { class: 'muted lp-max', text: `/ ${c.lpMax}` }));
-
-  const credits = h('label', { class: 'credits' },
-    h('span', { class: 'muted', text: 'Credits' }),
-    can
-      ? numberInput({ value: c.gold, min: 0, max: CONFIG.limits.goldMax, label: 'Credits', cls: 'num bare wide-num', onChange: (v) => { void store.setGold(c.id, v); } })
-      : h('span', { class: 'lp-num', text: String(c.gold) }));
-
-  return h('header', { class: 'head' },
-    img,
-    h('div', { class: 'who-wrap' }, who, switcher),
-    h('div', { class: 'vitals' }, lp, credits));
+  return h('header', { class: 'sheet-profile' },
+    img ? h('figure', { class: 'sheet-portrait' }, img) : null,
+    h('div', { class: 'who-wrap' }, who, charSwitcher(store)));
 }
 
 function pips(ctx: Ctx, c: Character, cat: Cat, can: boolean): Node {
@@ -86,7 +76,7 @@ function columns(ctx: Ctx, c: Character, can: boolean): Node {
         rows.append(h('li', {},
           h('button', { type: 'button', class: 'row-btn', disabled: !can, on: { click: () => { void store.rollSkill(c.id, s.name); } } },
             h('span', { class: 'rname', text: s.name }),
-            h('span', { class: 'rval', text: String(s.value) }))));
+            h('span', { class: 'rval', text: String(s.value) }), icon('dice'))));
       }
     }
     wrap.append(h('section', { class: 'col' },
@@ -117,11 +107,11 @@ function weapons(ctx: Ctx, c: Character, can: boolean): Node | null {
   for (const w of list) {
     rows.append(h('li', {},
       h('button', { type: 'button', class: 'row-btn', disabled: !can, on: { click: () => { void ctx.store.rollWeapon(c.id, w.key); } } },
-        h('span', { class: 'rname', text: w.name }),
+        h('span', { class: 'rname', text: w.label }),
         w.damage ? h('span', { class: 'muted rdmg', text: w.damage }) : null,
-        h('span', { class: 'rval', text: String(w.dice) }))));
+        h('span', { class: 'rval', text: String(w.dice) }), icon('dice'))));
   }
-  return h('section', { class: 'weapons' }, h('h2', { text: 'Waffen' }), rows);
+  return h('section', { class: 'weapons' }, h('h2', { text: 'Kampf & Aktionen' }), rows);
 }
 
 export function rollView(ctx: Ctx): Node {
@@ -131,7 +121,7 @@ export function rollView(ctx: Ctx): Node {
   const c = store.current!;
   const can = store.canEdit(c.id);
 
-  const head = header(ctx, c, can);
+  const head = header(ctx, c);
   const toolbar = h('div', { class: 'toolbar' },
     h('p', { class: 'checkline', text: checkLine(store) }),
     can ? h('button', { type: 'button', class: 'link', 'aria-pressed': String(ui.edit), text: ui.edit ? 'Fertig' : 'Bearbeiten', on: { click: () => { ui.edit = !ui.edit; ctx.render(); } } }) : null);
@@ -141,10 +131,6 @@ export function rollView(ctx: Ctx): Node {
   const weap = weapons(ctx, c, can);
   const recent = recentList(store);
 
-  if (ctx.roomy) {
-    return h('div', { class: 'page two-col' },
-      h('div', { class: 'main-col' }, head, toolbar, cols, add, weap),
-      h('aside', { class: 'side-col' }, result, recent));
-  }
-  return h('div', { class: 'page' }, head, toolbar, result, cols, add, weap, recent);
+  return h('div', { class: 'page sheet' }, head,
+    h('div', { class: 'sheet-values' }, toolbar, result, cols, add, weap, recent));
 }

@@ -1,8 +1,8 @@
 # Charakterblatt
 
-Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 + Skill + Rollenspiel-Bonus), Inventar und Gruppenkasse.
+Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 + Skill + Rollenspiel-Bonus), animierten Porträts, 3D-Würfeln und gemeinsamem Inventar.
 
-Bereiche: **Würfeln** (Werte, Begabungen, Waffen, Ergebnis, letzte Würfe), **Inventar** (Eigenes und Gruppe), **SL** (nur Spielleiter). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
+Bereiche: **Würfeln** (Werte, Begabungen, Kampfaktionen, Ergebnis, letzte Würfe), **Inventar** (eigene Gegenstände auf Wunsch, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
 
 ## Setup
 
@@ -50,14 +50,15 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 
 - In der Room-Metadata (Limit 16 KB) liegen nur Name, Besitzer, Porträt-Dateiname, LP, Credits, Begabungen, Fertigkeiten und Gegenstände als `[ID oder Name, Menge]`. Die Gruppe liegt unter `com.max.charsheet/group`.
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
-- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`), geladen von `<base>/portraits/<datei>`. Fehlt das Bild, wird es ausgeblendet.
+- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die vier mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Varianten für reduzierte Bewegung. Scorias Loop stammt aus der bereitgestellten GIF-Datei. Aren, Cosmo und Elara nutzen animierte Ausschnitte der bestehenden Illustrationen.
 
 ## Würfeln, Geistesblitz, Neuer Abend
 
-- Fertigkeit, Begabung ("Begabung: Handeln") und Waffen (Gegenstände mit Würfelwert) sind antippbar. Würfelregeln wie bisher (W100 + Wert + Bonus gegen Ziel, Crit 96–100, Patzer 1–5).
+- Fertigkeiten, Begabungen und Kampfaktionen (Gegenstände mit Würfelwert) sind antippbar. Die Kampfaktionen zeigen Würfelwert und Schaden mit kurzen allgemeinen Bezeichnungen. Würfelregeln wie bisher (W100 + Wert + Bonus gegen Ziel, Crit 96–100, Patzer 1–5).
 - Geistesblitz: Nach einem eigenen normalen Misserfolg (kein Patzer) bietet die Ergebniskarte "Geistesblitz · neu würfeln", sofern die zugehörige Begabung (Fertigkeit: ihre Kategorie, Waffe: Handeln) noch einen Punkt hat. Verbraucht 1 Punkt, gleiches Ziel und gleicher Bonus, im Protokoll mit Marke "Geistesblitz". Ein Neuwurf kann nicht erneut gewürfelt werden. Regel: `canReroll` in `src/dice.ts`.
 - "Neuer Abend" (SL) setzt die Geistesblitzpunkte aller Charaktere auf ihr Maximum.
-- Spieler ändern bei ihrem Charakter LP, Credits, Geistesblitzpunkte, Fertigkeitswerte (über "Bearbeiten") und Gegenstände; GM und Spieler mit Charakter pflegen die Gruppe.
+- Spieler ändern bei ihrem Charakter Geistesblitzpunkte, Fertigkeitswerte (über "Bearbeiten") und Gegenstände. GM und Spieler mit Charakter pflegen gemeinsam die Gruppe. Änderungen werden über `OBR.room.onMetadataChange` empfangen.
+- W100-Würfe werden für alle Clients zusätzlich als zwei rollende 3D-Zehnseiter über der Karte angezeigt (00 + 0 = 100). Die Animation zeigt den bereits berechneten W100-Wert. Eine Hintergrundseite empfängt die Würfe per Broadcast und öffnet kurz einen transparenten Vollbild-Modal.
 
 ## Konfiguration ändern
 

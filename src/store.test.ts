@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Backend, Role } from './backend';
 import { Store } from './store';
+import { buildCatalog } from './catalog';
 import { KEY, encodeChar, sanitizeCharacter, type Character } from './validate';
 
 function fakeBackend(role: Role, pid: string, meta: Record<string, unknown>): Backend {
@@ -128,5 +129,19 @@ describe('Geistesblitz im Store', () => {
     expect(store.canRerollLast).toBe(false);
     expect(await store.reroll()).toBeNull();
     expect(store.log.at(-1)!.reroll).toBe(true);
+  });
+});
+
+
+describe('Vereinfachte Kampfaktionen', () => {
+  it('würfelt mit den Werten des Gegenstands und protokolliert die allgemeine Bezeichnung', async () => {
+    const { store } = await setup('PLAYER', 'p1');
+    store.catalog = buildCatalog({ version: 2, characters: [{ id: 'mine', name: 'MINE', items: [{ id: 'klinge', name: 'Klinge', type: 'Waffe', dice: 65, damage: '4W10' }] }] });
+    await store.addItem('mine', 'klinge', 1);
+    const action = store.weapons(store.current!)[0];
+    expect(action).toMatchObject({ label: 'Angriff 1', dice: 65, damage: '4W10' });
+    const roll = await store.rollWeapon('mine', action.key);
+    expect(roll).toMatchObject({ skill: 'Angriff 1', value: 65 });
+    expect(store.last?.damage).toBe('4W10');
   });
 });
