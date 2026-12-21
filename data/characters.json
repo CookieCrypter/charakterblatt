@@ -356,8 +356,30 @@
      "type": "Begleiter",
      "slot": "quickdraw",
      "qty": 1,
-     "effect": "+10 Technik (Unterstützung)",
-     "desc": "Treuer Begleiter-Droide. Piepst missbilligend, wenn Cosmo improvisiert.",
+     "effect": "+10 Technik · noch an der T-1",
+     "desc": "CanyonBot, Cosmos Begleitdroide. Nach der Notlandung an der T-1 im Mangrovensumpf; Bergung steht aus (Session 11).",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "schrotflinte",
+     "name": "Schrotflinte",
+     "type": "Waffe",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "",
+     "desc": "Im Kampf um Plattform 1 eingesetzt (Session 11). Angriffs- und Schadenswert sind nicht beziffert.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "leinentunika-cosmo",
+     "name": "Leinentunika mit Gürtel",
+     "type": "Kleidung",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "",
+     "desc": "Beim Hofdienst auf Burg Eisenhort ausgegeben (Session 9).",
      "dice": 0,
      "damage": ""
     }
@@ -516,6 +538,17 @@
      "qty": 1,
      "effect": "Sandhaut-Widerstand im Sturm (Preis: Erinnerungen)",
      "desc": "Getauscht gegen Essen beim Ghoul-Mädchen in den Höhlen von Ralus. Gezündet gibt seine Sandhaut hohen Widerstand im Sturm — Preis sind Erinnerungen an Namen und Gesichter.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "leinentunika-vex",
+     "name": "Leinentunika mit Gürtel",
+     "type": "Kleidung",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "",
+     "desc": "Beim Hofdienst auf Burg Eisenhort ausgegeben (Session 9).",
      "dice": 0,
      "damage": ""
     }
@@ -698,13 +731,140 @@
      "desc": "Fernkampf-Servitor, aus Leichen und Maschinen gebaut. Agiert autonom oder per Centraler Cortex.",
      "dice": 65,
      "damage": "6W10"
+    },
+    {
+     "id": "patient-213",
+     "name": "Patient 213 (Servoschädel)",
+     "type": "Begleiter",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "Fernaufklärung über Servitor-Kontrolle",
+     "desc": "Aufklärungs-Servitor. In Session 9 als Patient 113 erwähnt, später als 213 geführt. In Session 11 zur Drohnen-Aufklärung eingesetzt.",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "kopierte-empire-daten",
+     "name": "Kopierte Empire-Daten",
+     "type": "Daten",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "Kopierte Daten",
+     "desc": "Scoria kopierte Dokumente, Karten und Routen aus dem Arbeitszimmer auf Burg Eisenhort (Session 10).",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "pestilenzdoktor-tracht",
+     "name": "Pestilenzdoktor-Tracht",
+     "type": "Kleidung",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "",
+     "desc": "Kleidung und Vogelschnabelmaske des Doktors, von Scoria zur Tarnung übernommen (Session 9).",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "gehstock-stossklinge",
+     "name": "Gehstock mit Stoßklinge",
+     "type": "Waffe",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "",
+     "desc": "Gehstock des Pestilenzdoktors mit einer versteckten Stoßklinge (Session 9). Kein eigener Würfel- oder Schadenswert dokumentiert.",
+     "dice": 0,
+     "damage": ""
+    }
+   ]
+  },
+  {
+   "id": "roger",
+   "name": "Roger",
+   "subtitle": "Mischling aus Oger und Arachnoid · Crew · sehr ruhig und sensibel",
+   "portrait": "roger.jpg",
+   "player": "",
+   "lp": 100,
+   "lpMax": 100,
+   "gold": 0,
+   "talents": {
+    "handeln": {
+     "value": 30,
+     "gbp": 3,
+     "gbpMax": 3
+    },
+    "wissen": {
+     "value": 5,
+     "gbp": 1,
+     "gbpMax": 1
+    },
+    "soziales": {
+     "value": 5,
+     "gbp": 1,
+     "gbpMax": 1
+    }
+   },
+   "skills": [
+    {
+     "name": "Nahkampf",
+     "value": 100,
+     "cat": "handeln"
+    },
+    {
+     "name": "Athletik (Klettern)",
+     "value": 90,
+     "cat": "handeln"
+    },
+    {
+     "name": "Fallen stellen",
+     "value": 80,
+     "cat": "handeln"
+    },
+    {
+     "name": "Heimlichkeit",
+     "value": 60,
+     "cat": "handeln"
+    },
+    {
+     "name": "Wahrnehmung (Instinkt)",
+     "value": 35,
+     "cat": "wissen"
+    },
+    {
+     "name": "Überlebenswissen",
+     "value": 30,
+     "cat": "wissen"
+    }
+   ],
+   "items": [
+    {
+     "id": "rogers-klauen",
+     "name": "Bare Hände / Klauen",
+     "type": "Fähigkeit",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "",
+     "desc": "Rogers natürlicher Nahkampf.",
+     "dice": 100,
+     "damage": "5W10"
+    },
+    {
+     "id": "rogers-spinnennetz",
+     "name": "Spinnennetz",
+     "type": "Fähigkeit",
+     "slot": "quickdraw",
+     "qty": 1,
+     "effect": "Fallen stellen 80 · Klettern 90",
+     "desc": "Rogers natürliche Fähigkeit, Fäden, Fallen und Netze zu weben.",
+     "dice": 80,
+     "damage": ""
     }
    ]
   }
  ],
  "group": {
   "gold": 1000,
-  "note": "Kasse: 1.000 Cr Anzahlung von Sir Lock Hammersome (weitere 2.000 Cr bei Abschluss des Auftrags).",
+  "note": "Gruppenbestand laut Vault bis Session 11; 1.000 Cr Anzahlung laut Spielerblatt. Gegenstände am Wrack oder bei den Rebellen sind mit ihrem letzten dokumentierten Standort vermerkt.",
   "items": [
    {
     "id": "leuchtender-pilz",
@@ -716,7 +876,107 @@
     "desc": "Fund aus den Höhlen von Ralus. Dient als Lichtquelle im Dunkeln.",
     "dice": 0,
     "damage": ""
+   },
+   {
+    "id": "echse",
+    "name": "Echse / Salamander",
+    "type": "Begleiter",
+    "slot": "inventar",
+    "qty": 1,
+    "effect": "Am T-1-Wrack",
+    "desc": "In Session 6 zusammen mit einem Hund geborgen. Zuletzt bei Vex am T-1-Wrack (Session 11).",
+    "dice": 0,
+    "damage": ""
+   },
+   {
+    "id": "hund-haendler",
+    "name": "Hund des Händlers",
+    "type": "Begleiter",
+    "slot": "inventar",
+    "qty": 1,
+    "effect": "Verbleib seit Session 6 offen",
+    "desc": "In Session 6 mit der Echse an Bord gebracht. Später kein konkreter Verbleib dokumentiert.",
+    "dice": 0,
+    "damage": ""
+   },
+   {
+    "id": "c2-carrier",
+    "name": "C-2 Frachtschiff",
+    "type": "Schiff",
+    "slot": "inventar",
+    "qty": 1,
+    "effect": "Plattform 1 · Einrichtung offen",
+    "desc": "Flugfähiges neues Frachtschiff, auf Plattform 1 gefunden und ausgewählt (Session 11). Einrichtung noch nicht fertig.",
+    "dice": 0,
+    "damage": ""
+   },
+   {
+    "id": "f1-fighter",
+    "name": "F-1-Fighter",
+    "type": "Schiff",
+    "slot": "inventar",
+    "qty": 1,
+    "effect": "Hangar Plattform 1",
+    "desc": "Im Hangar auf Plattform 1 gefunden. Ein Pilot; eingebaute MGs, Raketen und Minibomben.",
+    "dice": 0,
+    "damage": ""
+   },
+   {
+    "id": "t2-triebwerk",
+    "name": "T-2-Triebwerk",
+    "type": "Schiffsteil",
+    "slot": "inventar",
+    "qty": 1,
+    "effect": "Bei den Rebellen eingelagert",
+    "desc": "Von Aren gefunden und bei den Rebellen eingelagert. Mit Umbau möglicherweise als Upgrade nutzbar (Session 11).",
+    "dice": 0,
+    "damage": ""
+   },
+   {
+    "id": "t1-feinsteuerung",
+    "name": "T-1-Karosse / Feinsteuerung",
+    "type": "Schiffsteil",
+    "slot": "inventar",
+    "qty": 1,
+    "effect": "Bei den Rebellen eingelagert",
+    "desc": "Ausgeschlachtete Karosse mit Feinsteuerungsteilen, gefunden und bei den Rebellen eingelagert (Session 11).",
+    "dice": 0,
+    "damage": ""
+   },
+   {
+    "id": "erbeutetes-mg",
+    "name": "Erbeutetes MG",
+    "type": "Waffe",
+    "slot": "inventar",
+    "qty": 1,
+    "effect": "Plattform 1",
+    "desc": "MG-Nest der Plattform 1 erobert; das MG steht für die Verteidigung zur Verfügung.",
+    "dice": 0,
+    "damage": ""
    }
+  ]
+ },
+ "inventoryReconciliation": {
+  "removeKeys": [
+   "chronostein",
+   "Chronostein",
+   "betäubungsmittel",
+   "Beteubungsmittel",
+   "betaeubungsmittel",
+   "Betäubungsmittel",
+   "abfuehrmittel",
+   "Abführmittel",
+   "Abfuhrmittel",
+   "Heilmittel für die Königin"
+  ],
+  "aliases": {
+   "patient-113": "patient-213",
+   "Patient 113": "patient-213",
+   "Servoschädel": "patient-213"
+  },
+  "removeGroupKeys": [
+   "Schiffsbomben",
+   "Bomben"
   ]
  }
 }

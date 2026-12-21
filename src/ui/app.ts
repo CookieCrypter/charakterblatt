@@ -1,4 +1,3 @@
-import type { ThemeInfo } from '../backend';
 import type { Store } from '../store';
 import { isNearLimit } from '../validate';
 import type { Ctx, Tab, UiState } from './common';
@@ -8,19 +7,8 @@ import { icon } from './icons';
 import { inventoryView } from './inventory';
 import { rollView } from './roll';
 
-export function applyTheme(t: ThemeInfo) {
-  const s = document.documentElement.style;
-  document.documentElement.dataset.mode = t.mode === 'DARK' ? 'dark' : 'light';
-  s.setProperty('--bg', t.background);
-  s.setProperty('--paper', t.paper);
-  s.setProperty('--text', t.text);
-  s.setProperty('--text2', t.textSecondary);
-  s.setProperty('--primary', t.primary);
-  s.setProperty('--on-primary', t.primaryContrast);
-}
-
 export function mountApp(root: HTMLElement, store: Store) {
-  const ui: UiState = { tab: 'roll', edit: false, scope: 'own', manageInventory: false, pendingImport: null };
+  const ui: UiState = { tab: 'roll', edit: false, scope: 'own', pendingImport: null };
   const mq = window.matchMedia('(min-width: 700px)');
   let pending = false;
 
@@ -43,7 +31,6 @@ export function mountApp(root: HTMLElement, store: Store) {
   function render() {
     pending = false;
     const scroll = root.querySelector('main')?.scrollTop ?? 0;
-    root.replaceChildren();
     if (!store.isGM && ui.tab === 'gm') ui.tab = 'roll';
 
     const tabs: [Tab, string, 'dice' | 'bag' | 'gm'][] = [['roll', 'Würfeln', 'dice'], ['inv', 'Inventar', 'bag']];
@@ -54,7 +41,7 @@ export function mountApp(root: HTMLElement, store: Store) {
       nav.append(h('button', {
         type: 'button', class: 'rail-btn',
         'aria-current': ui.tab === id ? 'page' : false,
-        on: { click: () => { ui.tab = id; ui.manageInventory = false; if (id === 'gm') void store.refreshParty(); render(); } },
+        on: { click: () => { ui.tab = id; if (id === 'gm') void store.refreshParty(); render(); } },
       }, icon(ic), h('span', { text: label })));
     }
 
@@ -65,7 +52,7 @@ export function mountApp(root: HTMLElement, store: Store) {
     }
     content.append(h('main', {}, view));
     if (store.backend.kind === 'local') content.append(h('footer', { class: 'testmode', text: 'Testmodus (außerhalb von Owlbear)' }));
-    root.append(nav, content);
+    root.replaceChildren(nav, content);
     const main = root.querySelector('main');
     if (main) main.scrollTop = scroll;
   }

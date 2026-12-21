@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalog, emptyCatalog, itemLabel, lookupItem } from './catalog';
+import { buildCatalog, emptyCatalog, heroIdentity, itemLabel, lookupItem } from './catalog';
 
 const file = {
   version: 2,
@@ -41,5 +41,14 @@ describe('Katalog', () => {
       expect(itemLabel(c, 'helm')).toBe('helm');
     }
     expect(emptyCatalog().byId.size).toBe(0);
+  });
+});
+
+
+describe('Zuordnung älterer Porträts', () => {
+  it('erkennt die Namen und alten Dateinamen', () => {
+    expect(heroIdentity({ id: 'alt-scoria', name: 'M.E.A.I. 5c0r14', portrait: '' })).toBe('scoria');
+    expect(heroIdentity({ id: 'alt-elara', name: 'Vex', portrait: '' })).toBe('elara');
+    expect(heroIdentity({ id: 'alt', name: 'Unbekannt', portrait: 'aren-full.jpg' })).toBe('aren');
   });
 });

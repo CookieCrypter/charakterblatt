@@ -1,35 +1,15 @@
 import { CONFIG } from '../config';
 import { byName } from '../store';
 import type { Cat, Character } from '../validate';
-import { charSwitcher, checkLine, noCharacterView, numberInput, recentList, resultCard, type Ctx } from './common';
+import { charSwitcher, checkLine, noCharacterView, numberInput, resultCard, type Ctx } from './common';
 import { h } from './dom';
 import { icon } from './icons';
 
-const BASE = import.meta.env.BASE_URL;
-
 function header(ctx: Ctx, c: Character): Node {
-  const { store } = ctx;
-  const portrait = store.portraitOf(c);
-  const stem = portrait.replace(/\.(jpe?g|png|webp)$/i, '');
-  const builtIn = ['aren', 'cosmo', 'elara', 'scoria'].includes(stem);
-  const gif = builtIn ? `${stem}-loop.gif` : portrait;
-  const full = builtIn ? `${stem}-full.jpg` : portrait;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sources = [...new Set([reduced ? full : gif, full, portrait])].filter(Boolean);
-  const first = sources.shift();
-  const img = first ? h('img', { class: 'hero-img', src: `${BASE}portraits/${first}`, alt: `Porträt von ${c.name}` }) : null;
-  img?.addEventListener('error', () => {
-    const next = sources.shift();
-    if (next) img.src = `${BASE}portraits/${next}`;
-    else img.hidden = true;
-  });
-
-  const who = h('div', { class: 'who' },
-    h('h1', { class: 'name', text: c.name }),
-    h('div', { class: 'sub muted', text: store.subtitleOf(c) }));
-  return h('header', { class: 'sheet-profile' },
-    img ? h('figure', { class: 'sheet-portrait' }, img) : null,
-    h('div', { class: 'who-wrap' }, who, charSwitcher(store)));
+  return h('header', { class: 'sheet-profile roll-profile' },
+    h('div', { class: 'who-wrap' }, h('h1', { class: 'name', text: c.name }),
+      h('div', { class: 'sub muted', text: ctx.store.subtitleOf(c) })),
+    charSwitcher(ctx.store));
 }
 
 function pips(ctx: Ctx, c: Character, cat: Cat, can: boolean): Node {
@@ -50,43 +30,41 @@ function pips(ctx: Ctx, c: Character, cat: Cat, can: boolean): Node {
   return wrap;
 }
 
-function columns(ctx: Ctx, c: Character, can: boolean): Node {
-  const { store, ui } = ctx;
-  const editing = ui.edit && can;
-  const wrap = h('div', { class: 'cols' });
-  for (const t of CONFIG.talents) {
-    const tal = c.talents[t.key];
-    const valueEl = editing && store.isGM
-      ? numberInput({ value: tal.value, min: CONFIG.skill.min, max: CONFIG.skill.max, label: `Begabung ${t.label} Wert`, cls: 'num tval-input', onChange: (v) => { void store.setTalentValue(c.id, t.key, v); } })
-      : h('button', {
-        type: 'button', class: 'tval', text: String(tal.value),
-        'aria-label': `Begabung ${t.label} würfeln, Wert ${tal.value}`,
-        disabled: !can,
-        on: { click: () => { void store.rollTalent(c.id, t.key); } },
-      });
-    const rows = h('ul', { class: 'rows' });
-    const skills = c.skills.filter((s) => s.cat === t.key).sort((a, b) => byName(a.name, b.name));
-    for (const s of skills) {
-      if (editing) {
-        rows.append(h('li', { class: 'row-edit' },
-          h('span', { class: 'rname', text: s.name }),
-          numberInput({ value: s.value, min: CONFIG.skill.min, max: CONFIG.skill.max, label: `${s.name} Wert`, onChange: (v) => { void store.setSkillValue(c.id, s.name, v); } }),
-          store.isGM ? h('button', { type: 'button', class: 'icon-btn', 'aria-label': `${s.name} entfernen`, text: '×', on: { click: () => { void store.removeSkill(c.id, s.name); } } }) : null));
-      } else {
-        rows.append(h('li', {},
-          h('button', { type: 'button', class: 'row-btn', disabled: !can, on: { click: () => { void store.rollSkill(c.id, s.name); } } },
-            h('span', { class: 'rname', text: s.name }),
-            h('span', { class: 'rval', text: String(s.value) }), icon('dice'))));
-      }
-    }
-    wrap.append(h('section', { class: 'col' },
-      h('div', { class: 'col-head' },
-        h('h2', { class: 'col-name', text: t.label }),
-        valueEl,
-        pips(ctx, c, t.key, can)),
-      rows));
+function skillTile(ctx: Ctx, c: Character, skill: Character['skills'][number], can: boolean): Node {
+  if (ctx.ui.edit && can) {
+    return h('li', { class: 'skill-tile skill-editor' },
+      h('span', { class: 'skill-name', text: skill.name }),
+      numberInput({ value: skill.value, min: CONFIG.skill.min, max: CONFIG.skill.max, label: `${skill.name} Wert`, onChange: (v) => { void ctx.store.setSkillValue(c.id, skill.name, v); } }),
+      ctx.store.isGM ? h('button', { type: 'button', class: 'skill-remove', text: '×', 'aria-label': `${skill.name} entfernen`, on: { click: () => { void ctx.store.removeSkill(c.id, skill.name); } } }) : null);
   }
-  return wrap;
+  return h('li', {}, h('button', {
+    type: 'button', class: 'skill-tile roll-tile', disabled: !can,
+    'aria-label': `${skill.name} würfeln, Wert ${skill.value}`,
+    on: { click: () => { void ctx.store.rollSkill(c.id, skill.name); } },
+  }, h('span', { class: 'skill-name', text: skill.name }),
+    h('strong', { class: 'value-bubble', text: String(skill.value) }), icon('dice')));
+}
+
+function talentColumns(ctx: Ctx, c: Character, can: boolean): Node {
+  const { store, ui } = ctx;
+  const columns = h('div', { class: 'talent-columns', 'aria-label': 'Begabungen und Fertigkeiten' });
+  for (const { key: cat, label } of CONFIG.talents) {
+    const talent = c.talents[cat];
+    const badge = h('span', { class: 'talent-icon' }, icon(cat));
+    const name = h('h2', { class: 'talent-name', text: label });
+    const title = ui.edit && store.isGM && can
+      ? h('div', { class: 'talent-title talent-edit' }, badge, name,
+        numberInput({ value: talent.value, min: CONFIG.skill.min, max: CONFIG.skill.max, label: `Begabung ${label} Wert`, onChange: (v) => { void store.setTalentValue(c.id, cat, v); } }))
+      : h('button', { type: 'button', class: 'talent-title roll-tile', disabled: !can,
+        'aria-label': `Begabung ${label} würfeln, Wert ${talent.value}`,
+        on: { click: () => { void store.rollTalent(c.id, cat); } } },
+        badge, name, h('strong', { class: 'value-bubble talent-value', text: String(talent.value) }));
+    const skills = c.skills.filter((s) => s.cat === cat).sort((a, b) => byName(a.name, b.name));
+    columns.append(h('section', { class: `talent-column ${cat}`, 'aria-label': label },
+      h('header', { class: 'talent-head' }, title, pips(ctx, c, cat, can)),
+      h('ul', { class: 'skill-list' }, ...skills.map((s) => skillTile(ctx, c, s, can)))));
+  }
+  return columns;
 }
 
 /** Nur GM im Bearbeiten-Modus: neue Fertigkeit anlegen. */
@@ -106,10 +84,10 @@ function weapons(ctx: Ctx, c: Character, can: boolean): Node | null {
   const rows = h('ul', { class: 'rows' });
   for (const w of list) {
     rows.append(h('li', {},
-      h('button', { type: 'button', class: 'row-btn', disabled: !can, on: { click: () => { void ctx.store.rollWeapon(c.id, w.key); } } },
+      h('button', { type: 'button', class: 'row-btn roll-tile combat-tile', disabled: !can, on: { click: () => { void ctx.store.rollWeapon(c.id, w.key); } } },
         h('span', { class: 'rname', text: w.label }),
         w.damage ? h('span', { class: 'muted rdmg', text: w.damage }) : null,
-        h('span', { class: 'rval', text: String(w.dice) }), icon('dice'))));
+        h('strong', { class: 'value-bubble', text: String(w.dice) }), icon('dice'))));
   }
   return h('section', { class: 'weapons' }, h('h2', { text: 'Kampf & Aktionen' }), rows);
 }
@@ -126,11 +104,11 @@ export function rollView(ctx: Ctx): Node {
     h('p', { class: 'checkline', text: checkLine(store) }),
     can ? h('button', { type: 'button', class: 'link', 'aria-pressed': String(ui.edit), text: ui.edit ? 'Fertig' : 'Bearbeiten', on: { click: () => { ui.edit = !ui.edit; ctx.render(); } } }) : null);
   const result = resultCard(ctx, c);
-  const cols = columns(ctx, c, can);
+  const talents = talentColumns(ctx, c, can);
   const add = addSkillRow(ctx, c);
   const weap = weapons(ctx, c, can);
-  const recent = recentList(store);
 
-  return h('div', { class: 'page sheet' }, head,
-    h('div', { class: 'sheet-values' }, toolbar, result, cols, add, weap, recent));
+  return h('div', { class: 'page sheet' },
+    h('div', { class: `sheet-top${result ? ' has-result' : ''}` }, head, result),
+    h('div', { class: 'sheet-values' }, toolbar, talents, add, weap));
 }

@@ -71,6 +71,7 @@ export const KEY = {
   char: (id: string) => `${CONFIG.namespace}/char.${id}`,
   charPrefix: `${CONFIG.namespace}/char.`,
   group: `${CONFIG.namespace}/group`,
+  roster: `${CONFIG.namespace}/roster.2.3`,
   check: `${CONFIG.namespace}/check`,
   log: `${CONFIG.namespace}/log`,
   playerChar: `${CONFIG.namespace}/charId`,

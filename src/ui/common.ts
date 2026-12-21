@@ -10,7 +10,6 @@ export interface UiState {
   tab: Tab;
   edit: boolean;
   scope: 'own' | 'group';
-  manageInventory: boolean;
   pendingImport: null | { res: ImportResult; conflicts: string[] };
 }
 

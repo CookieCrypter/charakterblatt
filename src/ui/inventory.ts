@@ -1,7 +1,42 @@
 import { CONFIG } from '../config';
-import type { Item } from '../validate';
+import type { Character, Item } from '../validate';
+import { heroIdentity } from '../catalog';
+import { byName } from '../store';
 import { charSwitcher, noCharacterView, numberInput, segmented, type Ctx } from './common';
 import { confirmButton, h } from './dom';
+
+const BASE = import.meta.env.BASE_URL;
+let cachedPortrait: { key: string; image: HTMLImageElement } | undefined;
+
+function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
+  const portrait = ctx.store.portraitOf(c);
+  const hero = heroIdentity({ ...c, portrait });
+  const files = hero ? [`${hero}-loop.gif`, `${hero}-full.jpg`, portrait] : [portrait];
+  const sources = [...new Set(files)].filter(Boolean);
+  if (!sources.length) return null;
+  const key = `${c.id}:${sources.join(',')}`;
+  if (cachedPortrait?.key === key) {
+    cachedPortrait.image.alt = `Porträt von ${c.name}`;
+    return cachedPortrait.image;
+  }
+  const url = (file: string) => `${BASE}portraits/${file}?v=2.3.0`;
+  const image = h('img', { class: 'hero-img', src: url(sources[0]), alt: `Porträt von ${c.name}` });
+  let next = 1;
+  image.addEventListener('error', () => {
+    if (next < sources.length) image.src = url(sources[next++]);
+    else image.hidden = true;
+  });
+  cachedPortrait = { key, image };
+  return image;
+}
+
+function profile(ctx: Ctx, c: Character): Node {
+  const img = portraitImage(ctx, c);
+  return h('aside', { class: 'sheet-profile inventory-profile' },
+    img ? h('figure', { class: 'sheet-portrait' }, img) : null,
+    h('div', { class: 'who-wrap' }, h('h1', { class: 'name', text: c.name }),
+      h('div', { class: 'sub muted', text: ctx.store.subtitleOf(c) }), charSwitcher(ctx.store)));
+}
 
 interface Source {
   items: Item[];
@@ -33,10 +68,14 @@ function source(ctx: Ctx): Source {
 
 function itemList(ctx: Ctx, src: Source): Node {
   const rows = h('ul', { class: 'rows simple-items' });
-  for (const item of src.items) {
-    const name = ctx.store.itemInfo(item.key)?.name ?? item.key;
-    rows.append(h('li', { class: 'simple-item' },
-      h('span', { class: 'grow', text: name }),
+  const items = src.items.map((item) => ({ item, info: ctx.store.itemInfo(item.key) }))
+    .sort((a, b) => byName(a.info?.type ?? '', b.info?.type ?? '') || byName(a.info?.name ?? a.item.key, b.info?.name ?? b.item.key));
+  for (const { item, info } of items) {
+    const name = info?.name ?? item.key;
+    const detail = [info?.type, info?.effect].filter(Boolean).join(' · ');
+    rows.append(h('li', { class: 'simple-item', title: info?.desc || undefined },
+      h('div', { class: 'item-description grow' }, h('span', { class: 'item-name', text: name }),
+        detail ? h('span', { class: 'item-detail muted', text: detail }) : null),
       src.can ? numberInput({ value: item.qty, min: 1, max: CONFIG.limits.qtyMax, label: `Anzahl ${name}`, cls: 'num small', onChange: (v) => src.setQty(item.key, v) }) : h('span', { text: `×${item.qty}` }),
       src.can ? confirmButton('×', 'Entfernen?', () => src.remove(item.key), 'btn small danger') : null));
   }
@@ -60,13 +99,12 @@ export function inventoryView(ctx: Ctx): Node {
     if (empty) return empty;
   }
   const src = source(ctx);
-  const seg = segmented('Inventar', [{ value: 'own' as const, text: 'Eigenes' }, { value: 'group' as const, text: 'Gruppe' }], ui.scope, (v) => { ui.scope = v; ui.manageInventory = false; ctx.render(); });
-  const top = h('div', { class: 'inv-top' }, seg, !group ? charSwitcher(store) : null);
+  const seg = segmented('Inventar', [{ value: 'own' as const, text: 'Eigenes' }, { value: 'group' as const, text: 'Gruppe' }], ui.scope, (v) => { ui.scope = v; ctx.render(); });
   const summary = h('div', { class: 'inventory-summary' },
     h('strong', { text: String(src.items.reduce((sum, item) => sum + item.qty, 0)) }),
-    h('span', { class: 'muted', text: group ? 'Gegenstände · geteilt im Raum' : 'Gegenstände' }),
-    !group ? h('button', { type: 'button', class: 'link', 'aria-expanded': String(ui.manageInventory), text: ui.manageInventory ? 'Schließen' : 'Verwalten', on: { click: () => { ui.manageInventory = !ui.manageInventory; ctx.render(); } } }) : null);
-  return h('div', { class: 'page inv' }, top, summary,
-    group || ui.manageInventory ? itemList(ctx, src) : null,
-    group || ui.manageInventory ? addRow(src) : null);
+    h('span', { class: 'muted', text: group ? 'Gegenstände · geteilt im Raum' : 'Gegenstände' }));
+  return h('div', { class: 'page inv' }, h('div', { class: 'inv-top' }, seg),
+    h('div', { class: group ? 'inventory-group' : 'inventory-layout' },
+      group ? null : profile(ctx, store.current!),
+      h('section', { class: 'inventory-content' }, summary, itemList(ctx, src), addRow(src))));
 }

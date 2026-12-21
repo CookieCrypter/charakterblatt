@@ -5,7 +5,7 @@
  */
 import { CONFIG, difficultyByKey } from './config';
 import { canReroll, evaluate, OUTCOME_LABEL, rollD100, type Outcome } from './dice';
-import { emptyCatalog, loadCatalog, lookupItem, nameKey, type Catalog } from './catalog';
+import { emptyCatalog, HERO_IDS, heroIdentity, loadCatalog, lookupItem, nameKey, reconcileInventory, type Catalog } from './catalog';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
 import {
   CATS, KEY, applyUpdate, byteSize, checkSize, clampGold, clampInt, clampQty, clampSkillValue, decodeChar, isLegacyRecord, upgradeFromTemplate,
@@ -75,6 +75,40 @@ export class Store {
     this.ready = true;
     this.emit();
     await cat;
+    if (this.isGM) await this.ensureRoster().catch(() => this.say('Kampagnenhelden konnten nicht ergänzt werden.', 'WARNING'));
+  }
+
+  /** Gleicht die fünf Kampagnenhelden und das Inventar einmalig mit dem dokumentierten Vault-Stand ab. */
+  async ensureRoster(): Promise<void> {
+    if (!this.isGM) return;
+    const meta = await this.b.getRoomMetadata();
+    if (meta[KEY.roster]) return;
+    const templates = HERO_IDS.map((id) => this.catalog.chars.get(id)?.template);
+    const groupTemplate = this.catalog.group;
+    if (templates.some((template) => !template) || !groupTemplate) return;
+    const existing = Object.entries(meta).filter(([key]) => key.startsWith(KEY.charPrefix))
+      .map(([key, raw]) => this.decode(key.slice(KEY.charPrefix.length), raw))
+      .filter((c): c is Character => c !== null);
+    const update: Record<string, unknown> = { [KEY.roster]: true };
+    for (const template of templates) {
+      if (!template) continue;
+      const current = existing.find((c) => c.id === template.id)
+        ?? existing.find((c) => heroIdentity(c) === template.id);
+      if (!current) {
+        update[KEY.char(template.id)] = encodeChar({ ...template, owner: '', ownerName: '' });
+        continue;
+      }
+      const items = reconcileInventory(this.catalog, current.items, template.items, CONFIG.limits.maxItems);
+      if (JSON.stringify(items) !== JSON.stringify(current.items)) {
+        update[KEY.char(current.id)] = encodeChar({ ...current, items });
+      }
+    }
+    const group = KEY.group in meta ? decodeGroup(meta[KEY.group]) : groupTemplate;
+    const items = reconcileInventory(this.catalog, group.items, groupTemplate.items, CONFIG.limits.maxGroupItems, true);
+    if (!(KEY.group in meta) || JSON.stringify(items) !== JSON.stringify(group.items)) {
+      update[KEY.group] = encodeGroup({ ...group, items });
+    }
+    await this.write(update);
   }
 
   // ---------- Lesen ----------

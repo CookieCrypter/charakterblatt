@@ -1,8 +1,8 @@
 # Charakterblatt
 
-Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 + Skill + Rollenspiel-Bonus), animierten Porträts, 3D-Würfeln und gemeinsamem Inventar.
+Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 + Skill + Rollenspiel-Bonus), animierten Porträts im Inventar, 3D-Würfeln und gemeinsamem Inventar im monochromen Raumschiff-Interface.
 
-Bereiche: **Würfeln** (Werte, Begabungen, Kampfaktionen, Ergebnis, letzte Würfe), **Inventar** (eigene Gegenstände auf Wunsch, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
+Bereiche: **Würfeln** (drei Begabungsspalten mit Würfel-Kacheln, Fertigkeiten, Kampfaktionen und eigenes Ergebnis), **Inventar** (eigene Gegenstände und animiertes Porträt, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter, inklusive Würfelprotokoll). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
 
 ## Setup
 
@@ -28,6 +28,8 @@ Push auf `main` startet `.github/workflows/deploy.yml` (npm ci, Tests, Build, Gi
 
 ## JSON-Import (nur GM)
 
+Beim ersten Aufruf von Version 2.3 durch den SL werden alle fünf im Vault als Helden geführten Charaktere ergänzt: Aren, Cosmo, Elara Vex, Scoria und Roger. Vorhandene Blätter, Spielerzuweisungen und Mengen bleiben erhalten. Belegte fehlende Inventargegenstände werden ergänzt, dokumentiert verbrauchte Einträge entfernt. Die Gruppenliste wird ebenfalls einmalig abgeglichen. Danach werden normale Inventaränderungen live gespeichert.
+
 Bereich "SL", Abschnitt "Import":
 
 - "Aus Repo laden" liest `data/characters.json` aus dem Deployment.
@@ -50,7 +52,13 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 
 - In der Room-Metadata (Limit 16 KB) liegen nur Name, Besitzer, Porträt-Dateiname, LP, Credits, Begabungen, Fertigkeiten und Gegenstände als `[ID oder Name, Menge]`. Die Gruppe liegt unter `com.max.charsheet/group`.
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
-- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die vier mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Varianten für reduzierte Bewegung. Scorias Loop stammt aus der bereitgestellten GIF-Datei. Aren, Cosmo und Elara nutzen animierte Ausschnitte der bestehenden Illustrationen.
+- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die fünf mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Scorias Loop stammt aus der bereitgestellten GIF-Datei. Aren, Cosmo, Elara und Roger nutzen animierte Ausschnitte der bestehenden Illustrationen.
+
+## Inventarstand der Kampagne
+
+Abgleich mit `01 Atlas/Helden`, `01 Atlas/Figuren/Roger.md`, `01 Atlas/Gegenstände`, den Spieler-App-Beständen sowie den gespielten Sitzungsprotokollen 1–11 im Vault. Nicht bezifferte Funde werden ohne erfundene Einzelmengen geführt. Die Schiffe C-2 und F-1, eingelagerten T-2 / T-1-Teile und das MG stammen aus Session 11. Die Echse liegt noch am T-1-Wrack, der Hund wurde in Session 6 erworben, sein späterer Verbleib ist offen. Der Servoschädel von Scoria wird entsprechend der neueren Bezeichnung als Patient 213 geführt. Cosmos Schrotflinte und Scorias Gehstock sind ohne erfundenen Angriffswert erfasst.
+
+Die verwendeten Verbrauchsgüter Chronostein, Betäubungsmittel, Abführmittel sowie die abgegebenen Heilmittel werden nicht als verfügbar hinzugefügt. Die Gruppe besitzt laut C-2-Notiz keine losen Schiffsbomben mehr. Nicht belegte Käufe, nur geliehene Ausrüstung, ungespielte Beutelisten und bisher nicht geborgene Schiffe bzw. unbekannte Restmengen werden nicht als gesicherter Bestand geführt. Die Fußsalbe und Kräuter sind wegen ihres unklaren Restbestands nicht neu erfasst. Der Abgleich basiert auf den im Vault abgelegten Sitzungsprotokollen.
 
 ## Würfeln, Geistesblitz, Neuer Abend
 
