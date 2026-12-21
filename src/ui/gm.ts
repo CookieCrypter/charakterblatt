@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
 import { isNearLimit, parseImport, type ImportResult } from '../validate';
-import { segmented, type Ctx } from './common';
+import { recentList, segmented, type Ctx } from './common';
 import { confirmButton, h } from './dom';
 
 const MAX_IMPORT_BYTES = 1_000_000;
@@ -110,7 +110,7 @@ function storage(ctx: Ctx): Node {
 }
 
 export function gmView(ctx: Ctx): Node {
-  const left = h('div', { class: 'main-col' }, probe(ctx), importSection(ctx), storage(ctx));
+  const left = h('div', { class: 'main-col' }, probe(ctx), recentList(ctx.store), importSection(ctx), storage(ctx));
   const right = h('div', { class: 'side-col wide-side' }, characters(ctx));
   return h('div', { class: ctx.wide ? 'page two-col gm' : 'page' }, left, right);
 }

@@ -145,3 +145,22 @@ describe('Vereinfachte Kampfaktionen', () => {
     expect(store.last?.damage).toBe('4W10');
   });
 });
+
+
+describe('Helden des Kampagnenraums', () => {
+  it('ergänzt Scoria und Elara Vex einmalig und belässt bestehende Charaktere', async () => {
+    const { store, meta } = await setup('GM', 'gm');
+    store.catalog = buildCatalog({ version: 2, characters: [
+      { id: 'scoria', name: 'Scoria', portrait: 'scoria.jpg', skills: [{ name: 'Medizin', value: 50, cat: 'wissen' }] },
+      { id: 'elara', name: 'Elara Vex', portrait: 'elara.jpg' },
+    ] });
+    await store.ensureRoster();
+    expect(store.chars.get('scoria')?.skills[0].value).toBe(50);
+    expect(store.chars.get('elara')?.name).toBe('Elara Vex');
+    expect(store.chars.get('mine')?.owner).toBe('p1');
+    expect(meta[KEY.roster]).toBe(true);
+    await store.deleteChar('scoria');
+    await store.ensureRoster();
+    expect(store.chars.has('scoria')).toBe(false);
+  });
+});

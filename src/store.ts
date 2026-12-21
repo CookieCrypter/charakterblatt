@@ -5,7 +5,7 @@
  */
 import { CONFIG, difficultyByKey } from './config';
 import { canReroll, evaluate, OUTCOME_LABEL, rollD100, type Outcome } from './dice';
-import { emptyCatalog, loadCatalog, lookupItem, nameKey, type Catalog } from './catalog';
+import { emptyCatalog, HERO_IDS, heroIdentity, loadCatalog, lookupItem, nameKey, type Catalog } from './catalog';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
 import {
   CATS, KEY, applyUpdate, byteSize, checkSize, clampGold, clampInt, clampQty, clampSkillValue, decodeChar, isLegacyRecord, upgradeFromTemplate,
@@ -75,6 +75,27 @@ export class Store {
     this.ready = true;
     this.emit();
     await cat;
+    if (this.isGM) await this.ensureRoster().catch(() => this.say('Kampagnenhelden konnten nicht ergänzt werden.', 'WARNING'));
+  }
+
+  /** Add campaign heroes to a room once, keeping any existing sheet and its owner. */
+  async ensureRoster(): Promise<void> {
+    if (!this.isGM) return;
+    const meta = await this.b.getRoomMetadata();
+    if (meta[KEY.roster]) return;
+    const existing = Object.entries(meta).filter(([key]) => key.startsWith(KEY.charPrefix))
+      .map(([key, raw]) => this.decode(key.slice(KEY.charPrefix.length), raw))
+      .filter((c): c is Character => c !== null);
+    const ids = existing.length ? ['scoria', 'elara'] as const : HERO_IDS;
+    const templates = ids.map((id) => this.catalog.chars.get(id)?.template);
+    if (templates.some((template) => !template)) return;
+    const known = new Set(existing.map(heroIdentity));
+    const update: Record<string, unknown> = { [KEY.roster]: true };
+    for (const template of templates) {
+      if (!template || known.has(heroIdentity(template))) continue;
+      update[KEY.char(template.id)] = encodeChar({ ...template, owner: '', ownerName: '' });
+    }
+    await this.write(update);
   }
 
   // ---------- Lesen ----------

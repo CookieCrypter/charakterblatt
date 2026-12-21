@@ -2,7 +2,7 @@
 
 Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 + Skill + Rollenspiel-Bonus), animierten Porträts, 3D-Würfeln und gemeinsamem Inventar.
 
-Bereiche: **Würfeln** (Werte, Begabungen, Kampfaktionen, Ergebnis, letzte Würfe), **Inventar** (eigene Gegenstände auf Wunsch, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
+Bereiche: **Würfeln** (Begabungs-Mindmap, Fertigkeiten, Kampfaktionen und eigenes Ergebnis), **Inventar** (eigene Gegenstände auf Wunsch, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter, inklusive Würfelprotokoll). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
 
 ## Setup
 
@@ -28,6 +28,8 @@ Push auf `main` startet `.github/workflows/deploy.yml` (npm ci, Tests, Build, Gi
 
 ## JSON-Import (nur GM)
 
+Beim ersten Aufruf durch den SL werden in neuen Räumen die vier Kampagnenhelden angelegt. Bestehende Räume erhalten Scoria und Elara Vex, falls sie fehlen. Bereits vorhandene Blätter und Zuweisungen bleiben erhalten.
+
 Bereich "SL", Abschnitt "Import":
 
 - "Aus Repo laden" liest `data/characters.json` aus dem Deployment.
@@ -50,7 +52,7 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 
 - In der Room-Metadata (Limit 16 KB) liegen nur Name, Besitzer, Porträt-Dateiname, LP, Credits, Begabungen, Fertigkeiten und Gegenstände als `[ID oder Name, Menge]`. Die Gruppe liegt unter `com.max.charsheet/group`.
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
-- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die vier mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Varianten für reduzierte Bewegung. Scorias Loop stammt aus der bereitgestellten GIF-Datei. Aren, Cosmo und Elara nutzen animierte Ausschnitte der bestehenden Illustrationen.
+- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die vier mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Scorias Loop stammt aus der bereitgestellten GIF-Datei. Aren, Cosmo und Elara nutzen animierte Ausschnitte der bestehenden Illustrationen.
 
 ## Würfeln, Geistesblitz, Neuer Abend
 

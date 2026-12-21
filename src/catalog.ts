@@ -15,6 +15,20 @@ export interface Catalog {
   chars: Map<string, CatalogChar>;
 }
 
+export const HERO_IDS = ['aren', 'cosmo', 'elara', 'scoria'] as const;
+
+/** Recognize the built-in heroes even when older room records used another ID or portrait filename. */
+export function heroIdentity(c: Pick<Character, 'id' | 'name' | 'portrait'>): (typeof HERO_IDS)[number] | undefined {
+  const stem = c.portrait.replace(/(?:-full|-loop)?\.(?:jpe?g|png|webp|gif)$/i, '').toLowerCase();
+  const known = HERO_IDS.find((id) => c.id.toLowerCase() === id || stem === id);
+  if (known) return known;
+  const name = c.name.toLowerCase();
+  if (/\bvex\b/.test(name)) return 'elara';
+  if (/\b5c0r14\b/.test(name)) return 'scoria';
+  const words = name.split(/[^a-z]+/);
+  return HERO_IDS.find((id) => words.includes(id));
+}
+
 export const nameKey = (s: string) => s.toLocaleLowerCase('de');
 
 export function emptyCatalog(): Catalog {

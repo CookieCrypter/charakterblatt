@@ -1,7 +1,7 @@
 import { CONFIG, difficultyByKey } from '../config';
 import { OUTCOME_LABEL } from '../dice';
 import type { Store } from '../store';
-import type { Character, ImportResult, LogEntry } from '../validate';
+import type { Cat, Character, ImportResult, LogEntry } from '../validate';
 import { h } from './dom';
 
 export type Tab = 'roll' | 'inv' | 'gm';
@@ -9,6 +9,7 @@ export type Tab = 'roll' | 'inv' | 'gm';
 export interface UiState {
   tab: Tab;
   edit: boolean;
+  talent: Cat | null;
   scope: 'own' | 'group';
   manageInventory: boolean;
   pendingImport: null | { res: ImportResult; conflicts: string[] };

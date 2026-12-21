@@ -99,19 +99,78 @@ button { font: inherit; }
 .sub { font-size: 13px; }
 .sheet-values { min-width: 0; }
 .sheet .toolbar { margin: 0 0 12px; }
-.sheet .col, .sheet .weapons .rows, .sheet .log { border: 1px solid var(--line); }
+.sheet .weapons .rows, .sheet .log { border: 1px solid var(--line); }
 .sheet .row-btn { align-items: center; padding: 9px 8px; gap: 5px; font-size: 14px; }
 .sheet .row-btn .rname { white-space: normal; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
 .sheet .row-btn svg { width: 16px; height: 16px; color: var(--primary); flex-shrink: 0; }
-.sheet .col-head { flex-wrap: wrap; padding: 9px 10px; }
-.sheet .col-name { font-size: 13px; }
-.sheet .pips { order: 4; width: 100%; flex-wrap: wrap; }
-.sheet .tval { order: 3; }
+.sheet-sidebar { display: grid; gap: 12px; min-width: 0; }
+.sheet-sidebar .result-top { flex-wrap: wrap; }
+.sheet-sidebar .result-skill { white-space: normal; }
+
+/* Begabungen und Fertigkeiten als Kreise */
+.handeln { --accent: #e6b96b; }
+.wissen { --accent: #7bc0ed; }
+.soziales { --accent: #c4a4ef; }
+.talent-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: center; justify-items: center; min-height: 245px; }
+.talent-bubble, .talent-hub, .skill-bubble {
+  color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 78%, #111a2c);
+  background: radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--accent) 17%, #152139), #10192b 72%);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--accent) 9%, transparent), 0 8px 20px #0005;
+  border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; text-align: center;
+  aspect-ratio: 1 / 1; min-width: 0;
+}
+.talent-bubble { width: min(100%, 174px); padding: 8px; cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.talent-bubble svg { width: 37px; height: 37px; color: var(--accent); margin-bottom: 3px; }
+.bubble-name { font-size: 15px; font-weight: 650; color: var(--text); line-height: 1.15; }
+.bubble-value { font-size: 26px; font-weight: 700; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.bubble-count { font-size: 11px; color: var(--text2); line-height: 1.2; }
+.talent-bubble:hover, .skill-bubble:not(:disabled):hover { box-shadow: inset 0 0 30px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+.talent-bubble:hover { transform: translateY(-4px); }
+.map-back { display: inline-flex; gap: 6px; align-items: center; color: var(--accent); }
+.map-back svg { width: 17px; height: 17px; }
+.mindmap-stage { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 16px; align-items: center; justify-items: center; padding: 12px 0; }
+.mindmap-stage.radial { display: block; min-height: 390px; padding: 0; }
+.mindmap-branches { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: color-mix(in srgb, var(--accent) 55%, transparent); stroke-width: 1.4; }
+.talent-hub { width: 145px; padding: 8px; grid-column: 1 / -1; border-width: 2px; gap: 2px; }
+.hub-roll, .hub-edit { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: inherit; padding: 2px 6px; }
+.hub-roll { cursor: pointer; }
+.hub-roll:disabled { cursor: default; }
+.hub-roll:not(:disabled):hover .bubble-value { text-shadow: 0 0 12px var(--accent); }
+.hub-roll svg, .hub-edit svg { color: var(--accent); width: 29px; height: 29px; }
+.hub-edit .num { width: 48px; padding: 3px 4px; }
+.talent-hub .pips { width: auto; max-width: 110px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0; }
+.talent-hub .pip { width: 17px; height: 16px; padding: 3px; }
+.talent-hub .pip::before { width: 9px; height: 9px; border-color: var(--accent); }
+.talent-hub .pip.on::before { background: var(--accent); }
+.skill-bubble { position: relative; width: min(100%, 115px); padding: 10px 6px; gap: 4px; cursor: pointer; border-width: 1px; }
+.skill-bubble:disabled { cursor: default; }
+.skill-bubble .skill-name { font-size: 12px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+.skill-bubble .bubble-value { font-size: 22px; }
+.skill-bubble svg { color: var(--accent); width: 15px; height: 15px; }
+.skill-bubble.skill-editor { cursor: default; }
+.skill-editor .num { max-width: 60px; padding: 3px 6px; font-size: 14px; }
+.skill-remove { border: 0; padding: 0 4px; background: none; color: var(--bad); cursor: pointer; font-size: 18px; line-height: 1; }
+.mindmap-stage.radial .talent-hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.mindmap-stage.radial .skill-bubble { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: clamp(95px, 21%, 115px); }
+.mindmap-stage:not(.radial) .skill-bubble::before { content: ''; position: absolute; width: 1px; height: 12px; background: var(--accent); left: 50%; bottom: 100%; opacity: .5; }
+@media (max-width: 540px) {
+  .talent-overview { min-height: 180px; gap: 6px; }
+  .talent-bubble { gap: 3px; padding: 7px 2px; }
+  .talent-bubble svg { width: clamp(21px, 7vw, 31px); height: clamp(21px, 7vw, 31px); margin: 0; }
+  .talent-bubble .bubble-name { font-size: 12px; }
+  .talent-bubble .bubble-value { font-size: 22px; }
+  .talent-bubble .bubble-count { font-size: 9px; }
+  .mindmap-stage.radial { display: grid; min-height: 0; padding: 12px 0; }
+  .mindmap-stage.radial .mindmap-branches { display: none; }
+  .mindmap-stage.radial .talent-hub, .mindmap-stage.radial .skill-bubble { position: relative; left: auto; top: auto; transform: none; }
+  .mindmap-stage.radial .skill-bubble { width: min(100%, 115px); }
+  .mindmap-stage.radial .skill-bubble::before { content: ''; position: absolute; width: 1px; height: 12px; background: var(--accent); left: 50%; bottom: 100%; opacity: .5; }
+}
+@media (prefers-reduced-motion: reduce) { .talent-bubble { transition: none; } }
 .sheet .rval { color: var(--primary); }
-.sheet .weapons h2, .sheet .recent h2 { color: var(--primary); }
+.sheet .weapons h2 { color: var(--primary); }
 .sheet .result { margin-bottom: 12px; }
 .sheet .result-total { font-size: 36px; }
-.sheet .cols { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); }
 .sheet .weapons .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .sheet .weapons .rows > li { border-top: 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 879px) {
@@ -122,30 +181,13 @@ button { font: inherit; }
 @media (max-width: 420px) {
   .sheet-profile { grid-template-columns: 1fr; }
   .sheet-portrait { border-bottom: 1px solid var(--line); border-right: 0; }
-  .sheet .cols { grid-template-columns: 1fr; }
 }
 
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 10px; }
 .checkline { color: var(--text2); margin: 0; }
 
-/* Begabungs-Spalten */
-/* Drei Tabellen nebeneinander, solange jede mindestens 180 px bekommt. Sonst rücken sie untereinander statt Namen abzuschneiden. */
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: start; }
-/* Mit Ergebnis-Spalte daneben (breites Fenster) bleiben es immer drei Tabellen nebeneinander */
-.two-col .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.two-col .cols .row-btn { padding: 9px 11px; gap: 6px; font-size: 14.5px; }
-.two-col .cols .col-head { padding-left: 11px; }
-.col, .weapons, .itype .rows { background: var(--paper); border-radius: var(--radius); overflow: hidden; }
-.col-head { display: flex; align-items: center; gap: 6px; padding: 8px 8px 6px 14px; border-bottom: 1px solid var(--line); }
-.col-name { flex: 1; margin: 0; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--text); font-weight: 650; }
-.pips { display: flex; order: 2; }
-.tval { order: 3; }
-.tval {
-  appearance: none; border: 0; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary);
-  font-weight: 700; font-variant-numeric: tabular-nums; min-width: 40px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
-}
-.tval:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 24%, transparent); }
-.tval-input { order: 3; width: 56px; padding: 3px 6px; }
+/* Würfel- und Geistesblitzpunkte */
+.pips { display: flex; }
 .pip { appearance: none; border: 0; background: none; padding: 5px; width: 22px; height: 22px; display: inline-block; cursor: pointer; }
 span.pip { cursor: default; }
 .pip::before { content: ''; display: block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--primary); }
@@ -183,7 +225,6 @@ span.pip { cursor: default; }
 .result.fumble { border-color: var(--fumble); border-width: 2.5px; background: color-mix(in srgb, var(--fumble) 12%, var(--paper)); }
 .result.fumble .badge { background: var(--fumble); color: var(--paper); border-color: var(--fumble); }
 .result.fumble .result-total { color: var(--fumble); text-decoration: line-through; text-decoration-thickness: 2px; }
-.result + .recent, .result + .cols { margin-top: 14px; }
 .page > .result { margin-bottom: 12px; }
 
 /* Zeilen, Buttons */
