@@ -1,6 +1,6 @@
 {
   "name": "Charakterblatt",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "manifest_version": 1,
   "author": "CookieCrypter",
   "homepage_url": "https://cookiecrypter.github.io/charakterblatt/",
@@ -12,5 +12,6 @@
     "popover": "/charakterblatt/",
     "height": 640,
     "width": 960
-  }
+  },
+  "background_url": "/charakterblatt/background.html"
 }

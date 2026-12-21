@@ -24,6 +24,7 @@ function charactersData(): Plugin {
 
 export default defineConfig({
   base: BASE,
+  build: { rollupOptions: { input: { main: resolve(dirname(fileURLToPath(import.meta.url)), 'index.html'), background: resolve(dirname(fileURLToPath(import.meta.url)), 'background.html'), dice: resolve(dirname(fileURLToPath(import.meta.url)), 'dice.html') } } },
   plugins: [charactersData()],
   test: { include: ['src/**/*.test.ts'] },
 });

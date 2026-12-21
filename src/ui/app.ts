@@ -20,9 +20,8 @@ export function applyTheme(t: ThemeInfo) {
 }
 
 export function mountApp(root: HTMLElement, store: Store) {
-  const ui: UiState = { tab: 'roll', edit: false, scope: 'own', open: null, pendingImport: null };
+  const ui: UiState = { tab: 'roll', edit: false, scope: 'own', manageInventory: false, pendingImport: null };
   const mq = window.matchMedia('(min-width: 700px)');
-  const mqRoomy = window.matchMedia('(min-width: 880px)');
   let pending = false;
 
   // ---------- Rendern (während Eingaben nicht stören) ----------
@@ -38,9 +37,8 @@ export function mountApp(root: HTMLElement, store: Store) {
   root.addEventListener('change', (e) => (e.target as HTMLElement).blur?.());
   store.subscribe(schedule);
   mq.addEventListener('change', () => render());
-  mqRoomy.addEventListener('change', () => render());
 
-  const ctx: Ctx = { store, ui, render: () => render(), get wide() { return mq.matches; }, get roomy() { return mqRoomy.matches; } };
+  const ctx: Ctx = { store, ui, render: () => render(), get wide() { return mq.matches; } };
 
   function render() {
     pending = false;
@@ -56,7 +54,7 @@ export function mountApp(root: HTMLElement, store: Store) {
       nav.append(h('button', {
         type: 'button', class: 'rail-btn',
         'aria-current': ui.tab === id ? 'page' : false,
-        on: { click: () => { ui.tab = id; ui.open = null; if (id === 'gm') void store.refreshParty(); render(); } },
+        on: { click: () => { ui.tab = id; ui.manageInventory = false; if (id === 'gm') void store.refreshParty(); render(); } },
       }, icon(ic), h('span', { text: label })));
     }
 
