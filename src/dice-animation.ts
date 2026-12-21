@@ -50,19 +50,20 @@ function drawDie(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: 
   for (const {face,normal,center} of visible) {
     const points = face.points.map(point=>project(transform(point)));
     const light = Math.max(.18,dot(normal,unit([-0.45,.65,1])));
-    const hue = tens ? 41 : 194;
+    const hue = 211;
+    const brightness = tens ? 9 : 0;
     const gradient = ctx.createLinearGradient(cx-radius,cy-radius,cx+radius,cy+radius);
-    gradient.addColorStop(0,`hsl(${hue} 48% ${25+light*31}%)`);
-    gradient.addColorStop(1,`hsl(${hue} 48% ${10+light*24}%)`);
+    gradient.addColorStop(0,`hsl(${hue} 9% ${25+light*31+brightness}%)`);
+    gradient.addColorStop(1,`hsl(${hue} 9% ${10+light*24+brightness}%)`);
     ctx.fillStyle = gradient;
-    ctx.strokeStyle = `hsl(${hue} 55% ${35+light*28}%)`;
+    ctx.strokeStyle = `hsl(${hue} 10% ${35+light*28+brightness}%)`;
     ctx.lineWidth = Math.max(1,radius*.016);
     ctx.beginPath(); ctx.moveTo(...points[0]);
     for (const point of points.slice(1)) ctx.lineTo(...point);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     if (normal[2] > .21) {
       const [tx,ty] = project(center);
-      ctx.fillStyle = tens ? '#fff1bb' : '#ddf7ff';
+      ctx.fillStyle = '#f2f6fa';
       ctx.font = `700 ${Math.max(9,radius*.46*Math.sqrt(normal[2]))}px system-ui`;
       ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText(tens ? String(face.index*10).padStart(2,'0') : String(face.index),tx,ty);

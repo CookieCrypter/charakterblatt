@@ -1,45 +1,15 @@
 import { CONFIG } from '../config';
-import { heroIdentity } from '../catalog';
 import { byName } from '../store';
 import type { Cat, Character } from '../validate';
 import { charSwitcher, checkLine, noCharacterView, numberInput, resultCard, type Ctx } from './common';
 import { h } from './dom';
 import { icon } from './icons';
 
-const BASE = import.meta.env.BASE_URL;
-let cachedPortrait: { key: string; image: HTMLImageElement } | undefined;
-
-function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
-  const portrait = ctx.store.portraitOf(c);
-  // Prefer the animated portrait for every built-in hero, including earlier room records.
-  const hero = heroIdentity({ ...c, portrait });
-  const files = hero ? [`${hero}-loop.gif`, `${hero}-full.jpg`, portrait] : [portrait];
-  const sources = [...new Set(files)].filter(Boolean);
-  if (!sources.length) return null;
-  const key = `${c.id}:${sources.join(',')}`;
-  if (cachedPortrait?.key === key) {
-    cachedPortrait.image.alt = `Porträt von ${c.name}`;
-    return cachedPortrait.image;
-  }
-  const url = (file: string) => `${BASE}portraits/${file}?v=2.2.0`;
-  const image = h('img', { class: 'hero-img', src: url(sources[0]), alt: `Porträt von ${c.name}` });
-  let next = 1;
-  image.addEventListener('error', () => {
-    if (next < sources.length) image.src = url(sources[next++]);
-    else image.hidden = true;
-  });
-  cachedPortrait = { key, image };
-  return image;
-}
-
 function header(ctx: Ctx, c: Character): Node {
-  const img = portraitImage(ctx, c);
-  const who = h('div', { class: 'who' },
-    h('h1', { class: 'name', text: c.name }),
-    h('div', { class: 'sub muted', text: ctx.store.subtitleOf(c) }));
-  return h('header', { class: 'sheet-profile' },
-    img ? h('figure', { class: 'sheet-portrait' }, img) : null,
-    h('div', { class: 'who-wrap' }, who, charSwitcher(ctx.store)));
+  return h('header', { class: 'sheet-profile roll-profile' },
+    h('div', { class: 'who-wrap' }, h('h1', { class: 'name', text: c.name }),
+      h('div', { class: 'sub muted', text: ctx.store.subtitleOf(c) })),
+    charSwitcher(ctx.store));
 }
 
 function pips(ctx: Ctx, c: Character, cat: Cat, can: boolean): Node {
@@ -139,6 +109,6 @@ export function rollView(ctx: Ctx): Node {
   const weap = weapons(ctx, c, can);
 
   return h('div', { class: 'page sheet' },
-    h('aside', { class: 'sheet-sidebar' }, head, result),
+    h('div', { class: `sheet-top${result ? ' has-result' : ''}` }, head, result),
     h('div', { class: 'sheet-values' }, toolbar, talents, add, weap));
 }

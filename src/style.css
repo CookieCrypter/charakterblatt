@@ -1,18 +1,16 @@
 :root {
-  --bg: #f5f5f7; --paper: #ffffff; --text: #1d1d1f; --text2: #5f6368;
-  --primary: #5b4bd5; --on-primary: #ffffff;
-  --line: color-mix(in srgb, var(--text) 12%, transparent);
-  --hover: color-mix(in srgb, var(--text) 6%, transparent);
-  --ok: #1b7a43; --warn: #a15c00; --bad: #b3261e; --crit: #6a3fd1; --fumble: #8f1d16;
-  --radius: 12px;
-}
-:root[data-mode='dark'] {
-  --ok: #5fd08a; --warn: #f0b45a; --bad: #ff8a80; --crit: #c6b3ff; --fumble: #ff6b60;
+  color-scheme: dark;
+  --bg: #0c1116; --paper: #171f27; --text: #f0f3f5; --text2: #aab6c1;
+  --primary: #e6edf2; --on-primary: #111820; --accent: var(--primary);
+  --line: rgba(192, 206, 218, .24); --hover: rgba(211, 224, 235, .10);
+  --ok: #f1f5f8; --warn: #cbd4dd; --bad: #c0cbd5; --crit: #fff; --fumble: #a9b5c1;
+  --radius: 10px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg); color: var(--text);
+  background-image: radial-gradient(rgba(185, 206, 221, .09) 1px, transparent 1px); background-size: 19px 19px;
   font: 15px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -31,14 +29,14 @@ button { font: inherit; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Navigation: Leiste links (breit), Leiste unten (schmal) */
-.rail { display: flex; flex-direction: column; gap: 4px; width: 76px; flex-shrink: 0; padding: 12px 8px; border-right: 1px solid var(--line); }
+.rail { background: #111820; display: flex; flex-direction: column; gap: 4px; width: 76px; flex-shrink: 0; padding: 12px 8px; border-right: 1px solid var(--line); }
 .rail-btn {
   appearance: none; border: 0; background: none; color: var(--text2); cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px; border-radius: 10px;
   font-size: 11px; font-weight: 600;
 }
 .rail-btn:hover { background: var(--hover); }
-.rail-btn[aria-current='page'] { color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.rail-btn[aria-current='page'] { color: var(--primary); background: #27343e; box-shadow: inset 0 0 0 1px #8799a86b; }
 
 .banner { margin: 8px 20px 0; padding: 8px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--warn) 16%, var(--paper)); color: var(--text); border: 1px solid var(--warn); font-size: 13px; }
 .testmode { text-align: center; font-size: 11px; color: var(--text2); padding: 4px; border-top: 1px solid var(--line); }
@@ -71,19 +69,15 @@ button { font: inherit; }
 .step:hover:not(:disabled) { background: var(--line); }
 .step:disabled { opacity: .35; cursor: default; }
 
-/* Charakterblatt: Porträt und Werte */
-.sheet {
-  --paper: #111a2c; --text: #ece6d3; --text2: #a7aec0; --primary: #d6bd6b; --on-primary: #0a0f1c;
-  --line: rgba(214, 189, 107, .24); --hover: rgba(214, 189, 107, .10); --radius: 8px;
-  --ok: #74d6a0; --bad: #ff9384; --crit: #d4c3ff; --fumble: #ff8479;
-  display: grid; grid-template-columns: minmax(0, 226px) minmax(0, 1fr); gap: 18px; align-items: start;
-  min-height: 100%; color: var(--text); color-scheme: dark;
-  background-color: #0a0f1c;
-  background-image: radial-gradient(rgba(214, 189, 107, .10) 1px, transparent 1.3px);
-  background-size: 18px 18px;
-}
+/* Würfelstation und persönliches Inventar */
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-height: 100%; }
+.sheet-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.sheet-top.has-result { grid-template-columns: minmax(0, 1fr) minmax(190px, 250px); }
+.roll-profile { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 12px 2px 2px; }
+.roll-profile .who-wrap { padding: 9px 14px; }
+.roll-profile .select { max-width: 180px; }
 .sheet-profile { min-width: 0; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius); overflow: hidden; }
-.sheet-portrait { position: relative; margin: 0; aspect-ratio: 380 / 252; border-bottom: 1px solid var(--line); overflow: hidden; background: #0a0f1c; }
+.sheet-portrait { position: relative; margin: 0; aspect-ratio: 380 / 252; border-bottom: 1px solid var(--line); overflow: hidden; background: #10161d; }
 .hero-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .hero-img[hidden] { display: none; }
 .sheet-portrait::after {
@@ -98,36 +92,32 @@ button { font: inherit; }
 .name { font-size: 21px; line-height: 1.15; margin: 0 0 6px; overflow-wrap: anywhere; }
 .sub { font-size: 13px; }
 .sheet-values { min-width: 0; }
-.sheet .toolbar { margin: 0 0 12px; }
+.sheet .toolbar { margin: 0 0 8px; }
 .sheet .weapons .rows, .sheet .log { border: 1px solid var(--line); }
 .sheet .row-btn { align-items: center; padding: 9px 8px; gap: 5px; font-size: 14px; }
 .sheet .row-btn .rname { white-space: normal; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
 .sheet .row-btn svg { width: 16px; height: 16px; color: var(--primary); flex-shrink: 0; }
-.sheet-sidebar { display: grid; gap: 12px; min-width: 0; }
-.sheet-sidebar .result-top { flex-wrap: wrap; }
-.sheet-sidebar .result-skill { white-space: normal; }
+.sheet-top .result-top { flex-wrap: wrap; }
+.sheet-top .result-skill { white-space: normal; }
 
 /* Drei Begabungen mit runden Symbolen, Werten und einzelnen Würfel-Kacheln. */
-.handeln { --accent: #e6b96b; }
-.wissen { --accent: #7bc0ed; }
-.soziales { --accent: #c4a4ef; }
 .talent-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .talent-column {
-  min-width: 0; padding: 8px; border: 1px solid color-mix(in srgb, var(--accent) 25%, #1c2a3b); border-radius: 17px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, #101a2c), #0c1423 65%);
+  min-width: 0; padding: 8px; border: 1px solid color-mix(in srgb, var(--accent) 25%, #25323b); border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, #202b34), #121b22 65%);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 15%, transparent), 0 8px 20px #0003;
 }
-.talent-head { display: grid; gap: 5px; padding-bottom: 5px; }
+.talent-head { display: grid; gap: 2px; padding-bottom: 2px; }
 .talent-title {
-  position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; padding: 8px 5px;
+  position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; padding: 4px 5px;
   color: var(--text); border: 1px solid transparent; border-radius: 14px; background: transparent; text-align: left;
 }
 .talent-title .talent-name { flex: 1; margin: 0; font-size: 13px; font-weight: 650; color: var(--text); text-transform: none; letter-spacing: 0; }
 .talent-icon, .value-bubble {
   display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%;
   aspect-ratio: 1; color: var(--accent, var(--primary));
-  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--accent, var(--primary)) 24%, #172139), #152033 76%);
-  border: 1px solid color-mix(in srgb, var(--accent, var(--primary)) 43%, #263246);
+  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--accent, var(--primary)) 24%, #27333d), #1c252d 76%);
+  border: 1px solid color-mix(in srgb, var(--accent, var(--primary)) 43%, #3a4853);
 }
 .talent-icon { width: 29px; height: 29px; }
 .talent-icon svg { width: 18px; height: 18px; }
@@ -137,13 +127,13 @@ button { font: inherit; }
 .talent-head .pip { width: 18px; height: 18px; padding: 3px; }
 .talent-head .pip::before { width: 11px; height: 11px; border-color: var(--accent); }
 .talent-head .pip.on::before { background: var(--accent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); }
-.skill-list { list-style: none; display: grid; gap: 6px; padding: 0; margin: 0; }
+.skill-list { list-style: none; display: grid; gap: 5px; padding: 0; margin: 0; }
 .skill-tile {
-  position: relative; display: flex; align-items: center; width: 100%; min-height: 48px; gap: 4px; padding: 6px 6px 6px 9px;
-  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 21%, #18263b);
-  background: linear-gradient(110deg, #162135, #111b2d); color: var(--text); text-align: left;
+  position: relative; display: flex; align-items: center; width: 100%; min-height: 43px; gap: 7px; padding: 5px 9px 5px 12px;
+  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 21%, #2d3943);
+  background: linear-gradient(110deg, #212b34, #172129); color: var(--text); text-align: left;
 }
-.skill-tile .skill-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 550; line-height: 1.24; overflow-wrap: anywhere; hyphens: auto; }
+.skill-tile .skill-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 550; line-height: 1.24; overflow-wrap: anywhere; hyphens: auto; }
 .skill-tile > svg { width: 13px; height: 13px; flex: 0 0 auto; color: var(--accent); opacity: .8; }
 .skill-editor .num { width: 44px; padding: 4px 5px; }
 .skill-remove { border: 0; padding: 0 2px; background: none; color: var(--bad); cursor: pointer; font-size: 17px; line-height: 1; }
@@ -178,21 +168,20 @@ button { font: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .roll-tile, .roll-tile::after { transition: none; } }
 .sheet .rval { color: var(--primary); }
-.sheet .weapons h2 { color: var(--primary); }
-.sheet .result { margin-bottom: 12px; }
+.sheet .weapons h2 { color: var(--primary); margin-top: 16px; }
+.sheet .result { margin: 0; }
 .sheet .result-total { font-size: 36px; }
 .sheet .weapons .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 7px; background: none; border: 0; overflow: visible; }
 .sheet .weapons .rows > li { border: 0; min-width: 0; }
-.sheet .combat-tile { border: 1px solid var(--line); border-radius: 12px; background: #152034; min-height: 45px; }
+.sheet .combat-tile { border: 1px solid var(--line); border-radius: 12px; background: #1c262e; min-height: 45px; }
 .sheet .combat-tile:not(:disabled):is(:hover, :focus-visible) { background: linear-gradient(120deg, #536371, #384757); border-color: #b7c8d6; }
 @media (max-width: 879px) {
-  .sheet { grid-template-columns: 1fr; }
-  .sheet-profile { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); align-items: center; }
-  .sheet-portrait { border-bottom: 0; border-right: 1px solid var(--line); }
+  .inventory-layout { grid-template-columns: minmax(0, 210px) minmax(0, 1fr); }
 }
 @media (max-width: 420px) {
-  .sheet-profile { grid-template-columns: 1fr; }
-  .sheet-portrait { border-bottom: 1px solid var(--line); border-right: 0; }
+  .roll-profile { flex-direction: column; align-items: stretch; padding: 0; }
+  .roll-profile .select { max-width: none; margin: 0 14px 14px; width: auto; }
+  .sheet-top.has-result { grid-template-columns: 1fr; }
 }
 
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 10px; }
@@ -237,6 +226,7 @@ span.pip { cursor: default; }
 .result.fumble { border-color: var(--fumble); border-width: 2.5px; background: color-mix(in srgb, var(--fumble) 12%, var(--paper)); }
 .result.fumble .badge { background: var(--fumble); color: var(--paper); border-color: var(--fumble); }
 .result.fumble .result-total { color: var(--fumble); text-decoration: line-through; text-decoration-thickness: 2px; }
+.result.fail, .result.fumble { border-style: dashed; }
 .page > .result { margin-bottom: 12px; }
 
 /* Zeilen, Buttons */
@@ -264,16 +254,23 @@ span.pip { cursor: default; }
 .seg-btn { flex: 1; appearance: none; border: 0; background: none; color: var(--text); font-size: 13px; font-weight: 600; padding: 7px 2px; border-radius: 7px; cursor: pointer; }
 .seg-btn[aria-pressed='true'] { background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,.2); color: var(--primary); }
 
-/* Inventar */
-.inv-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.inv-top .seg { flex: 0 1 220px; margin-bottom: 0; }
-.inv-top .select { flex: 1 1 140px; width: auto; }
-.inventory-summary { display: flex; align-items: center; gap: 12px; padding: 16px 0; }
-.inventory-summary strong { font-size: 30px; font-variant-numeric: tabular-nums; }
-.inventory-summary .link { margin-left: auto; }
-.simple-items { border-radius: var(--radius); overflow: hidden; background: var(--paper); }
-.simple-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+/* Fracht- und Ausrüstungsübersicht */
+.inv-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.inv-top .seg { flex: 0 1 270px; margin-bottom: 0; }
+.inventory-layout { display: grid; grid-template-columns: minmax(0, 252px) minmax(0, 1fr); align-items: start; gap: 18px; }
+.inventory-content, .inventory-group { min-width: 0; }
+.inventory-summary { display: flex; align-items: center; gap: 12px; padding: 0 0 12px; }
+.inventory-summary strong { font-size: 26px; font-variant-numeric: tabular-nums; }
+.simple-items { display: grid; gap: 7px; }
+.simple-items > li + li { border-top: 1px solid var(--line); }
+.simple-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 46px; background: linear-gradient(110deg, #1d272f, #141d25); border: 1px solid var(--line); border-radius: 10px; }
 .simple-item .grow { overflow-wrap: anywhere; }
+.item-description { display: grid; gap: 3px; }
+.item-name { font-weight: 600; }
+.item-detail { font-size: 12px; line-height: 1.25; }
+.simple-item .num { width: 52px; }
+.simple-item .btn { flex: 0 0 auto; }
+@media (max-width: 610px) { .inventory-layout { grid-template-columns: 1fr; } .inventory-profile { max-width: none; } }
 
 /* SL */
 .chars { background: var(--paper); border-radius: var(--radius); }

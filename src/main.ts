@@ -3,14 +3,12 @@ import { createBackend } from './backend';
 import { ROLL_CHANNEL, Store } from './store';
 import { decodeLogEntry } from './validate';
 import { playDice } from './dice-animation';
-import { applyTheme, mountApp } from './ui/app';
+import { mountApp } from './ui/app';
 
 async function start() {
   const root = document.getElementById('app')!;
   const backend = createBackend();
   await backend.ready();
-  applyTheme(await backend.getTheme());
-  backend.onThemeChange(applyTheme);
   const store = new Store(backend);
   await store.init();
   mountApp(root, store);

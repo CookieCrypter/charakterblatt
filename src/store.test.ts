@@ -147,20 +147,30 @@ describe('Vereinfachte Kampfaktionen', () => {
 });
 
 
-describe('Helden des Kampagnenraums', () => {
-  it('ergänzt Scoria und Elara Vex einmalig und belässt bestehende Charaktere', async () => {
+describe('Helden und Inventar des Kampagnenraums', () => {
+  it('ergänzt alle fünf Helden sowie belegte Funde einmalig, behält Spieler und Mengen und entfernt verbrauchte Güter', async () => {
     const { store, meta } = await setup('GM', 'gm');
+    const prior = sanitizeCharacter({ id: 'aren', name: 'Aren Valcor', owner: 'p3', skills: [{ name: 'Athletik', value: 42, cat: 'handeln' }], items: [{ key: 'werkzeug', qty: 3 }, { key: 'Chronostein', qty: 1 }] })!;
+    await store.backend.setRoomMetadata({ [KEY.char('aren')]: encodeChar(prior), [KEY.group]: { gold: 15, items: [['Leuchtender Pilz', 2], ['Bomben', 4]] } });
     store.catalog = buildCatalog({ version: 2, characters: [
+      { id: 'aren', name: 'Aren Valcor', items: [{ id: 'werkzeug', name: 'Werkzeug', qty: 1 }, { id: 'anzug', name: 'Anzug', qty: 1 }] },
+      { id: 'cosmo', name: 'Cosmo' },
       { id: 'scoria', name: 'Scoria', portrait: 'scoria.jpg', skills: [{ name: 'Medizin', value: 50, cat: 'wissen' }] },
       { id: 'elara', name: 'Elara Vex', portrait: 'elara.jpg' },
-    ] });
+      { id: 'roger', name: 'Roger' },
+    ], group: { gold: 1000, items: [{ id: 'pilz', name: 'Leuchtender Pilz', qty: 1 }, { id: 'c2', name: 'C-2', qty: 1 }] }, inventoryReconciliation: { removeKeys: ['Chronostein'], removeGroupKeys: ['Bomben'] } });
     await store.ensureRoster();
     expect(store.chars.get('scoria')?.skills[0].value).toBe(50);
     expect(store.chars.get('elara')?.name).toBe('Elara Vex');
+    expect(store.chars.has('roger')).toBe(true);
     expect(store.chars.get('mine')?.owner).toBe('p1');
+    expect(store.chars.get('aren')).toMatchObject({ owner: 'p3', skills: [{ name: 'Athletik', value: 42, cat: 'handeln' }], items: [{ key: 'werkzeug', qty: 3 }, { key: 'anzug', qty: 1 }] });
+    expect(store.group).toEqual({ gold: 15, items: [{ key: 'pilz', qty: 2 }, { key: 'c2', qty: 1 }] });
     expect(meta[KEY.roster]).toBe(true);
     await store.deleteChar('scoria');
+    await store.removeGroupItem('c2');
     await store.ensureRoster();
     expect(store.chars.has('scoria')).toBe(false);
+    expect(store.group.items.some(i => i.key === 'c2')).toBe(false);
   });
 });
