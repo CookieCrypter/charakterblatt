@@ -107,72 +107,84 @@ button { font: inherit; }
 .sheet-sidebar .result-top { flex-wrap: wrap; }
 .sheet-sidebar .result-skill { white-space: normal; }
 
-/* Begabungen und Fertigkeiten als Kreise */
+/* Drei Begabungen mit runden Symbolen, Werten und einzelnen Würfel-Kacheln. */
 .handeln { --accent: #e6b96b; }
 .wissen { --accent: #7bc0ed; }
 .soziales { --accent: #c4a4ef; }
-.talent-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: center; justify-items: center; min-height: 245px; }
-.talent-bubble, .talent-hub, .skill-bubble {
-  color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 78%, #111a2c);
-  background: radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--accent) 17%, #152139), #10192b 72%);
-  box-shadow: inset 0 0 24px color-mix(in srgb, var(--accent) 9%, transparent), 0 8px 20px #0005;
-  border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; text-align: center;
-  aspect-ratio: 1 / 1; min-width: 0;
+.talent-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.talent-column {
+  min-width: 0; padding: 8px; border: 1px solid color-mix(in srgb, var(--accent) 25%, #1c2a3b); border-radius: 17px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, #101a2c), #0c1423 65%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 15%, transparent), 0 8px 20px #0003;
 }
-.talent-bubble { width: min(100%, 174px); padding: 8px; cursor: pointer; transition: transform .18s, box-shadow .18s; }
-.talent-bubble svg { width: 37px; height: 37px; color: var(--accent); margin-bottom: 3px; }
-.bubble-name { font-size: 15px; font-weight: 650; color: var(--text); line-height: 1.15; }
-.bubble-value { font-size: 26px; font-weight: 700; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
-.bubble-count { font-size: 11px; color: var(--text2); line-height: 1.2; }
-.talent-bubble:hover, .skill-bubble:not(:disabled):hover { box-shadow: inset 0 0 30px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent); }
-.talent-bubble:hover { transform: translateY(-4px); }
-.map-back { display: inline-flex; gap: 6px; align-items: center; color: var(--accent); }
-.map-back svg { width: 17px; height: 17px; }
-.mindmap-stage { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 16px; align-items: center; justify-items: center; padding: 12px 0; }
-.mindmap-stage.radial { display: block; min-height: 390px; padding: 0; }
-.mindmap-branches { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: color-mix(in srgb, var(--accent) 55%, transparent); stroke-width: 1.4; }
-.talent-hub { width: 145px; padding: 8px; grid-column: 1 / -1; border-width: 2px; gap: 2px; }
-.hub-roll, .hub-edit { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: inherit; padding: 2px 6px; }
-.hub-roll { cursor: pointer; }
-.hub-roll:disabled { cursor: default; }
-.hub-roll:not(:disabled):hover .bubble-value { text-shadow: 0 0 12px var(--accent); }
-.hub-roll svg, .hub-edit svg { color: var(--accent); width: 29px; height: 29px; }
-.hub-edit .num { width: 48px; padding: 3px 4px; }
-.talent-hub .pips { width: auto; max-width: 110px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0; }
-.talent-hub .pip { width: 17px; height: 16px; padding: 3px; }
-.talent-hub .pip::before { width: 9px; height: 9px; border-color: var(--accent); }
-.talent-hub .pip.on::before { background: var(--accent); }
-.skill-bubble { position: relative; width: min(100%, 115px); padding: 10px 6px; gap: 4px; cursor: pointer; border-width: 1px; }
-.skill-bubble:disabled { cursor: default; }
-.skill-bubble .skill-name { font-size: 12px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
-.skill-bubble .bubble-value { font-size: 22px; }
-.skill-bubble svg { color: var(--accent); width: 15px; height: 15px; }
-.skill-bubble.skill-editor { cursor: default; }
-.skill-editor .num { max-width: 60px; padding: 3px 6px; font-size: 14px; }
-.skill-remove { border: 0; padding: 0 4px; background: none; color: var(--bad); cursor: pointer; font-size: 18px; line-height: 1; }
-.mindmap-stage.radial .talent-hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.mindmap-stage.radial .skill-bubble { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: clamp(95px, 21%, 115px); }
-.mindmap-stage:not(.radial) .skill-bubble::before { content: ''; position: absolute; width: 1px; height: 12px; background: var(--accent); left: 50%; bottom: 100%; opacity: .5; }
-@media (max-width: 540px) {
-  .talent-overview { min-height: 180px; gap: 6px; }
-  .talent-bubble { gap: 3px; padding: 7px 2px; }
-  .talent-bubble svg { width: clamp(21px, 7vw, 31px); height: clamp(21px, 7vw, 31px); margin: 0; }
-  .talent-bubble .bubble-name { font-size: 12px; }
-  .talent-bubble .bubble-value { font-size: 22px; }
-  .talent-bubble .bubble-count { font-size: 9px; }
-  .mindmap-stage.radial { display: grid; min-height: 0; padding: 12px 0; }
-  .mindmap-stage.radial .mindmap-branches { display: none; }
-  .mindmap-stage.radial .talent-hub, .mindmap-stage.radial .skill-bubble { position: relative; left: auto; top: auto; transform: none; }
-  .mindmap-stage.radial .skill-bubble { width: min(100%, 115px); }
-  .mindmap-stage.radial .skill-bubble::before { content: ''; position: absolute; width: 1px; height: 12px; background: var(--accent); left: 50%; bottom: 100%; opacity: .5; }
+.talent-head { display: grid; gap: 5px; padding-bottom: 5px; }
+.talent-title {
+  position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; padding: 8px 5px;
+  color: var(--text); border: 1px solid transparent; border-radius: 14px; background: transparent; text-align: left;
 }
-@media (prefers-reduced-motion: reduce) { .talent-bubble { transition: none; } }
+.talent-title .talent-name { flex: 1; margin: 0; font-size: 13px; font-weight: 650; color: var(--text); text-transform: none; letter-spacing: 0; }
+.talent-icon, .value-bubble {
+  display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%;
+  aspect-ratio: 1; color: var(--accent, var(--primary));
+  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--accent, var(--primary)) 24%, #172139), #152033 76%);
+  border: 1px solid color-mix(in srgb, var(--accent, var(--primary)) 43%, #263246);
+}
+.talent-icon { width: 29px; height: 29px; }
+.talent-icon svg { width: 18px; height: 18px; }
+.value-bubble { width: 32px; height: 32px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.value-bubble.talent-value { width: 35px; height: 35px; font-size: 17px; }
+.talent-head .pips { padding: 1px 5px 5px; flex-wrap: wrap; gap: 2px; }
+.talent-head .pip { width: 18px; height: 18px; padding: 3px; }
+.talent-head .pip::before { width: 11px; height: 11px; border-color: var(--accent); }
+.talent-head .pip.on::before { background: var(--accent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); }
+.skill-list { list-style: none; display: grid; gap: 6px; padding: 0; margin: 0; }
+.skill-tile {
+  position: relative; display: flex; align-items: center; width: 100%; min-height: 48px; gap: 4px; padding: 6px 6px 6px 9px;
+  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 21%, #18263b);
+  background: linear-gradient(110deg, #162135, #111b2d); color: var(--text); text-align: left;
+}
+.skill-tile .skill-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 550; line-height: 1.24; overflow-wrap: anywhere; hyphens: auto; }
+.skill-tile > svg { width: 13px; height: 13px; flex: 0 0 auto; color: var(--accent); opacity: .8; }
+.skill-editor .num { width: 44px; padding: 4px 5px; }
+.skill-remove { border: 0; padding: 0 2px; background: none; color: var(--bad); cursor: pointer; font-size: 17px; line-height: 1; }
+.talent-edit .num { width: 39px; padding: 3px; }
+
+/* The action label is visible only when a rollable tile is hovered or keyboard-focused. */
+.roll-tile { position: relative; cursor: pointer; transition: background .16s, color .16s, border-color .16s, box-shadow .16s; }
+.roll-tile:disabled { cursor: default; }
+.roll-tile:not(:disabled)::after {
+  content: 'Roll Dice'; position: absolute; z-index: 4; left: 50%; bottom: calc(100% - 5px);
+  transform: translate(-50%, 5px); opacity: 0; pointer-events: none; white-space: nowrap;
+  padding: 3px 9px; border-radius: 999px; background: #e3eaf1; color: #172131; border: 1px solid #fff9;
+  font-size: 10px; font-weight: 750; line-height: 1.25; letter-spacing: .035em; box-shadow: 0 3px 12px #0007;
+  transition: opacity .16s, transform .16s;
+}
+.roll-tile:not(:disabled):is(:hover, :focus-visible) {
+  z-index: 3; background: linear-gradient(120deg, #536371, #384757); color: #f2f5f7; border-color: #b7c8d6;
+  box-shadow: inset 0 0 14px #e6f4ff24, 0 0 15px #dceaf12b;
+}
+.roll-tile:not(:disabled):is(:hover, :focus-visible)::after { opacity: 1; transform: translate(-50%, 0); }
+.roll-tile:not(:disabled):is(:hover, :focus-visible) .value-bubble,
+.roll-tile:not(:disabled):is(:hover, :focus-visible) .talent-icon { background: #b2bccb38; color: #eff5f9; border-color: #d3dce49c; }
+.roll-tile:not(:disabled):is(:hover, :focus-visible) > svg { color: #eef4fa; }
+@media (max-width: 610px) {
+  .talent-columns { grid-template-columns: 1fr; gap: 14px; }
+  .talent-column { padding: 10px; }
+  .talent-title { padding: 7px 9px; }
+  .talent-title .talent-name { font-size: 14px; }
+  .skill-tile .skill-name { font-size: 14px; }
+  .skill-tile { padding: 7px 12px; }
+  .skill-editor .num { width: 60px; }
+}
+@media (prefers-reduced-motion: reduce) { .roll-tile, .roll-tile::after { transition: none; } }
 .sheet .rval { color: var(--primary); }
 .sheet .weapons h2 { color: var(--primary); }
 .sheet .result { margin-bottom: 12px; }
 .sheet .result-total { font-size: 36px; }
-.sheet .weapons .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.sheet .weapons .rows > li { border-top: 0; border-bottom: 1px solid var(--line); }
+.sheet .weapons .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 7px; background: none; border: 0; overflow: visible; }
+.sheet .weapons .rows > li { border: 0; min-width: 0; }
+.sheet .combat-tile { border: 1px solid var(--line); border-radius: 12px; background: #152034; min-height: 45px; }
+.sheet .combat-tile:not(:disabled):is(:hover, :focus-visible) { background: linear-gradient(120deg, #536371, #384757); border-color: #b7c8d6; }
 @media (max-width: 879px) {
   .sheet { grid-template-columns: 1fr; }
   .sheet-profile { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); align-items: center; }

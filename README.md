@@ -2,7 +2,7 @@
 
 Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 + Skill + Rollenspiel-Bonus), animierten Porträts, 3D-Würfeln und gemeinsamem Inventar.
 
-Bereiche: **Würfeln** (Begabungs-Mindmap, Fertigkeiten, Kampfaktionen und eigenes Ergebnis), **Inventar** (eigene Gegenstände auf Wunsch, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter, inklusive Würfelprotokoll). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
+Bereiche: **Würfeln** (drei Begabungsspalten mit Würfel-Kacheln, Fertigkeiten, Kampfaktionen und eigenes Ergebnis), **Inventar** (eigene Gegenstände auf Wunsch, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter, inklusive Würfelprotokoll). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
 
 ## Setup
 

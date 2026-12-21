@@ -20,10 +20,9 @@ export function applyTheme(t: ThemeInfo) {
 }
 
 export function mountApp(root: HTMLElement, store: Store) {
-  const ui: UiState = { tab: 'roll', edit: false, talent: null, scope: 'own', manageInventory: false, pendingImport: null };
+  const ui: UiState = { tab: 'roll', edit: false, scope: 'own', manageInventory: false, pendingImport: null };
   const mq = window.matchMedia('(min-width: 700px)');
   let pending = false;
-  let viewedCharacter: string | undefined;
 
   // ---------- Rendern (während Eingaben nicht stören) ----------
   const active = () => {
@@ -43,10 +42,6 @@ export function mountApp(root: HTMLElement, store: Store) {
 
   function render() {
     pending = false;
-    if (viewedCharacter !== store.current?.id) {
-      viewedCharacter = store.current?.id;
-      ui.talent = null;
-    }
     const scroll = root.querySelector('main')?.scrollTop ?? 0;
     if (!store.isGM && ui.tab === 'gm') ui.tab = 'roll';
 

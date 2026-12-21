@@ -23,9 +23,6 @@ const SHAPES: Record<string, Shape[]> = {
     ['circle', { cx: '9', cy: '7', r: '3' }],
     ['path', { d: 'M2.5 20v-2a6.5 6.5 0 0 1 13 0v2zM16 4.5a3 3 0 0 1 0 5.8M18 13a5 5 0 0 1 3.5 5v2H18' }],
   ],
-  back: [
-    ['path', { d: 'm14 5-7 7 7 7M7 12h14' }],
-  ],
   bag: [
     ['path', { d: 'M6.5 8.5h11l1 11.5h-13z' }],
     ['path', { d: 'M9 8.5V7a3 3 0 0 1 6 0v1.5' }],
