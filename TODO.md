@@ -25,7 +25,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
-| 17 | **Charakter-Animationen neu machen**, alle fünf Helden, Scoria dabei als ganze Figur (Auftrag siehe unten) | Codex / Astra | offen |
+| 17 | **Charakter-Animationen neu machen**, alle fünf Helden, Scoria dabei als ganze Figur (Auftrag siehe unten) | Codex | läuft |
 | 18 | App auf die neuen Dateien umstellen (`-loop.webp` vor `-loop.gif`), sobald Auftrag 17 geliefert ist | Claude | wartet auf 17 |
 
 ## Auftrag 17 für Codex / Astra: Charakter-Animationen
