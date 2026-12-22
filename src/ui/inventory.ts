@@ -57,8 +57,9 @@ function equipment(ctx: Ctx, src: Source): Node {
       : selected === 'Waffen' ? type === 'Waffe' : type === 'Schmuck' || type === 'Artefakt';
   });
   return h('aside', { class: 'loadout' },
-    h('div', { class: 'avatar' }, tabs, portraitImage(ctx, c)),
-    h('h2', { text: selected }), itemList(ctx, { ...src, items }, true));
+    // Die Figur steht auf der Linie unter der Überschrift und füllt den Platz bis oben.
+    h('div', { class: 'avatar' }, h('div', { class: 'gear-side' }, tabs, h('h2', { text: selected })), portraitImage(ctx, c)),
+    itemList(ctx, { ...src, items }, true));
 }
 
 interface Source {

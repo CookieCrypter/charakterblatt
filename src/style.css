@@ -636,3 +636,12 @@ body:has(.testmode) {
 .gm-lock .btn.primary { background:linear-gradient(120deg,#f6fcff,#cbd9e5); color:#101e30; }
 
 .wear-btn { flex:0 0 auto; padding:3px 8px; font-size:12px; white-space:nowrap; }
+
+/* Figur steht auf der Linie unter "Ausrüstung" und reicht bis oben */
+.inv .avatar { align-items:stretch; border-bottom:1px solid var(--line); margin-bottom:8px; }
+.inv .avatar .gear-side { display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-width:0; }
+.inv .avatar .gear-side h2 { margin:0 0 7px; white-space:nowrap; position:relative; z-index:1; }
+.inv .avatar .hero-img { align-self:end; height:clamp(230px,56vh,460px); object-fit:contain; object-position:center bottom; }
+@media(max-width:610px) { .inv .avatar .hero-img { height:clamp(170px,36vh,300px); } }
+.inv .avatar .gear-side h2 { border-bottom:0; padding-bottom:0; }
+.inv .avatar .hero-img { margin-bottom:-5px; }
