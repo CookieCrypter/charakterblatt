@@ -99,6 +99,10 @@ Alles in `src/config.ts`: Schwierigkeitsstufen und Zielwerte, Bonus-Stufen, Krit
 
 Das Gruppeninventar zeigt `public/portraits/gruppe.png` (freigestellt, transparenter Hintergrund), sobald die Datei vorhanden ist. Ohne Datei bleibt der Platz leer.
 
+## Tokens für Owlbear
+
+`tokens/svg` enthält 54 generische Tokens (18 Motive, jeweils Freund, Gegner, Neutral) aus dem Icon-Satz der App. Neu erzeugen: `node --experimental-strip-types scripts/make-tokens.ts`. Für Owlbear als PNG mit 512 px und transparentem Hintergrund exportieren (Ordner `tokens/png`, nicht im Repo).
+
 ## Sicherheitshinweis
 
 Owlbear erzwingt Rechte nicht serverseitig. Die Prüfung von Rolle und Besitz (Spieler dürfen nur ihren eigenen Charakter ändern, nur der GM setzt Schwierigkeit und Bonus) passiert im Client-Code. Das schützt vor Versehen, nicht vor jemandem, der den eigenen Browser manipuliert. Eingaben aus Metadata und Import gelten als unvertrauenswürdig und werden beim Lesen und vor dem Schreiben bereinigt.

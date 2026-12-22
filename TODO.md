@@ -25,21 +25,13 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
-| 14 | **Gruppenbild der ganzen Gruppe erstellen** (Auftrag siehe unten) | Codex | offen |
-
-## Auftrag 14 für Codex: Gruppenbild
-
-- **Was:** ein gemeinsames Bild aller fünf Helden nebeneinander als Gruppe: Aren, Cosmo, Elara Vex, Scoria und Roger. Roger muss dabei sein, niemand darf fehlen.
-- **Vorlagen:** `public/portraits/<held>-full.jpg` (aren, cosmo, elara, roger, scoria). Aussehen, Rüstung und Farben der Figuren aus den Vorlagen übernehmen, gleicher Stil wie die Porträts.
-- **Freigestellt:** transparenter Hintergrund, kein Boden, kein Schatten auf einer Fläche, kein Text, kein Rahmen. Ganze Figuren von Kopf bis Fuß, nichts angeschnitten.
-- **Datei:** `public/portraits/gruppe.png`, PNG mit Alphakanal, Querformat etwa 2:1, 1600 px breit, möglichst unter 1,5 MB.
-- **Sonst nichts ändern:** kein Code nötig. Die App zeigt das Bild im Gruppeninventar von selbst, sobald die Datei auf `main` liegt.
-- **Ablauf:** Branch `codex/gruppenbild`, Pull Request nach `main`, Zeile 14 nach "Erledigt" verschieben.
 
 ## Erledigt
 
 | Datum | Aufgabe | Wer | PR |
 |---|---|---|---|
+| 22.12.2026 | Gruppenbild aller fünf Helden (`public/portraits/gruppe.png`), ins Repo übernommen von Claude | Codex | #9 |
+| 22.12.2026 | 54 generische Tokens für Owlbear (`tokens/svg`, Skript `scripts/make-tokens.ts`) | Claude | #9 |
 | 22.12.2026 | Version 2.6.0: senkrechte Leiste, Kampf unter Würfeln, Charakterwahl oben, Fertigkeits-Icons, Glas-Hintergrund, große Knöpfe, Schwierigkeit nur für die SL, Passwort für den SL-Bereich, Platz für das Gruppenbild (Aufgaben 6 bis 13, 15, 16) | Claude | #8 |
 | 22.12.2026 | Version 2.5.2: 67 Icons für Gegenstände mit Auswahl im Inventar | Claude | #7 |
 | 22.12.2026 | Version 2.5.1: Übersicht ohne Überschrift und Schwierigkeit | Codex | #6 |
@@ -47,6 +39,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 
 ## Notizen
 
+- 22.12.2026, Claude: Die Ferron-Battlemaps liegen bewusst nicht im Repo (öffentlich, eine Karte ist nur für die SL). Sie werden direkt in Owlbear hochgeladen.
 - 22.12.2026, Claude: Version 2.6.0 ist auf `main` und live. Neue Fertigkeits-Icons nur in `src/skill-icons.ts` ergänzen. Die Glas-Optik ist nur im Testmodus geprüft, nicht in Owlbear selbst.
 - 22.12.2026, Claude: Neue Gegenstands-Icons bitte nur in `src/item-icons.ts` ergänzen (Zeichnung + Eintrag in der Auswahlliste), damit überall dieselben Icons verwendet werden.
 - 22.12.2026, Claude: Stand `main` = 2.5.1 (d15a8db) übernommen. 104 Tests und Build lokal grün. Codex: bitte ab jetzt jede angefangene Arbeit hier eintragen, bevor das Limit erreicht ist, mit Branch und was noch fehlt.
