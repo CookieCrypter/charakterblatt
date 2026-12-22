@@ -95,24 +95,44 @@ function constellation(hub: Node, nodes: HTMLElement[]): HTMLElement {
   return map;
 }
 
-function changeBranch(ctx: Ctx, branch?: Cat) {
-  const update = () => { ctx.ui.panel = branch; ctx.render(); };
+function changeBranch(ctx: Ctx, branch?: Cat | 'combat') {
+  const update = () => {
+    ctx.ui.tab = branch === 'combat' ? 'combat' : 'roll';
+    ctx.ui.panel = branch === 'combat' ? undefined : branch;
+    ctx.render();
+  };
   if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.startViewTransition(update);
   } else update();
 }
 
+function overview(ctx: Ctx, c: Character): HTMLElement {
+  const title = h('strong', { text: c.name });
+  const detail = h('span', { text: 'Bereich wählen' });
+  const reset = () => { title.textContent = c.name; detail.textContent = 'Bereich wählen'; };
+  const wheel = h('div', { class: 'wheel' },
+    h('img', { class: 'orbit-lines', alt: '', src: import.meta.env.BASE_URL + 'orbit.svg' }),
+    h('div', { class: 'wheel-center' }, title, detail));
+  for (const {key, label} of [...CONFIG.talents, {key:'combat', label:'Kampf'} as const]) {
+    const combatMode = key === 'combat';
+    const count = combatMode ? ctx.store.weapons(c).length : c.skills.filter(s => s.cat === key).length;
+    const show = () => {
+      title.textContent = label;
+      detail.textContent = count + (combatMode ? ' Aktionen' : ' Fertigkeiten');
+    };
+    wheel.append(h('button', { type:'button', class: 'branch orb root-orb mode-' + key,
+      'aria-label': label + ' öffnen',
+      on: { mouseenter: show, mouseleave: reset, focus: show, blur: reset, click: () => changeBranch(ctx, key) } },
+      icon(combatMode ? 'target' : key), h('strong', { text: label }),
+      h('span', { text: combatMode ? count + ' Aktionen' : String(c.talents[key].value) })));
+  }
+  return h('div', { class: 'branches' }, wheel);
+}
+
 function mindMap(ctx: Ctx, c: Character, can: boolean): HTMLElement {
   const { ui, store } = ctx;
   const cat = ui.panel;
-  if (!cat) {
-    return h('div', { class: 'branches' }, ...CONFIG.talents.map(({key, label}) =>
-      h('div', { class: 'branch' },
-        h('button', { type: 'button', class: 'orb root-orb', 'aria-label': label + ' öffnen',
-          on: { click: () => changeBranch(ctx, key) } },
-          icon(key), h('strong', { text: label }), h('span', { text: String(c.talents[key].value) })),
-        pips(ctx, c, key, can))));
-  }
+  if (!cat) return overview(ctx, c);
   const label = CONFIG.talents.find(t => t.key === cat)!.label;
   const hub = h('div', { class: 'hub' },
     h('button', { class: 'orb roll-tile', disabled: !can, 'aria-label': label + ' würfeln',
@@ -167,16 +187,18 @@ export function rollView(ctx: Ctx): Node {
   const can = store.canEdit(c.id);
   const fighting = ui.tab === 'combat';
   const editing = ui.edit && (!fighting || store.isGM) && can;
-  const result = resultCard(ctx, c);
+  const home = !(ui.panel || fighting) && !editing;
+  const result = home ? null : resultCard(ctx, c);
   const toolbar = h('div', { class: 'toolbar' },
-    ui.panel && !fighting && !editing
-      ? h('button', { class: 'link', text: '‹ Begabungen', on: { click: () => changeBranch(ctx) } })
+    (ui.panel || fighting) && !editing
+      ? h('button', { class: 'link', text: '‹ Übersicht', on: { click: () => changeBranch(ctx) } })
       : h('h2', { text: fighting ? 'Kampfhandlungen' : 'Begabungen' }),
     h('p', { class: 'checkline', text: checkLine(store) }),
+    home ? charSwitcher(store) : null,
     (!fighting || store.isGM) && can ? h('button', { class: 'link', 'aria-pressed': String(editing), text: editing ? 'Fertig' : 'Bearbeiten',
       on: { click: () => { ui.edit = !editing; ctx.render(); } } }) : null);
-  return h('div', { class: 'page sheet' },
-    h('div', { class: `sheet-top${result ? ' has-result' : ''}` }, header(ctx, c), result),
+  return h('div', { class: home ? 'page sheet overview' : 'page sheet' },
+    home ? null : h('div', { class: `sheet-top${result ? ' has-result' : ''}` }, header(ctx, c), result),
     toolbar, editing ? (fighting ? combatEditor(ctx, c) : talentColumns(ctx, c, can)) : fighting ? combat(ctx, c, can) : mindMap(ctx, c, can),
     editing && !fighting ? addSkillRow(ctx, c) : null);
 }

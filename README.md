@@ -2,7 +2,7 @@
 
 Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 mit Fertigkeit und Modifikator), animierten Porträts im Inventar, 3D-Würfeln und gemeinsamem Inventar im monochromen Raumschiff-Interface.
 
-**Würfeln** öffnet die drei Begabungen als Mindmap. Ein Klick öffnet den Zweig, ein weiterer auf die Mitte würfelt die Begabung. **Kampf** gruppiert die Aktionen um Athletik. **Inventar** zeigt Ausrüstung und gemeinsame Gegenstände. **Sternenkarte** öffnet die integrierte Proxus-Karte aus CookieCrypter/sternenkarte (Stand e13fc58). Freischaltungen bleiben lokal unter `sternenkarte.frei`. Die **SL** steuert die Proben und sieht das Protokoll.
+**Würfeln** öffnet die vier Bereiche Handeln, Wissen, Soziales und Kampf als Mindmap. Ein Klick öffnet den Zweig, ein weiterer auf die Mitte würfelt die Begabung. **Kampf** gruppiert die Aktionen um Athletik. **Inventar** zeigt Ausrüstung und gemeinsame Gegenstände. **Sternenkarte** öffnet die integrierte Proxus-Karte aus CookieCrypter/sternenkarte (Stand e13fc58). Freischaltungen bleiben lokal unter `sternenkarte.frei`. Die **SL** steuert die Proben und sieht das Protokoll.
 
 ## Setup
 
