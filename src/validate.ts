@@ -42,6 +42,10 @@ export interface CatalogItem {
   slot: string;
   effect: string;
   desc: string;
+  skill: string;
+  modifier: number;
+  attack: boolean;
+  weaponClass: number;
   dice: number;
   damage: string;
 }
@@ -57,6 +61,10 @@ export interface LogEntry {
   target: number;
   outcome: Outcome;
   under?: boolean;
+  attack?: boolean;
+  weaponClass?: number;
+  modifier?: number;
+  damage?: number;
   /** Wurf war ein Geistesblitz-Neuwurf */
   reroll?: boolean;
 }
@@ -72,6 +80,7 @@ export const KEY = {
   char: (id: string) => `${CONFIG.namespace}/char.${id}`,
   charPrefix: `${CONFIG.namespace}/char.`,
   group: `${CONFIG.namespace}/group`,
+  weapon: (id: string) => `${CONFIG.namespace}/weapon.${id}`,
   roster: `${CONFIG.namespace}/roster.2.4`,
   check: `${CONFIG.namespace}/check`,
   log: `${CONFIG.namespace}/log`,
@@ -248,6 +257,10 @@ export function sanitizeCatalogItem(raw: unknown): CatalogItem | null {
     slot: sanitizeText(r.slot, L.slotLength),
     effect: sanitizeText(r.effect, L.effectLength),
     desc: sanitizeText(r.desc, L.descLength),
+    skill: sanitizeText(r.skill, L.skillNameLength),
+    modifier: clampInt(r.modifier, -100, 100) ?? 0,
+    weaponClass: clampInt(r.weaponClass, 1, 5) ?? 1,
+    attack: typeof r.attack === 'boolean' ? r.attack : r.type === 'Waffe' || !!r.damage,
     dice: clampInt(r.dice, 0, L.diceMax) ?? 0,
     damage: sanitizeText(r.damage, L.damageLength),
   };
@@ -387,8 +400,8 @@ export function decodeCheck(raw: unknown): Check {
   return sanitizeCheck({ difficulty: r.d, bonus: r.b });
 }
 
-/** [ts, char, label, natural, value, bonus, total, target, outcomeCode, reroll?] (reroll nur als 1 vorhanden) */
-export type CompactLogEntry = [number, string, string, number, number, number, number, number, string] | [number, string, string, number, number, number, number, number, string, 1];
+// Keep the first ten positions compatible with earlier room logs.
+export type CompactLogEntry = [number, string, string, number, number, number, number, number, string, (0|1)?, (0|1)?, number?, number?, number?];
 
 export function sanitizeLogEntry(e: LogEntry): LogEntry | null {
   const ts = clampInt(e.ts, 0, 8.64e15);
@@ -402,6 +415,13 @@ export function sanitizeLogEntry(e: LogEntry): LogEntry | null {
   if ([ts, natural, value, bonus, total, target].some((x) => x === null) || !char || !skill) return null;
   if (!OUTCOMES.includes(e.outcome)) return null;
   const out: LogEntry = { ts: ts!, char, skill, natural: natural!, value: value!, bonus: bonus!, total: total!, target: target!, outcome: e.outcome };
+  if (e.attack === true) out.attack = true;
+  if (typeof e.modifier === 'number' && e.modifier) out.modifier = clampInt(e.modifier, -100, 100) ?? 0;
+  if (out.attack && typeof e.weaponClass === 'number' && Number.isInteger(e.weaponClass) && e.weaponClass >= 1 && e.weaponClass <= 5) {
+    out.weaponClass = e.weaponClass;
+    if (typeof e.damage === 'number' && Number.isInteger(e.damage) &&
+        (e.damage === 0 || (e.damage > e.weaponClass && e.damage <= e.weaponClass + 10))) out.damage = e.damage;
+  }
   if (e.under === true) out.under = true;
   if (e.reroll === true) out.reroll = true;
   return out;
@@ -409,7 +429,14 @@ export function sanitizeLogEntry(e: LogEntry): LogEntry | null {
 
 export function encodeLogEntry(e: LogEntry): CompactLogEntry {
   const base: CompactLogEntry = [e.ts, e.char, e.skill, e.natural, e.value, e.bonus, e.total, e.target, (e.under ? '<' : '') + OUTCOME_CODE[e.outcome]];
-  return e.reroll ? [...base, 1] as CompactLogEntry : base;
+  if (e.reroll || e.attack || e.modifier) base[9] = e.reroll ? 1 : 0;
+  if (e.attack || e.modifier) {
+    base[10] = e.attack ? 1 : 0;
+    base[11] = e.modifier ?? 0;
+    if (e.damage !== undefined) base[12] = e.damage;
+    if (e.weaponClass !== undefined) base[13] = e.weaponClass;
+  }
+  return base;
 }
 
 export function decodeLogEntry(raw: unknown): LogEntry | null {
@@ -420,6 +447,7 @@ export function decodeLogEntry(raw: unknown): LogEntry | null {
   if (!outcome) return null;
   return sanitizeLogEntry({
     ts: raw[0], char: raw[1], skill: raw[2], natural: raw[3], value: raw[4],
+    attack: raw[10] === 1, modifier: raw[11], damage: raw[12], weaponClass: raw[13],
     bonus: raw[5], total: raw[6], target: raw[7], outcome, under, reroll: raw[9] === 1,
   } as LogEntry);
 }

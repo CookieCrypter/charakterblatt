@@ -10,3 +10,5 @@
 .dice-outcome.fail strong, .dice-outcome.fumble strong { color: #c0cbd5; }
 .dice-outcome.crit strong { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .dice-outcome { transition: none; } }
+.dice-outcome { top:61%; padding:10px 20px; background:#0b1528cc; backdrop-filter:blur(15px); }
+.dice-outcome b { font-size:17px; }

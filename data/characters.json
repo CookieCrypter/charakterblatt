@@ -125,7 +125,11 @@
      "effect": "Wucht",
      "desc": "Servoverstärkte Schläge des Bastard-Exoskeletts.",
      "dice": 40,
-     "damage": "4W10"
+     "damage": "1W10 + 1",
+     "skill": "Nahkampf",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 1
     },
     {
      "id": "flammenwerfer",
@@ -136,7 +140,11 @@
      "effect": "Feuer / Flächenschaden",
      "desc": "Modifizierter Schweißbrenner. Illegale Eigenbau-Modifikation.",
      "dice": 40,
-     "damage": "4W10"
+     "damage": "1W10 + 4",
+     "skill": "Fernkampf",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 4
     },
     {
      "id": "unterarm-laser",
@@ -147,7 +155,11 @@
      "effect": "Energie",
      "desc": "In den Gauntlet integrierter Laseremitter. Illegale Eigenbau-Modifikation.",
      "dice": 40,
-     "damage": "6W10"
+     "damage": "1W10 + 4",
+     "skill": "Fernkampf",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 4
     },
     {
      "id": "schulter-raketen",
@@ -158,7 +170,11 @@
      "effect": "Explosion / Fläche",
      "desc": "Aufgeschraubtes Raketenmodul. Sehr illegal, sehr laut.",
      "dice": 40,
-     "damage": "8W10"
+     "damage": "1W10 + 5",
+     "skill": "Fernkampf",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 5
     },
     {
      "id": "schatulle",
@@ -282,7 +298,11 @@
      "effect": "Physisch",
      "desc": "Nahkampfwaffe unbekannter Bauart — wahrscheinlich ein improvisiertes bzw. stark modifiziertes Werkzeug. Stellt Fragen nicht, beantwortet sie.",
      "dice": 50,
-     "damage": "3W10"
+     "damage": "1W10 + 1",
+     "skill": "Nahkampf",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 1
     },
     {
      "id": "lenkrad-cog",
@@ -315,7 +335,11 @@
      "effect": "",
      "desc": "Auf Plattform 1 eingesetzt. Ohne Fernkampfwert gilt Handeln.",
      "dice": 18,
-     "damage": ""
+     "damage": "1W10 + 5",
+     "skill": "Fernkampf",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 5
     },
     {
      "id": "leinentunika-cosmo",
@@ -440,7 +464,11 @@
      "effect": "Schusswaffe (nicht parierbar) · schwer versteckbar",
      "desc": "Elaras Markenzeichen. Schwer, laut, unmissverständlich.",
      "dice": 86,
-     "damage": "6W10"
+     "damage": "1W10 + 4",
+     "skill": "Fernkampf (LK)",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 4
     },
     {
      "id": "messer",
@@ -451,7 +479,11 @@
      "effect": "Parierbar · versteckbar",
      "desc": "Unauffälliges Standardmesser. Leicht zu verbergen — und deshalb immer da.",
      "dice": 76,
-     "damage": "2W10"
+     "damage": "1W10 + 2",
+     "skill": "Nahkampf (Messer)",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 2
     },
     {
      "id": "knochenmarienkaefer",
@@ -576,7 +608,11 @@
      "effect": "Parierbar · chirurgisch",
      "desc": "Präzisionsklinge — im Kampf wie am OP-Tisch. Für Scoria ist beides dasselbe.",
      "dice": 50,
-     "damage": "4W10"
+     "damage": "1W10 + 3",
+     "skill": "Waffenkunst-NK",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 3
     },
     {
      "id": "centraler-cortex",
@@ -595,10 +631,14 @@
      "type": "Begleiter",
      "slot": "quickdraw",
      "qty": 1,
-     "effect": "Nahkampf · 2W10",
+     "effect": "Nahkampf",
      "desc": "Nahkampf-Servitor, aus Leichen und Maschinen gebaut. Agiert autonom oder per Centraler Cortex.",
-     "dice": 65,
-     "damage": "2W10"
+     "dice": 80,
+     "damage": "1W10 + 1",
+     "skill": "Servitor Kontrolle",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 1
     },
     {
      "id": "patient-106",
@@ -606,10 +646,14 @@
      "type": "Begleiter",
      "slot": "quickdraw",
      "qty": 1,
-     "effect": "Fernkampf · 6W10",
+     "effect": "Fernkampf",
      "desc": "Fernkampf-Servitor, aus Leichen und Maschinen gebaut. Agiert autonom oder per Centraler Cortex.",
-     "dice": 65,
-     "damage": "6W10"
+     "dice": 80,
+     "damage": "1W10 + 4",
+     "skill": "Servitor Kontrolle",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 4
     },
     {
      "id": "patient-213",
@@ -620,7 +664,10 @@
      "effect": "Auskundschaften · Servitor-Kontrolle",
      "desc": "Aufklärungs-Servitor. In Session 9 als Patient 113 erwähnt, später als 213 geführt. In Session 11 zur Drohnen-Aufklärung eingesetzt.",
      "dice": 80,
-     "damage": ""
+     "damage": "",
+     "skill": "Servitor Kontrolle",
+     "modifier": 0,
+     "attack": false
     },
     {
      "id": "kopierte-empire-daten",
@@ -653,7 +700,11 @@
      "effect": "",
      "desc": "Versteckte Stoßklinge des Pestilenzdoktors. Verwendet Waffenkunst-NK.",
      "dice": 50,
-     "damage": ""
+     "damage": "1W10 + 2",
+     "skill": "Waffenkunst-NK",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 2
     }
    ]
   },
@@ -725,7 +776,11 @@
      "effect": "",
      "desc": "Rogers natürlicher Nahkampf.",
      "dice": 100,
-     "damage": "5W10"
+     "damage": "1W10 + 1",
+     "skill": "Nahkampf",
+     "modifier": 0,
+     "attack": true,
+     "weaponClass": 1
     },
     {
      "id": "rogers-spinnennetz",
@@ -736,7 +791,10 @@
      "effect": "Fallen stellen 80 · Klettern 90",
      "desc": "Rogers natürliche Fähigkeit, Fäden, Fallen und Netze zu weben.",
      "dice": 80,
-     "damage": ""
+     "damage": "",
+     "skill": "Fallen stellen",
+     "modifier": 0,
+     "attack": false
     }
    ]
   }

@@ -2,7 +2,7 @@
 
 Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 mit Fertigkeit und Modifikator), animierten Porträts im Inventar, 3D-Würfeln und gemeinsamem Inventar im monochromen Raumschiff-Interface.
 
-Bereiche: **Würfeln** (drei Begabungsspalten mit Würfel-Kacheln, Fertigkeiten, Kampfaktionen und eigenes Ergebnis), **Inventar** (eigene Gegenstände und animiertes Porträt, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter, inklusive Würfelprotokoll). Das Fenster ist 840 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, umschaltbare Kategorien).
+**Würfeln** öffnet die drei Begabungen als Mindmap. Ein Klick öffnet den Zweig, ein weiterer auf die Mitte würfelt die Begabung. **Kampf** gruppiert die Aktionen um Athletik. **Inventar** zeigt Ausrüstung und gemeinsame Gegenstände. **Sternenkarte** öffnet die integrierte Proxus-Karte aus CookieCrypter/sternenkarte (Stand e13fc58). Freischaltungen bleiben lokal unter `sternenkarte.frei`. Die **SL** steuert die Proben und sieht das Protokoll.
 
 ## Setup
 
@@ -58,9 +58,15 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 
 Die Inventare berücksichtigen die Heldenblätter, die Spieler-App, die Sitzungsprotokolle 1–11 und vier ergänzende Mitschriften bis 08.12.2026. In Räumen mit Version 2.3 werden die Rüstungsteile zusammengefasst und nur die neuen Funde nachgetragen. Entfernte Altbestände bleiben entfernt.
 
-- Aren hat die leere Schatulle, Cosmo das Metzgermesser. Seine Schrotflinte verwendet Fernkampf oder ersatzweise Handeln. Scorias Gehstock verwendet Waffenkunst-NK, Patient 213 die Servitor-Kontrolle. Für die Schrotflinte und den Gehstock ist kein Schaden belegt.
+- Aren hat die leere Schatulle, Cosmo das Metzgermesser. Seine Schrotflinte verwendet Fernkampf oder ersatzweise Handeln. Scorias Gehstock verwendet Waffenkunst-NK, Patient 213 die Servitor-Kontrolle. Schaden wird aus der Waffenklasse berechnet.
 - Vier Sauerstofftanks und die Funkhupe gehören zum Gruppenbestand. Das Schiff der Hupe ist ungeklärt. Der Gleiter ist bei der C-2 vermerkt und wird wegen der möglichen Überschneidung mit der F-1 nicht doppelt gezählt.
 - Die T-1-Karosse und die Handelswaren wurden verkauft. Das erbeutete MG blieb auf der Plattform. Bereits verabreichte oder verarbeitete Mittel zählen nicht zum Bestand.
+
+## Kampf
+
+- Die Aktion verwendet den aktuellen Wert von `skill`. Zum W100 kommen der Skill, `modifier` der Waffe und der einmalige SL-Modifikator. Ab dem Zielwert trifft der Angriff. Erst dann fällt ein einzelner W10 für den Schaden plus `weaponClass`. Aufklärung und Spinnennetz sind Proben ohne Schaden.
+- Unter **Kampf → Bearbeiten** kann die SL Waffenklassen (1–5) und Trefferboni im Raum festlegen. Diese Einstellungen gelten pro Gegenstands-ID. Ein Geistesblitz behält die ursprünglichen Werte. Der auslösende Client würfelt und sendet das Ergebnis einschließlich Schaden.
+- Startwerte für nicht eindeutig klassifizierte Waffen sind Annahmen. Klasse 1 umfasst Exoskelett-Fäuste, Toasty, Schwester und Klauen. Klasse 2 gilt für Messer und Stoßklinge, Klasse 3 für das Kurzschwert, Klasse 4 für Laser, Flammenwerfer und Patient 106 sowie Klasse 5 für Raketen und Schrotflinte.
 
 ## Würfeln, Geistesblitz, Neuer Abend
 

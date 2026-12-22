@@ -1,17 +1,17 @@
 import { CONFIG, difficultyByKey } from '../config';
-import { OUTCOME_LABEL } from '../dice';
+import { damageText, OUTCOME_LABEL } from '../dice';
 import type { Store } from '../store';
 import type { Character, ImportResult, LogEntry } from '../validate';
 import { h } from './dom';
 
-export type Tab = 'roll' | 'inv' | 'gm';
+export type Tab = 'map' | 'combat' | 'roll' | 'inv' | 'gm';
 
 export interface UiState {
   tab: Tab;
   edit: boolean;
   scope: 'own' | 'group';
   gear?: string;
-  panel?: string;
+  panel?: Character['skills'][number]['cat'];
   pack?: boolean;
   history?: boolean;
   management?: boolean;
@@ -36,7 +36,7 @@ export function checkLine(store: Store): string {
 
 export function calcText(e: LogEntry): string {
   if (e.under) return `${e.natural} − ${e.value}${e.bonus ? ' ' + sign(-e.bonus) : ''}`;
-  return `${e.natural} + ${e.value}${e.bonus ? ` ${sign(e.bonus)}` : ''}`;
+  return `${e.natural} + ${e.value}${e.modifier ? ' ' + sign(e.modifier) : ''}${e.bonus ? ` ${sign(e.bonus)}` : ''}`;
 }
 
 export function numberInput(opts: { value: number; min: number; max: number; label: string; cls?: string; onChange: (v: string) => void }): HTMLInputElement {
@@ -102,7 +102,7 @@ export function resultCard(ctx: Ctx, c: Character): Node | null {
       h('span', { class: 'result-sub', text: `${calcText(e)} gegen ${e.target}` })));
   const extra: Node[] = [];
   if (e.reroll) extra.push(h('span', { class: 'tag', text: 'Geistesblitz' }));
-  if (l.damage) extra.push(h('span', { class: 'muted', text: `Schaden ${l.damage}` }));
+  if (e.attack) extra.push(h('strong', { text: damageText(e) }));
   if (extra.length) card.append(h('div', { class: 'result-extra' }, ...extra));
   if (store.canRerollLast) {
     card.append(h('button', { type: 'button', class: 'btn primary wide-btn', text: 'Geistesblitz · neu würfeln', on: { click: () => { void store.reroll(); } } }));
@@ -118,7 +118,7 @@ export function recentList(store: Store): Node | null {
     ul.append(h('li', { class: `logrow ${e.outcome}` },
       h('div', { class: 'log-main' },
         h('span', { class: 'log-title' }, h('span', { text: `${e.char} · ${e.skill}` }), e.reroll ? h('span', { class: 'tag', text: 'Geistesblitz' }) : null),
-        h('span', { class: 'log-sub', text: `${calcText(e)} gegen ${e.target} · ${fmtTime(e.ts)}` })),
+        h('span', { class: 'log-sub', text: `${calcText(e)} gegen ${e.target}${e.attack ? ' · ' + damageText(e) : ''} · ${fmtTime(e.ts)}` })),
       h('div', { class: 'log-res' },
         h('span', { class: 'log-total', text: String(e.total) }),
         h('span', { class: 'log-word', text: OUTCOME_LABEL[e.outcome] }))));

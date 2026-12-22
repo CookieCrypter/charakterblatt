@@ -7,6 +7,15 @@ const SHAPES: Record<string, Shape[]> = {
   schmuck: [
     ['path', { d: 'M2 9l5-6h10l5 6-10 12zM2 9h20M12 21L8 9l4-6 4 6z' }],
   ],
+  star: [
+    ['circle', { cx: '12', cy: '12', r: '5.8' }],
+    ['path', { d: 'M6 11C-6 23 10 18 18 12S22 4 16 6M18 3h4m-2-2v4' }],
+  ],
+  dice: [
+    ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '4' }],
+    ...[7.5, 16.5].flatMap(x => [7.5,16.5].map(y => ['circle', { cx: String(x), cy: String(y), r: '.8', fill: 'currentColor' }] as Shape)),
+    ['circle', { cx: '12', cy: '12', r: '.8', fill: 'currentColor' }],
+  ],
   target: [
     ['circle', { cx: '12', cy: '12', r: '8' }],
     ['circle', { cx: '12', cy: '12', r: '3' }],

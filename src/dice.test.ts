@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from './config';
-import { canReroll, evaluate, rollD100 } from './dice';
+import { canReroll, evaluate, rollDamage, rollD100 } from './dice';
 
 describe('Schwierigkeitsstufen', () => {
   for (const d of CONFIG.difficulties) {
@@ -102,4 +102,15 @@ describe('Geistesblitz', () => {
   it('ein Neuwurf kann nicht erneut gewürfelt werden', () => {
     expect(canReroll('fail', 5, true)).toBe(false);
   });
+});
+
+it('würfelt für jede Klasse exakt einen W10 und addiert die Klasse', () => {
+  for (let k = 1; k <= 5; k++) {
+    for (let d = 0; d < 10; d++) {
+      let calls = 0;
+      expect(rollDamage(k, () => { calls++; return d; })).toBe(d + 1 + k);
+      expect(calls).toBe(1);
+    }
+  }
+  expect(() => rollDamage(6)).toThrow();
 });
