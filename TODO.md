@@ -25,8 +25,9 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
-| 17 | **Charakter-Animationen neu machen**, alle fünf Helden, Scoria dabei als ganze Figur (Auftrag siehe unten) | Codex / Astra | offen |
+| 17 | **Charakter-Animationen neu machen**, die vier Helden Aren, Cosmo, Elara, Scoria (Scoria dabei als ganze Figur), Auftrag siehe unten | Codex / Astra | offen |
 | 18 | App auf die neuen Dateien umstellen (`-loop.webp` vor `-loop.gif`), sobald Auftrag 17 geliefert ist | Claude | wartet auf 17 |
+| 19 | **Gruppenbild ohne Roger**: `public/portraits/gruppe.png` neu mit nur vier Figuren (Aren, Cosmo, Elara, Scoria), sonst wie bisher: freigestellt, PNG mit Alphakanal, Querformat, 1600 px breit | Codex / Astra | offen |
 
 ## Auftrag 17 für Codex / Astra: Charakter-Animationen
 
@@ -40,7 +41,6 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
   - **Cosmo Redway** (`cosmo`): macht eine Fingerpistole in Richtung Betrachter und zwinkert dabei. Das Halstuch weht.
   - **Elara Vex** (`elara`): hebt ihre Waffe kurz an, begutachtet sie, senkt sie wieder.
   - **Scoria** (`scoria`): die Augenlinse stellt scharf und flackert kurz, das Zahnrad-Amulett pendelt, die Fetzen der Robe wehen. **Neu als ganze Figur von Kopf bis Fuß** wie im Gruppenbild (`public/portraits/gruppe.png`), nicht mehr als breite Büste.
-  - **Roger** (`roger`): die Spinnenbeine tippeln und setzen um, er grinst kurz und blinzelt.
 - Eigene bessere Ideen zur Geste sind willkommen, solange sie zur Figur passen.
 
 **Aussehen:** exakt dieselbe Figur wie in `public/portraits/<held>-full.jpg` und im Gruppenbild: gleiche Kleidung, Farben, gleicher Malstil. Kein Stilbruch, kein Zeichentrick-Look, keine verzerrten Gesichter oder Hände.
@@ -54,12 +54,13 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 - **Dateigröße:** höchstens 2,5 MB pro Figur.
 - Die Standbilder `<held>-full.jpg` und `<held>.jpg` bleiben unverändert.
 
-**Ablauf:** Branch `codex/portrait-animationen`, Pull Request nach `main`, kein Code ändern. Ansehen lässt es sich mit `npm run dev` unter Inventar (Fenstergröße 840 × 640). Wenn die Dateien da sind, stellt Claude die App um (Aufgabe 18) und passt die Größen je Figur an. Lieber eine Figur zuerst liefern (Vorschlag: Cosmo) und Max zeigen, bevor alle fünf gemacht werden.
+**Ablauf:** Branch `codex/portrait-animationen`, Pull Request nach `main`, kein Code ändern. Ansehen lässt es sich mit `npm run dev` unter Inventar (Fenstergröße 840 × 640). Wenn die Dateien da sind, stellt Claude die App um (Aufgabe 18) und passt die Größen je Figur an. Lieber eine Figur zuerst liefern (Vorschlag: Cosmo) und Max zeigen, bevor alle vier gemacht werden.
 
 ## Erledigt
 
 | Datum | Aufgabe | Wer | PR |
 |---|---|---|---|
+| 22.12.2026 | Version 2.6.4: Roger aus dem Charakterblatt genommen (nicht mehr angelegt, angezeigt oder wählbar) | Claude | #13 |
 | 22.12.2026 | Version 2.6.3: neue Würfelanimation (Glaswürfel, getestete Geometrie), Gruppengold nur noch für die Gruppe, größeres Gruppenbild, Figuren im Inventar ausgerichtet, eigenes Layout für Scorias Büste | Claude | #12 |
 | 22.12.2026 | Version 2.6.2: ein W100 mit neuer Ergebnisanzeige, Ausrüstung anlegen und ablegen, Fähigkeiten nicht mehr im Inventar, Icon Sturmgewehr | Claude | #11 |
 | 22.12.2026 | Version 2.6.1: Standardpasswort für den SL-Bereich (nur als Hash in `src/lock.ts`) | Claude | #10 |
@@ -72,6 +73,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 
 ## Notizen
 
+- 22.12.2026, Claude: Roger ist auf Wunsch von Max raus. Bitte keine Animation und kein Bild mehr für ihn. Das jetzige Gruppenbild zeigt ihn noch, bis Auftrag 19 geliefert ist.
 - 22.12.2026, Claude: Auftrag 17 (Charakter-Animationen) kommt direkt von Max. Scorias jetziges Layout in der App ist nur eine Übergangslösung für die breite Büste.
 - 22.12.2026, Claude: Die Ferron-Battlemaps liegen bewusst nicht im Repo (öffentlich, eine Karte ist nur für die SL). Sie werden direkt in Owlbear hochgeladen.
 - 22.12.2026, Claude: Version 2.6.0 ist auf `main` und live. Neue Fertigkeits-Icons nur in `src/skill-icons.ts` ergänzen. Die Glas-Optik ist nur im Testmodus geprüft, nicht in Owlbear selbst.

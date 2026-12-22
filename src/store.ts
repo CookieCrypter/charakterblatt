@@ -5,7 +5,7 @@
  */
 import { CONFIG, difficultyByKey } from './config';
 import { canReroll, evaluate, isSuccess, damageText, OUTCOME_LABEL, rollDamage, rollD100, type Outcome } from './dice';
-import { emptyCatalog, HERO_IDS, heroIdentity, isWearable, isWorn, loadCatalog, lookupItem, nameKey, reconcileInventory, setWorn, type Catalog } from './catalog';
+import { emptyCatalog, HERO_IDS, heroIdentity, isRetiredHero, isWearable, isWorn, loadCatalog, lookupItem, nameKey, reconcileInventory, setWorn, type Catalog } from './catalog';
 import { sanitizeItemIcon } from './item-icons';
 import { DEFAULT_GM_LOCK, hashPassword, LOCK_MIN_LENGTH, sanitizeLock, verifyPassword } from './lock';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
@@ -85,7 +85,7 @@ export class Store {
     if (this.isGM) await this.ensureRoster().catch(() => this.say('Kampagnenhelden konnten nicht ergänzt werden.', 'WARNING'));
   }
 
-  /** Gleicht die fünf Kampagnenhelden und das Inventar einmalig mit dem dokumentierten Vault-Stand ab. */
+  /** Gleicht die vier Kampagnenhelden und das Inventar einmalig mit dem dokumentierten Vault-Stand ab. */
   async ensureRoster(): Promise<void> {
     if (!this.isGM) return;
     const meta = await this.b.getRoomMetadata();
@@ -150,7 +150,7 @@ export class Store {
     for (const [k, v] of Object.entries(meta)) {
       if (!k.startsWith(KEY.charPrefix)) continue;
       const c = this.decode(k.slice(KEY.charPrefix.length), v);
-      if (c) chars.set(c.id, c);
+      if (c && !isRetiredHero(c)) chars.set(c.id, c);
     }
     this.chars = chars;
     this.group = decodeGroup(meta[KEY.group]);

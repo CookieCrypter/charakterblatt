@@ -37,7 +37,7 @@ function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
 let groupArt: HTMLImageElement | null | undefined;
 function groupImage(): HTMLImageElement | null {
   if (groupArt === undefined) {
-    const image = h('img', { class: 'group-art', src: `${BASE}portraits/gruppe.png?v=1`, alt: 'Die Gruppe: Aren, Cosmo, Elara, Scoria und Roger' });
+    const image = h('img', { class: 'group-art', src: `${BASE}portraits/gruppe.png?v=1`, alt: 'Die Gruppe' });
     image.addEventListener('error', () => { groupArt = null; image.remove(); });
     groupArt = image;
   }
