@@ -58,7 +58,7 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 
 ## Gold
 
-Das eigene Inventar zeigt über der Liste das Gold des Charakters (änderbar) und das der Gruppe. Das Gruppeninventar zeigt oben rechts das Gold der Gruppe und das jedes Einzelnen. Ändern darf, wer den Charakter oder die Gruppe bearbeiten darf.
+Das eigene Inventar zeigt über der Liste das Gold des Charakters (änderbar) und das der Gruppe (nur zum Ablesen). Das Gruppeninventar zeigt oben rechts in der Zeile des Umschalters nur das Gold der Gruppe, dort ist es änderbar.
 
 ## Ausrüstung anlegen und ablegen
 
@@ -94,7 +94,7 @@ Die Inventare berücksichtigen die Heldenblätter, die Spieler-App, die Sitzungs
 - Geistesblitz: Nach einem eigenen normalen Misserfolg (kein Patzer) bietet die Ergebniskarte "Geistesblitz · neu würfeln", sofern die zugehörige Begabung (Fertigkeit: ihre Kategorie, Waffe: Handeln) noch einen Punkt hat. Verbraucht 1 Punkt, gleiches Ziel und gleicher Bonus, im Protokoll mit Marke "Geistesblitz". Ein Neuwurf kann nicht erneut gewürfelt werden. Regel: `canReroll` in `src/dice.ts`.
 - "Neuer Abend" (SL) setzt die Geistesblitzpunkte aller Charaktere auf ihr Maximum.
 - Spieler ändern bei ihrem Charakter Geistesblitzpunkte, Fertigkeitswerte (über "Bearbeiten") und Gegenstände. GM und Spieler mit Charakter pflegen gemeinsam die Gruppe. Änderungen werden über `OBR.room.onMetadataChange` empfangen.
-- Jeder Wurf wird für alle Clients als ein rollender W100 über der Karte angezeigt, der genau den gewürfelten Wert zeigt. Danach erscheint die Ergebnisanzeige: groß das Gesamtergebnis, darunter Würfel-Icon mit Würfelwert plus Fertigkeits-Icon mit Fertigkeitswert, dazu Erfolg oder Misserfolg. Eine Hintergrundseite empfängt die Würfe per Broadcast und öffnet kurz einen transparenten Vollbild-Modal.
+- Jeder Wurf wird für alle Clients als ein geworfener W100 über der Karte angezeigt: ein zehnflächiger Glaswürfel, der hineinfliegt, mehrmals aufsetzt und mit dem gewürfelten Wert oben liegen bleibt. Die Ergebnisfläche leuchtet in der Farbe des Ergebnisses. Danach erscheint die Ergebnisanzeige: groß das Gesamtergebnis, darunter Würfel-Icon mit Würfelwert plus Fertigkeits-Icon mit Fertigkeitswert, dazu Erfolg oder Misserfolg. Die Würfelmathematik steht in `src/dice-geometry.ts` und ist getestet (für jeden Wert von 1 bis 100 liegt am Ende die richtige Fläche zur Kamera), das Zeichnen in `src/dice-animation.ts`. Eine Hintergrundseite empfängt die Würfe per Broadcast und öffnet kurz einen transparenten Vollbild-Modal.
 
 ## Konfiguration ändern
 
@@ -106,6 +106,10 @@ Alles in `src/config.ts`: Schwierigkeitsstufen und Zielwerte, Bonus-Stufen, Krit
 - Ohne eigenes Passwort gilt das Standardpasswort. Sein gesalzener PBKDF2-Wert steht in `src/lock.ts` (`DEFAULT_GM_LOCK`), das Passwort selbst nicht. Ein eigenes Passwort gilt nur für den jeweiligen Raum; wird es entfernt, gilt wieder das Standardpasswort.
 - Gespeichert wird nur ein gesalzener PBKDF2-Wert unter `com.max.charsheet/gmlock` in der Room-Metadata, nie das Passwort. Der Wert ist für alle im Raum lesbar: ein kurzes Passwort lässt sich durch Ausprobieren finden.
 - Passwort vergessen: den Schlüssel `com.max.charsheet/gmlock` aus der Room-Metadata entfernen (als SL in der Browser-Konsole von Owlbear), danach gilt wieder das Standardpasswort.
+
+## Charakterbilder im Inventar
+
+Die Figuren stehen knapp über der Linie unter "Ausrüstung". Die Größe je Figur regelt `--fig` in `src/style.css` (`.avatar[data-hero=…]`). Breite Bilder wie Scorias Büste bekommen von selbst ein eigenes Layout: Reiter als Zeile oben, Bild darunter über die ganze Breite.
 
 ## Gruppenbild
 

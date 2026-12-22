@@ -28,6 +28,7 @@ function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
     if (next < sources.length) image.src = url(sources[next++]);
     else image.hidden = true;
   });
+  image.addEventListener('load', () => { const box = image.closest<HTMLElement>('.avatar'); if (box) box.dataset.shape = shapeOf(image); });
   cachedPortrait = { key, image };
   return image;
 }
@@ -41,6 +42,17 @@ function groupImage(): HTMLImageElement | null {
     groupArt = image;
   }
   return groupArt;
+}
+
+/** Breite Bilder (Büste statt ganzer Figur) bekommen ein eigenes Layout: Reiter oben, Bild über die ganze Breite. */
+const shapeOf = (image: HTMLImageElement) => (image.naturalWidth > image.naturalHeight ? 'wide' : 'tall');
+
+function avatar(ctx: Ctx, c: Character, side: Node): Node {
+  const image = portraitImage(ctx, c);
+  const hero = heroIdentity({ ...c, portrait: ctx.store.portraitOf(c) });
+  const box = h('div', { class: 'avatar', 'data-hero': hero || undefined }, side, image);
+  if (image?.complete && image.naturalWidth) box.dataset.shape = shapeOf(image);
+  return box;
 }
 
 function equipment(ctx: Ctx, src: Source): Node {
@@ -58,7 +70,7 @@ function equipment(ctx: Ctx, src: Source): Node {
   });
   return h('aside', { class: 'loadout' },
     // Die Figur steht auf der Linie unter der Überschrift und füllt den Platz bis oben.
-    h('div', { class: 'avatar' }, h('div', { class: 'gear-side' }, tabs, h('h2', { text: selected })), portraitImage(ctx, c)),
+    avatar(ctx, c, h('div', { class: 'gear-side' }, tabs, h('h2', { text: selected }))),
     itemList(ctx, { ...src, items }, true));
 }
 
@@ -150,12 +162,11 @@ function goldChip(label: string, value: number, can: boolean, onChange: (v: stri
       : h('strong', { class: 'gold-num', text: String(value) }));
 }
 
-/** Gruppeninventar: Gold der Gruppe und jedes Einzelnen auf einen Blick. */
+/** Gruppeninventar: nur das Gold der Gruppe, in einer Linie mit dem Umschalter. */
 function goldBar(ctx: Ctx): Node {
   const { store } = ctx;
-  return h('div', { class: 'gold-bar', role: 'group', 'aria-label': 'Gold' }, icon('muenze'),
-    goldChip('Gruppe', store.group.gold, store.canEditGroup, (v) => { void store.setGroupGold(v); }, 'group'),
-    ...store.sortedChars().map((c) => goldChip(c.name.split(' ')[0], c.gold, store.canEdit(c.id), (v) => { void store.setGold(c.id, v); })));
+  return h('div', { class: 'gold-bar', role: 'group', 'aria-label': 'Gold der Gruppe' }, icon('muenze'),
+    goldChip('Gruppe', store.group.gold, store.canEditGroup, (v) => { void store.setGroupGold(v); }, 'group'));
 }
 
 function addRow(src: Source): Node | null {
