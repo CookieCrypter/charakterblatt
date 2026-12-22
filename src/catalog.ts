@@ -112,13 +112,13 @@ export function reconcileInventory(cat: Catalog, current: Item[], template: Item
     const key = canonical(item.key);
     if (removed(item.key) || removed(key)) continue;
     const old = result.get(nameKey(key));
-    if (!old || old.qty < item.qty) result.set(nameKey(key), { key, qty: item.qty });
+    if (!old || old.qty < item.qty) result.set(nameKey(key), { ...item, key });
   }
   for (const item of template) {
     const key = canonical(item.key);
     if (result.size >= limit) break;
     if (removed(key) || result.has(nameKey(key))) continue;
-    result.set(nameKey(key), { key, qty: item.qty });
+    result.set(nameKey(key), { ...item, key });
   }
   return [...result.values()];
 }

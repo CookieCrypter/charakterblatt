@@ -1,9 +1,10 @@
 /** Inline-SVG-Icons (24er Raster, Linien). Gebaut per DOM, nie per innerHTML. */
+import { ITEM_SHAPES, type Shape } from '../item-icons';
+
 const NS = 'http://www.w3.org/2000/svg';
 
-type Shape = [tag: 'path' | 'rect' | 'circle' | 'line', attrs: Record<string, string>];
-
 const SHAPES: Record<string, Shape[]> = {
+  ...ITEM_SHAPES,
   schmuck: [
     ['path', { d: 'M2 9l5-6h10l5 6-10 12zM2 9h20M12 21L8 9l4-6 4 6z' }],
   ],
@@ -92,10 +93,12 @@ export function icon(name: keyof typeof SHAPES): SVGSVGElement {
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
-  for (const [tag, attrs] of SHAPES[name]) {
+  for (const [tag, attrs] of SHAPES[name] ?? SHAPES.bag) {
     const el = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
     svg.append(el);
   }
   return svg;
 }
+
+export const hasIcon = (name: string) => name in SHAPES;

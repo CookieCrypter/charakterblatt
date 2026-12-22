@@ -1,4 +1,5 @@
 import { icon } from './icons';
+import { ITEM_ICON_GROUPS } from '../item-icons';
 import { CONFIG } from '../config';
 import type { Character, Item } from '../validate';
 import { heroIdentity } from '../catalog';
@@ -54,7 +55,30 @@ interface Source {
   max: number;
   setQty(key: string, value: unknown): void;
   remove(key: string): void;
-  add(name: string, qty: unknown): void;
+  add(name: string, qty: unknown, icon?: string): void;
+  setIcon(key: string, icon: string | undefined): void;
+}
+
+/**
+ * Icon-Auswahl: Knopf mit dem aktuellen Icon, der eine Auswahl nach Gruppen öffnet.
+ * `fallback` ist das Icon des Gegenstandstyps und steht für "automatisch".
+ */
+function iconPicker(current: string | undefined, fallback: string, label: string, onPick: (id: string | undefined) => void): Node {
+  const panel = h('div', { class: 'icon-panel', popover: '' });
+  const trigger = h('button', { type: 'button', class: 'slot-icon icon-pick', 'aria-label': label, title: label,
+    on: { click: () => { if (!panel.childElementCount) fill(); panel.togglePopover(); } } }, icon(current ?? fallback));
+  const choice = (id: string | undefined, text: string, glyph: string) =>
+    h('button', { type: 'button', class: 'icon-choice', title: text, 'aria-label': text, 'aria-pressed': String(id === current),
+      on: { click: () => { panel.hidePopover(); onPick(id); } } }, icon(glyph));
+  const fill = () => {
+    panel.append(h('div', { class: 'icon-group' }, h('h3', { text: 'Icon wählen' }),
+      h('div', { class: 'icon-grid' }, choice(undefined, 'Automatisch', fallback))));
+    for (const group of ITEM_ICON_GROUPS) {
+      panel.append(h('div', { class: 'icon-group' }, h('h2', { text: group.label }),
+        h('div', { class: 'icon-grid' }, ...group.icons.map(([id, text]) => choice(id, text, id)))));
+    }
+  };
+  return h('span', { class: 'icon-pick-wrap' }, trigger, panel);
 }
 
 function source(ctx: Ctx): Source {
@@ -64,7 +88,8 @@ function source(ctx: Ctx): Source {
       items: store.group.items, can: store.canEditGroup, max: CONFIG.limits.maxGroupItems,
       setQty: (key, value) => { void store.setGroupItemQty(key, value); },
       remove: (key) => { void store.removeGroupItem(key); },
-      add: (name, qty) => { void store.addGroupItem(name, qty); },
+      add: (name, qty, icon) => { void store.addGroupItem(name, qty, icon); },
+      setIcon: (key, icon) => { void store.setGroupItemIcon(key, icon); },
     };
   }
   const c = store.current!;
@@ -72,7 +97,8 @@ function source(ctx: Ctx): Source {
     items: c.items, can: store.canEdit(c.id), max: CONFIG.limits.maxItems,
     setQty: (key, value) => { void store.setItemQty(c.id, key, value); },
     remove: (key) => { void store.removeItem(c.id, key); },
-    add: (name, qty) => { void store.addItem(c.id, name, qty); },
+    add: (name, qty, icon) => { void store.addItem(c.id, name, qty, icon); },
+    setIcon: (key, icon) => { void store.setItemIcon(c.id, key, icon); },
   };
 }
 
@@ -83,13 +109,14 @@ function itemList(ctx: Ctx, src: Source, gear = false): Node {
   for (const { item, info } of items) {
     const name = info?.name ?? item.key;
     const detail = gear ? '' : info?.effect || info?.type;
-    const glyph = info?.type === 'Waffe' ? 'waffe' : info?.type === 'Rüstung' ? 'oberkoerper'
+    const typeGlyph = info?.type === 'Waffe' ? 'waffe' : info?.type === 'Rüstung' ? 'oberkoerper'
       : info?.type === 'Artefakt' || info?.type === 'Schmuck' ? 'schmuck'
       : info?.type === 'Schiff' ? 'ship' : info?.type === 'Begleiter' ? 'bot'
       : info?.type === 'Technologie' || info?.type === 'Daten' ? 'chip'
       : info?.type === 'Kleidung' ? 'oberkoerper' : info?.type === 'Fähigkeit' ? 'handeln' : 'bag';
     rows.append(h('li', { class: 'simple-item', title: [info?.effect, info?.desc].filter(Boolean).join(' · ') || undefined },
-      h('span', { class: 'slot-icon' }, icon(glyph)),
+      src.can ? iconPicker(item.icon, typeGlyph, `Icon für ${name} ändern`, (id) => src.setIcon(item.key, id))
+        : h('span', { class: 'slot-icon' }, icon(item.icon ?? typeGlyph)),
       h('div', { class: 'item-description grow' }, h('span', { class: 'item-name', text: name }),
         detail ? h('span', { class: 'item-detail muted', text: detail }) : null),
       src.can ? numberInput({ value: item.qty, min: 1, max: CONFIG.limits.qtyMax, label: `Anzahl ${name}`, cls: 'num small', onChange: (v) => src.setQty(item.key, v) }) : h('span', { text: `×${item.qty}` }),
@@ -102,9 +129,13 @@ function addRow(src: Source): Node | null {
   if (!src.can || src.items.length >= src.max) return null;
   const name = h('input', { type: 'text', class: 'text grow', placeholder: 'Neuer Gegenstand', maxlength: CONFIG.limits.itemNameLength, 'aria-label': 'Neuer Gegenstand' });
   const qty = h('input', { type: 'number', class: 'num small', min: 1, max: CONFIG.limits.qtyMax, step: 1, value: '1', 'aria-label': 'Anzahl' });
-  const add = () => { if (name.value.trim()) src.add(name.value, qty.value); };
+  let chosen: string | undefined;
+  const pick = h('span', { class: 'icon-pick-slot' });
+  const draw = () => pick.replaceChildren(iconPicker(chosen, 'bag', 'Icon für den neuen Gegenstand wählen', (id) => { chosen = id; draw(); name.focus(); }));
+  draw();
+  const add = () => { if (name.value.trim()) src.add(name.value, qty.value, chosen); };
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
-  return h('div', { class: 'row add-row' }, name, qty, h('button', { type: 'button', class: 'btn', text: '+', 'aria-label': 'Hinzufügen', on: { click: add } }));
+  return h('div', { class: 'row add-row' }, pick, name, qty, h('button', { type: 'button', class: 'btn', text: '+', 'aria-label': 'Hinzufügen', on: { click: add } }));
 }
 
 export function inventoryView(ctx: Ctx): Node {

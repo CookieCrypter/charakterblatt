@@ -228,3 +228,20 @@ describe('Treffer und Waffenschaden', () => {
     expect(await store.setWeapon('messer','weaponClass',5)).toBe(false);
   });
 });
+
+describe('Icons für Gegenstände', () => {
+  it('speichert, ändert und entfernt das gewählte Icon', async () => {
+    const { store } = await setup('PLAYER', 'p1');
+    await store.addItem('mine', 'Wachhund', 1, 'hund');
+    await store.addItem('mine', 'Unsinn', 1, 'gibt-es-nicht');
+    const item = (key: string) => store.chars.get('mine')!.items.find(i => i.key === key);
+    expect(item('Wachhund')).toEqual({ key: 'Wachhund', qty: 1, icon: 'hund' });
+    expect(item('Unsinn')).toEqual({ key: 'Unsinn', qty: 1 });
+    await store.setItemIcon('mine', 'Wachhund', 'wolf');
+    expect(item('Wachhund')!.icon).toBe('wolf');
+    await store.setItemIcon('mine', 'Wachhund', undefined);
+    expect(item('Wachhund')).toEqual({ key: 'Wachhund', qty: 1 });
+    await store.addGroupItem('Zelt', 1, 'kiste');
+    expect(store.group.items.find(i => i.key === 'Zelt')!.icon).toBe('kiste');
+  });
+});

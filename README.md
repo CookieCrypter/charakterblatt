@@ -54,6 +54,12 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
 - Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die fünf mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Die fünf transparenten Atemanimationen wurden aus freigestellten Varianten der Vorlagen neu erstellt.
 
+## Icons für Gegenstände
+
+- Beim Hinzufügen eines Gegenstands öffnet der Knopf links neben dem Namen die Icon-Auswahl (Waffen, Rüstung, Schmuck, Tiere, Sonstiges). Ein Klick auf das Icon eines vorhandenen Gegenstands ändert es. "Automatisch" nimmt wieder das Icon des Gegenstandstyps.
+- Die Zeichnungen und die Auswahlliste stehen in `src/item-icons.ts` (24er Raster, Linien). Neues Icon: Zeichnung in `ITEM_SHAPES` und Eintrag in `ITEM_ICON_GROUPS` ergänzen.
+- Gespeichert wird nur der Icon-Name als drittes Feld des Gegenstands: `[ID oder Name, Menge, Icon]`. Unbekannte Namen werden verworfen.
+
 ## Inventarstand der Kampagne
 
 Die Inventare berücksichtigen die Heldenblätter, die Spieler-App, die Sitzungsprotokolle 1–11 und vier ergänzende Mitschriften bis 08.12.2026. In Räumen mit Version 2.3 werden die Rüstungsteile zusammengefasst und nur die neuen Funde nachgetragen. Entfernte Altbestände bleiben entfernt.
