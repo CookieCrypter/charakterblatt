@@ -149,13 +149,15 @@ function password(ctx: Ctx): Node {
     void store.setGmPassword(input.value).then((ok) => { if (ok) { store.say('Passwort für den SL-Bereich gespeichert.', 'SUCCESS'); ctx.render(); } });
   });
   return h('section', {}, h('h2', { text: 'Passwort für den SL-Bereich' }),
-    h('p', { class: 'muted', text: store.gmLock
-      ? 'Der SL-Bereich ist geschützt. Schwierigkeit und Zielwerte sieht nur, wer ihn geöffnet hat.'
-      : 'Noch kein Passwort. Jeder mit SL-Rolle in Owlbear kann den Bereich öffnen.' }),
+    h('p', { class: 'muted', text: !store.gmLock
+      ? 'Noch kein Passwort. Jeder mit SL-Rolle in Owlbear kann den Bereich öffnen.'
+      : store.gmLockCustom
+        ? 'Der SL-Bereich ist mit einem eigenen Passwort für diesen Raum geschützt.'
+        : 'Der SL-Bereich ist mit dem Standardpasswort geschützt. Ein eigenes Passwort gilt nur für diesen Raum.' }),
     form,
     store.gmLock ? h('div', { class: 'row' },
       h('button', { type: 'button', class: 'btn small', text: 'Jetzt sperren', on: { click: () => store.lockGm() } }),
-      confirmButton('Passwort entfernen', 'Wirklich entfernen?', () => { void store.setGmPassword('').then(() => ctx.render()); }, 'btn small danger')) : null);
+      store.gmLockCustom ? confirmButton('Eigenes Passwort entfernen', 'Wirklich entfernen?', () => { void store.setGmPassword('').then(() => ctx.render()); }, 'btn small danger') : null) : null);
 }
 
 export function gmView(ctx: Ctx): Node {

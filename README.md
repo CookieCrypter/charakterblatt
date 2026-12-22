@@ -92,8 +92,9 @@ Alles in `src/config.ts`: Schwierigkeitsstufen und Zielwerte, Bonus-Stufen, Krit
 ## Passwort für den SL-Bereich
 
 - Unter **SL → Verwaltung** legt die SL ein Passwort fest (mindestens 4 Zeichen). Danach fragt der Reiter SL in jeder neuen Sitzung danach. Solange er gesperrt ist, zeigt auch die SL-Ansicht keine Schwierigkeit und keine Zielwerte.
+- Ohne eigenes Passwort gilt das Standardpasswort. Sein gesalzener PBKDF2-Wert steht in `src/lock.ts` (`DEFAULT_GM_LOCK`), das Passwort selbst nicht. Ein eigenes Passwort gilt nur für den jeweiligen Raum; wird es entfernt, gilt wieder das Standardpasswort.
 - Gespeichert wird nur ein gesalzener PBKDF2-Wert unter `com.max.charsheet/gmlock` in der Room-Metadata, nie das Passwort. Der Wert ist für alle im Raum lesbar: ein kurzes Passwort lässt sich durch Ausprobieren finden.
-- Passwort vergessen: den Schlüssel `com.max.charsheet/gmlock` aus der Room-Metadata entfernen (als SL in der Browser-Konsole von Owlbear), danach ist der Bereich wieder offen.
+- Passwort vergessen: den Schlüssel `com.max.charsheet/gmlock` aus der Room-Metadata entfernen (als SL in der Browser-Konsole von Owlbear), danach gilt wieder das Standardpasswort.
 
 ## Gruppenbild
 

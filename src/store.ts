@@ -7,7 +7,7 @@ import { CONFIG, difficultyByKey } from './config';
 import { canReroll, evaluate, isSuccess, damageText, OUTCOME_LABEL, rollDamage, rollD100, type Outcome } from './dice';
 import { emptyCatalog, HERO_IDS, heroIdentity, loadCatalog, lookupItem, nameKey, reconcileInventory, type Catalog } from './catalog';
 import { sanitizeItemIcon } from './item-icons';
-import { hashPassword, LOCK_MIN_LENGTH, sanitizeLock, verifyPassword } from './lock';
+import { DEFAULT_GM_LOCK, hashPassword, LOCK_MIN_LENGTH, sanitizeLock, verifyPassword } from './lock';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
 import {
   CATS, KEY, applyUpdate, byteSize, checkSize, clampGold, clampInt, clampQty, clampSkillValue, decodeChar, isLegacyRecord, upgradeFromTemplate,
@@ -54,7 +54,9 @@ export class Store {
   private listeners = new Set<() => void>();
   private lastMeta: Record<string, unknown> | null = null;
   /** Gespeicherter Passwortwert des SL-Bereichs, leer = kein Passwort. */
-  gmLock = '';
+  gmLock = DEFAULT_GM_LOCK;
+  /** Im Raum ist ein eigenes Passwort gesetzt (sonst gilt das Standardpasswort). */
+  gmLockCustom = false;
   private gmUnlockedFor = Store.recallUnlock();
   private migrated = new Set<string>();
 
@@ -152,7 +154,9 @@ export class Store {
     }
     this.chars = chars;
     this.group = decodeGroup(meta[KEY.group]);
-    this.gmLock = sanitizeLock(meta[KEY.gmLock]);
+    const roomLock = sanitizeLock(meta[KEY.gmLock]);
+    this.gmLockCustom = !!roomLock;
+    this.gmLock = roomLock || DEFAULT_GM_LOCK;
     this.groupExists = KEY.group in meta;
     this.check = decodeCheck(meta[KEY.check]);
     this.log = decodeLog(meta[KEY.log]);
@@ -502,7 +506,7 @@ export class Store {
     if (!this.gmOpen) return this.deny();
     if (password && password.length < LOCK_MIN_LENGTH) { this.say(`Mindestens ${LOCK_MIN_LENGTH} Zeichen.`, 'ERROR'); return false; }
     const lock = password ? await hashPassword(password) : '';
-    this.rememberUnlock(lock);
+    this.rememberUnlock(lock || DEFAULT_GM_LOCK);
     return this.write({ [KEY.gmLock]: lock || undefined });
   }
 
