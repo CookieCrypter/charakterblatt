@@ -363,7 +363,11 @@ export function decodeGroup(raw: unknown): Group {
 export type CompactCheck = { d: string; b: number };
 
 export function sanitizeCheck(v: { difficulty?: unknown; bonus?: unknown }): Check {
-  const diff = typeof v.difficulty === 'string' && difficultyByKey(v.difficulty) ? v.difficulty : CONFIG.defaultDifficulty;
+  // In 2.4 the alternate mode stored the target relative to the right end of the slider.
+  const key = typeof v.difficulty === 'string' ? v.difficulty : '';
+  const legacy = /^under-(0|[1-9]\d{0,2})$/.exec(key);
+  const normalized = legacy ? 'target-' + (150 - Number(legacy[1])) : key;
+  const diff = difficultyByKey(normalized) ? normalized : CONFIG.defaultDifficulty;
   const bonus = clampInt(v.bonus, -150, 150) ?? 0;
   return { difficulty: diff, bonus };
 }

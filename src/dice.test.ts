@@ -36,32 +36,26 @@ describe('Schwierigkeitsstufen', () => {
   });
 });
 
-describe('Kritisch und Patzer', () => {
-  it('natürliche 96..100 sind immer Erfolg, auch unter dem Ziel', () => {
-    for (let n = 96; n <= 100; n++) {
-      const r = evaluate({ natural: n, skill: 1, bonus: 0, target: 160 });
-      expect(r.total).toBeLessThan(160);
-      expect(r.outcome).toBe('crit');
+describe('Arens Athletik gegen Schwierigkeit 100', () => {
+  const probe = (natural: number, bonus = 0) => evaluate({ natural, skill: 30, bonus, target: 100 });
+  it.each([[69, 99, 'fail'], [70, 100, 'success'], [71, 101, 'success']] as const)(
+    'W100 %i ergibt %i', (natural, total, outcome) => expect(probe(natural)).toEqual({ total, outcome }));
+  it('wendet den SL-Modifikator genau einmal an', () => {
+    expect(probe(65, 5)).toEqual({ total: 100, outcome: 'success' });
+    expect(probe(74, -5)).toEqual({ total: 99, outcome: 'fail' });
+  });
+  it('Krit und Patzer können den Zielvergleich nicht umkehren', () => {
+    for (let natural = 1; natural <= 100; natural++) {
+      for (const target of [0, 30, 80, 100, 150]) {
+        const { total, outcome } = evaluate({ natural, skill: 30, bonus: 0, target });
+        expect(total).toBe(natural + 30);
+        expect(['crit', 'success'].includes(outcome)).toBe(total >= target);
+      }
     }
-  });
-  it('natürliche 1..5 sind immer Fehlschlag, auch über dem Ziel', () => {
-    for (let n = 1; n <= 5; n++) {
-      const r = evaluate({ natural: n, skill: 100, bonus: 20, target: 80 });
-      expect(r.total).toBeGreaterThanOrEqual(80);
-      expect(r.outcome).toBe('fumble');
-    }
-  });
-  it('Grenzen 5/6 und 95/96', () => {
-    expect(evaluate({ natural: 5, skill: 100, bonus: 20, target: 80 }).outcome).toBe('fumble');
-    expect(evaluate({ natural: 6, skill: 100, bonus: 20, target: 80 }).outcome).toBe('success');
-    expect(evaluate({ natural: 6, skill: 1, bonus: 0, target: 80 }).outcome).toBe('fail');
-    expect(evaluate({ natural: 95, skill: 1, bonus: 0, target: 160 }).outcome).toBe('fail');
-    expect(evaluate({ natural: 96, skill: 1, bonus: 0, target: 160 }).outcome).toBe('crit');
-    expect(evaluate({ natural: 95, skill: 100, bonus: 20, target: 160 }).outcome).toBe('success');
-  });
-  it('Krit/Patzer hängen nur am natürlichen Wurf, nicht am Bonus', () => {
-    expect(evaluate({ natural: 4, skill: 100, bonus: 20, target: 80 }).outcome).toBe('fumble');
-    expect(evaluate({ natural: 97, skill: 1, bonus: 0, target: 160 }).outcome).toBe('crit');
+    expect(probe(96).outcome).toBe('crit');
+    expect(probe(95).outcome).toBe('success');
+    expect(probe(5).outcome).toBe('fumble');
+    expect(probe(6).outcome).toBe('fail');
   });
 });
 
@@ -107,17 +101,5 @@ describe('Geistesblitz', () => {
   });
   it('ein Neuwurf kann nicht erneut gewürfelt werden', () => {
     expect(canReroll('fail', 5, true)).toBe(false);
-  });
-});
-
-describe('Unterwürfeln', () => {
-  const probe = (natural: number, bonus = 0, target = 0) => evaluate({ natural, bonus, skill: 40, target, under: true });
-  it('wertet die Grenze einschließlich Fertigkeit und Modifikator aus', () => {
-    expect(probe(40)).toEqual({ total: 0, outcome: 'success' });
-    expect(probe(41).outcome).toBe('fail');
-    expect(probe(50, 5, 5).outcome).toBe('success');
-    expect(probe(40, -5).outcome).toBe('fail');
-    expect(probe(1, -150).outcome).toBe('crit');
-    expect(probe(100, 150, 150).outcome).toBe('fumble');
   });
 });

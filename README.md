@@ -64,7 +64,7 @@ Die Inventare berücksichtigen die Heldenblätter, die Spieler-App, die Sitzungs
 
 ## Würfeln, Geistesblitz, Neuer Abend
 
-- Die SL stellt die Probe per Schieberegler ein. Rechts ist schwer. Beim Unterwürfeln gilt W100 − Fertigkeit − Bonus ≤ Ziel (150 bis 0). Ziel 0 entspricht der klassischen Fertigkeitsprobe. Beim Überwürfeln gilt W100 + Fertigkeit + Bonus ≥ Ziel (0 bis 150). Alte Schwierigkeitsstufen bleiben im bisherigen Modus. Die besten und schlechtesten fünf natürlichen Würfe je Richtung sind Krit bzw. Patzer.
+- Die SL stellt die Schwierigkeit von 0 bis 150 am Schieberegler ein. Rechts ist schwer. Eine Probe gelingt, wenn W100 + Fertigkeit + SL-Modifikator die Schwierigkeit erreicht oder übertrifft. Eine natürliche 96–100 kennzeichnet einen Erfolg als Krit, eine 1–5 einen Fehlschlag als Patzer. Die Position früherer Regler bleibt erhalten.
 - Modifikatoren sind einmalig. Erneutes Antippen deaktiviert eine Vorgabe. Eigene Werte sind zwischen −150 und +150 möglich.
 - Geistesblitz: Nach einem eigenen normalen Misserfolg (kein Patzer) bietet die Ergebniskarte "Geistesblitz · neu würfeln", sofern die zugehörige Begabung (Fertigkeit: ihre Kategorie, Waffe: Handeln) noch einen Punkt hat. Verbraucht 1 Punkt, gleiches Ziel und gleicher Bonus, im Protokoll mit Marke "Geistesblitz". Ein Neuwurf kann nicht erneut gewürfelt werden. Regel: `canReroll` in `src/dice.ts`.
 - "Neuer Abend" (SL) setzt die Geistesblitzpunkte aller Charaktere auf ihr Maximum.

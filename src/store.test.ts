@@ -193,7 +193,8 @@ it('übernimmt 2.3-Ausrüstung einmalig, lässt entfernte Dinge weg und würfelt
   expect(actions('cosmo')).toEqual({toasty:50,schrotflinte:18});
   await store.setCheck({difficulty:'under-12',bonus:-17});
   const roll = await store.rollWeapon('scoria','patient-213');
-  expect(roll).toMatchObject({under:true,bonus:-17,target:12,value:80});
+  expect(roll).toMatchObject({bonus:-17,target:138,value:80});
+  expect(roll!.total).toBe(roll!.natural + 80 - 17);
   expect(store.log.at(-1)).toEqual(roll);
   expect(store.check.bonus).toBe(0);
 });

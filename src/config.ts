@@ -13,14 +13,14 @@ export const CONFIG = {
     { key: 'sehr-schwer', label: 'Sehr schwer', target: 140 },
     { key: 'fast-unmoeglich', label: 'Fast unmöglich', target: 150 },
   ],
-  defaultDifficulty: 'under-0',
+  defaultDifficulty: 'normal',
 
   /** Rollenspiel-Bonus, vom Spielleiter gesetzt */
   bonuses: [-20, -15, -10, -5, 5, 10, 15, 20],
 
-  /** Natürlicher Wurf (nur der W100) >= crit.min: kritischer Erfolg, immer Erfolg */
+  /** Natürlicher Wurf (nur der W100) >= crit.min: kritischer Erfolg bei bestandener Probe */
   crit: { min: 96 },
-  /** Natürlicher Wurf <= fumble.max: Patzer, immer Fehlschlag */
+  /** Natürlicher Wurf <= fumble.max: Patzer bei misslungener Probe */
   fumble: { max: 5 },
 
   /** Anzahl Einträge im Protokoll */
@@ -74,7 +74,7 @@ export const CONFIG = {
 export type DifficultyKey = (typeof CONFIG.difficulties)[number]['key'];
 
 export function difficultyByKey(key: string) {
-  if (/^(?:target|under)-(0|[1-9]\d{0,2})$/.test(key)) {
+  if (/^target-(0|[1-9]\d{0,2})$/.test(key)) {
     const target = Number(key.split('-')[1]);
     if (target <= 150) return { key, target, label: 'Probe' };
   }
