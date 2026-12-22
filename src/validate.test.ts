@@ -305,3 +305,20 @@ describe('Gegenstands-Icons', () => {
     for (const id of ids) expect(id in ITEM_SHAPES || basis.includes(id), id).toBe(true);
   });
 });
+
+describe('Fertigkeits-Icons', () => {
+  it('jede Fertigkeit der Kampagne hat ein eigenes, gezeichnetes Icon', async () => {
+    const { skillIcon, SKILL_SHAPES } = await import('./skill-icons');
+    const { ITEM_SHAPES } = await import('./item-icons');
+    const data = JSON.parse(readFileSync('data/characters.json', 'utf8'));
+    const names = new Set<string>(data.characters.flatMap((c: { skills: { name: string }[] }) => c.skills.map(s => s.name)));
+    expect(names.size).toBeGreaterThan(20);
+    for (const name of names) {
+      const id = skillIcon(name, '');
+      expect(id, name).not.toBe('');
+      expect(id in SKILL_SHAPES || id in ITEM_SHAPES || id === 'bot', `${name} → ${id}`).toBe(true);
+    }
+    expect(skillIcon('Unbekanntes', 'wissen')).toBe('wissen');
+    expect(skillIcon('Athletik (Klettern)', 'handeln')).toBe(skillIcon('Athletik', 'handeln'));
+  });
+});

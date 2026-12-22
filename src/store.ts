@@ -618,6 +618,6 @@ export class Store {
     const e = decodeLogEntry(data);
     if (!e) return;
     const variant: Record<Outcome, NotifyVariant> = { crit: 'SUCCESS', success: 'SUCCESS', fail: 'WARNING', fumble: 'ERROR' };
-    this.say(`${e.char}: ${e.skill} ${e.total} / ${e.target}. ${OUTCOME_LABEL[e.outcome]}${e.attack ? ' · ' + damageText(e) : ''}${e.reroll ? ' (Geistesblitz)' : ''}`, variant[e.outcome]);
+    this.say(`${e.char}: ${e.skill} ${e.total}${this.isGM ? ' / ' + e.target : ''}. ${OUTCOME_LABEL[e.outcome]}${e.attack ? ' · ' + damageText(e) : ''}${e.reroll ? ' (Geistesblitz)' : ''}`, variant[e.outcome]);
   }
 }

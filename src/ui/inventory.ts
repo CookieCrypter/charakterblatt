@@ -4,7 +4,7 @@ import { CONFIG } from '../config';
 import type { Character, Item } from '../validate';
 import { heroIdentity } from '../catalog';
 import { byName } from '../store';
-import { charSwitcher, noCharacterView, numberInput, segmented, type Ctx } from './common';
+import { noCharacterView, numberInput, segmented, type Ctx } from './common';
 import { confirmButton, h } from './dom';
 
 const BASE = import.meta.env.BASE_URL;
@@ -155,7 +155,7 @@ export function inventoryView(ctx: Ctx): Node {
   }
   const count = pack.reduce((sum, item) => sum + item.qty, 0);
   return h('div', { class: 'page inv' },
-    h('div', { class: 'inv-top' }, seg, group ? null : charSwitcher(store) ?? h('h1', { text: store.current!.name })),
+    h('div', { class: 'inv-top' }, seg),
     group ? null : h('div', { class: 'compact-only' },
       segmented('Ansicht', [{ value: 'gear', text: 'Ausrüstung' }, { value: 'pack', text: 'Inventar' }],
         ui.pack ? 'pack' : 'gear', v => { ui.pack = v === 'pack'; ctx.render(); })),

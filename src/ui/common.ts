@@ -99,7 +99,7 @@ export function resultCard(ctx: Ctx, c: Character): Node | null {
       h('span', { class: 'badge', text: OUTCOME_LABEL[e.outcome] })),
     h('div', { class: 'result-calc' },
       h('span', { class: 'result-total', text: String(e.total) }),
-      h('span', { class: 'result-sub', text: `${calcText(e)} gegen ${e.target}` })));
+      h('span', { class: 'result-sub', text: store.isGM ? `${calcText(e)} gegen ${e.target}` : calcText(e) })));
   const extra: Node[] = [];
   if (e.reroll) extra.push(h('span', { class: 'tag', text: 'Geistesblitz' }));
   if (e.attack) extra.push(h('strong', { text: damageText(e) }));
