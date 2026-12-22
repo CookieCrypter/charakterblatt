@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalog, emptyCatalog, heroIdentity, itemLabel, lookupItem } from './catalog';
+import { buildCatalog, emptyCatalog, heroIdentity, isAbility, isWorn, itemLabel, lookupItem, setWorn } from './catalog';
 
 const file = {
   version: 2,
@@ -50,5 +50,38 @@ describe('Zuordnung älterer Porträts', () => {
     expect(heroIdentity({ id: 'alt-scoria', name: 'M.E.A.I. 5c0r14', portrait: '' })).toBe('scoria');
     expect(heroIdentity({ id: 'alt-elara', name: 'Vex', portrait: '' })).toBe('elara');
     expect(heroIdentity({ id: 'alt', name: 'Unbekannt', portrait: 'aren-full.jpg' })).toBe('aren');
+  });
+});
+
+describe('Anlegen und Ablegen', () => {
+  const cat = buildCatalog({ version: 2, characters: [{ id: 'x', name: 'X', items: [
+    { id: 'kutte', name: 'Kutte', type: 'Rüstung', slot: 'oberkoerper' },
+    { id: 'tunika', name: 'Tunika', type: 'Kleidung', slot: 'inventar' },
+    { id: 'helm2', name: 'Helm', type: 'Rüstung', slot: 'kopf' },
+    { id: 'flinte', name: 'Flinte', type: 'Waffe', slot: 'quickdraw', dice: 40 },
+    { id: 'messer2', name: 'Messer', type: 'Waffe', slot: 'quickdraw', dice: 40 },
+    { id: 'klauen', name: 'Klauen', type: 'Fähigkeit', slot: 'quickdraw', dice: 40 },
+    { id: 'kiste2', name: 'Kiste', type: 'Behälter', slot: 'inventar' },
+  ] }] });
+  const worn = (items: { key: string; qty: number; worn?: boolean }[]) => items.filter(i => isWorn(i, lookupItem(cat, i.key))).map(i => i.key);
+  const fresh = () => ['kutte', 'tunika', 'helm2', 'flinte', 'messer2', 'klauen', 'kiste2'].map(key => ({ key, qty: 1 }));
+
+  it('ohne Angabe gilt der Slot aus dem Katalog', () => {
+    expect(worn(fresh())).toEqual(['kutte', 'helm2', 'flinte', 'messer2']);
+    expect(isAbility(lookupItem(cat, 'klauen'))).toBe(true);
+  });
+  it('neue Kleidung am Oberkörper legt die bisherige ab, Helm und Waffen bleiben', () => {
+    const items = fresh();
+    setWorn(cat, items, 'tunika', true);
+    expect(worn(items)).toEqual(['tunika', 'helm2', 'flinte', 'messer2']);
+    setWorn(cat, items, 'kutte', true);
+    expect(worn(items)).toEqual(['kutte', 'helm2', 'flinte', 'messer2']);
+  });
+  it('Waffen lassen sich einzeln ablegen, anderes gar nicht anlegen', () => {
+    const items = fresh();
+    setWorn(cat, items, 'flinte', false);
+    setWorn(cat, items, 'kiste2', true);
+    setWorn(cat, items, 'klauen', false);
+    expect(worn(items)).toEqual(['kutte', 'helm2', 'messer2']);
   });
 });

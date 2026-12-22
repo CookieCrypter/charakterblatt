@@ -322,3 +322,12 @@ describe('Fertigkeits-Icons', () => {
     expect(skillIcon('Athletik (Klettern)', 'handeln')).toBe(skillIcon('Athletik', 'handeln'));
   });
 });
+
+describe('Trageangabe von Gegenständen', () => {
+  it('bleibt beim Kodieren erhalten, alte Einträge bleiben ohne Angabe', () => {
+    const c = sanitizeCharacter({ id: 'c2', name: 'T', items: [{ key: 'a', qty: 1, worn: false }, { key: 'b', qty: 2, worn: true, icon: 'hund' }, { key: 'c', qty: 1 }] })!;
+    const enc = encodeChar(c);
+    expect(enc.i).toEqual([['a', 1, '', 0], ['b', 2, 'hund', 1], ['c', 1]]);
+    expect(decodeChar('c2', enc)!.items).toEqual(c.items);
+  });
+});

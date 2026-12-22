@@ -56,6 +56,13 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
 - Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die fünf mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Die fünf transparenten Atemanimationen wurden aus freigestellten Varianten der Vorlagen neu erstellt.
 
+## Ausrüstung anlegen und ablegen
+
+- Angelegte Ausrüstung (Waffen, Rüstung, Kleidung, Artefakte, Schmuck) steht links unter Ausrüstung und erscheint nicht im Inventar. Abgelegte Teile stehen im Inventar mit dem Knopf "Anlegen".
+- Je Körperstelle wird nur ein Teil getragen: Wer Kleidung oder Rüstung anlegt, legt das bisherige Teil derselben Stelle ab, es erscheint dann wieder im Inventar. Waffen und Schmuck lassen sich einzeln ablegen. Abgelegte Waffen stehen im Kampf nicht zur Wahl.
+- Ohne eigene Angabe gilt der Slot aus dem Katalog (`inventar` = abgelegt). Gespeichert wird die Angabe als viertes Feld des Gegenstands: `[ID oder Name, Menge, Icon oder '', 1 = angelegt | 0 = abgelegt]`.
+- Fähigkeiten (Typ `Fähigkeit`, zum Beispiel bei Roger) gehören zum Charakter und stehen nicht im Inventar, nur unter Kampf.
+
 ## Icons für Gegenstände
 
 - Beim Hinzufügen eines Gegenstands öffnet der Knopf links neben dem Namen die Icon-Auswahl (Waffen, Rüstung, Schmuck, Tiere, Sonstiges). Ein Klick auf das Icon eines vorhandenen Gegenstands ändert es. "Automatisch" nimmt wieder das Icon des Gegenstandstyps.
