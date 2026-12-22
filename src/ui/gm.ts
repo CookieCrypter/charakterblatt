@@ -33,19 +33,16 @@ async function runImport(ctx: Ctx, res: ImportResult) {
 function probe(ctx: Ctx): Node {
   const { store } = ctx;
   const { difficulty, bonus } = store.check;
-  const under = difficulty.startsWith('under-');
   const target = difficultyByKey(difficulty)?.target ?? 100;
   const slider = h('input', { type: 'range', min: 0, max: 150, step: 1,
-    value: String(under ? 150 - target : target), 'aria-label': 'Schwierigkeit' });
-  slider.addEventListener('change', () => void store.setCheck({ difficulty: under ? 'under-' + (150 - Number(slider.value)) : 'target-' + slider.value }));
+    value: String(target), 'aria-label': 'Schwierigkeit' });
+  slider.addEventListener('change', () => void store.setCheck({ difficulty: 'target-' + slider.value }));
   const custom = h('input', { type: 'number', class: 'num', min: -150, max: 150, step: 1,
     value: String(bonus), 'aria-label': 'Eigener Malus oder Bonus' });
   custom.addEventListener('change', () => void store.setCheck({ bonus: Number(custom.value) }));
   custom.addEventListener('keydown', e => { if (e.key === 'Enter') custom.blur(); });
   return h('section', { class: 'probe' },
     h('h1', { text: 'Probe' }),
-    segmented('Wurfregel', [{ value: 'under', text: 'Unterwürfeln' }, { value: 'over', text: 'Überwürfeln' }],
-      under ? 'under' : 'over', v => { if ((v === 'under') !== under) void store.setCheck({ difficulty: v === 'under' ? 'under-0' : 'normal' }); }),
     h('h2', { text: 'Schwierigkeit' }), slider,
     h('div', { class: 'scale muted' }, 'Leicht', h('span', { text: 'Schwer' })),
     h('h2', { text: 'Malus / Bonus' }),

@@ -111,6 +111,9 @@ describe('Kompakte Kodierung', () => {
       const check = { difficulty: 'target-' + target, bonus: -17 };
       expect(decodeCheck(encodeCheck(check))).toEqual(check);
     }
+    expect(decodeCheck({ d: 'under-0', b: 5 })).toEqual({ difficulty: 'target-150', bonus: 5 });
+    expect(decodeCheck({ d: 'under-150', b: 0 }).difficulty).toBe('target-0');
+    expect(decodeCheck({ d: 'under-50', b: 0 }).difficulty).toBe('target-100');
     expect(decodeCheck(null)).toEqual(defaultCheck());
   });
   it('Log: Rundlauf, Kappung auf 20, ungültige Einträge fallen raus', () => {

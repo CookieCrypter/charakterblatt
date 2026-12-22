@@ -407,7 +407,6 @@ span.pip { cursor: default; }
   .inv-top h1 { font-size:15px; }
 }
 .probe h1 { margin:0 0 12px; }
-.probe .seg[aria-label=Wurfregel] { grid-template-columns:1fr 1fr; }
 @media(max-width:610px) {
   .gear-tabs svg { padding:4px; width:17px; height:17px; }
   .gear-tabs button { gap:2px; padding:3px 0; }

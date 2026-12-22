@@ -31,7 +31,7 @@ export const fmtTime = (ts: number) => new Date(ts).toLocaleTimeString('de-DE', 
 
 export function checkLine(store: Store): string {
   const d = difficultyByKey(store.check.difficulty);
-  return `${d?.label ?? '?'} · ${store.check.difficulty.startsWith('under-') ? '≤' : '≥'} ${d?.target ?? '?'}${store.check.bonus ? ' · ' + sign(store.check.bonus) : ''}`;
+  return `${d?.label ?? '?'} · ≥ ${d?.target ?? '?'}${store.check.bonus ? ' · ' + sign(store.check.bonus) : ''}`;
 }
 
 export function calcText(e: LogEntry): string {

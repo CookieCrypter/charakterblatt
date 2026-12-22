@@ -520,18 +520,16 @@ export class Store {
     return this.perform(id, { label: action.label, value: action.dice, cat: 'handeln', damage: action.damage });
   }
 
-  private async perform(id: string, spec: RollSpec, opts: { under?: boolean; bonus?: number; target?: number; reroll?: boolean } = {}): Promise<LogEntry | null> {
+  private async perform(id: string, spec: RollSpec, opts: { bonus?: number; target?: number; reroll?: boolean } = {}): Promise<LogEntry | null> {
     if (!this.canEdit(id)) { this.deny(); return null; }
     const c = this.chars.get(id);
     if (!c) return null;
     const diff = difficultyByKey(this.check.difficulty) ?? difficultyByKey(CONFIG.defaultDifficulty)!;
     const bonus = opts.bonus ?? this.check.bonus;
     const target = opts.target ?? diff.target;
-    const under = opts.under ?? this.check.difficulty.startsWith('under-');
     const natural = rollD100();
-    const { total, outcome } = evaluate({ natural, skill: spec.value, bonus, target, under });
+    const { total, outcome } = evaluate({ natural, skill: spec.value, bonus, target });
     const entry: LogEntry = { ts: Date.now(), char: c.name, skill: sanitizeText(spec.label, CONFIG.limits.labelLength), natural, value: spec.value, bonus, total, target, outcome };
-    if (under) entry.under = true;
     if (opts.reroll) entry.reroll = true;
     this.last = { charId: id, entry, cat: spec.cat, damage: spec.damage ?? '', reroll: !!opts.reroll };
     this.emit();
@@ -557,7 +555,7 @@ export class Store {
     if (!cur || !canReroll(l.entry.outcome, cur.talents[l.cat].gbp, l.reroll)) return null;
     if (!(await this.adjustGbp(l.charId, l.cat, -1))) return null;
     const e = l.entry;
-    return this.perform(l.charId, { label: e.skill, value: e.value, cat: l.cat, damage: l.damage }, { bonus: e.bonus, target: e.target, under: !!e.under, reroll: true });
+    return this.perform(l.charId, { label: e.skill, value: e.value, cat: l.cat, damage: l.damage }, { bonus: e.bonus, target: e.target, reroll: true });
   }
 
   private async appendLog(entry: LogEntry) {

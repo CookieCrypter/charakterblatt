@@ -119,7 +119,7 @@ export function playDice(entry: LogEntry, onDone?: () => void): () => void {
   const title = document.createElement('span'); title.textContent=`${entry.char} · ${entry.skill}`;
   const total = document.createElement('strong'); total.textContent=String(entry.total);
   const modifier = entry.under ? -entry.bonus : entry.bonus;
-  const calculation = document.createElement('span'); calculation.textContent=`W100 ${entry.natural} ${entry.under ? '−' : '+'} ${entry.value}${modifier ? ` ${modifier>0?'+':'−'} ${Math.abs(modifier)}` : ''} · ${OUTCOME_LABEL[entry.outcome]}`;
+  const calculation = document.createElement('span'); calculation.textContent=`W100 ${entry.natural} ${entry.under ? '−' : '+'} ${entry.value}${modifier ? ` ${modifier>0?'+':'−'} ${Math.abs(modifier)}` : ''} gegen ${entry.target} · ${OUTCOME_LABEL[entry.outcome]}`;
   result.append(title,total,calculation); overlay.append(canvas,result); document.body.append(overlay);
   const ctx=canvas.getContext('2d');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
