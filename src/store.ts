@@ -7,6 +7,7 @@ import { CONFIG, difficultyByKey } from './config';
 import { canReroll, evaluate, isSuccess, damageText, OUTCOME_LABEL, rollDamage, rollD100, type Outcome } from './dice';
 import { emptyCatalog, HERO_IDS, heroIdentity, loadCatalog, lookupItem, nameKey, reconcileInventory, type Catalog } from './catalog';
 import { sanitizeItemIcon } from './item-icons';
+import { hashPassword, LOCK_MIN_LENGTH, sanitizeLock, verifyPassword } from './lock';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
 import {
   CATS, KEY, applyUpdate, byteSize, checkSize, clampGold, clampInt, clampQty, clampSkillValue, decodeChar, isLegacyRecord, upgradeFromTemplate,
@@ -52,6 +53,9 @@ export class Store {
 
   private listeners = new Set<() => void>();
   private lastMeta: Record<string, unknown> | null = null;
+  /** Gespeicherter Passwortwert des SL-Bereichs, leer = kein Passwort. */
+  gmLock = '';
+  private gmUnlockedFor = Store.recallUnlock();
   private migrated = new Set<string>();
 
   constructor(private b: Backend) {}
@@ -148,6 +152,7 @@ export class Store {
     }
     this.chars = chars;
     this.group = decodeGroup(meta[KEY.group]);
+    this.gmLock = sanitizeLock(meta[KEY.gmLock]);
     this.groupExists = KEY.group in meta;
     this.check = decodeCheck(meta[KEY.check]);
     this.log = decodeLog(meta[KEY.log]);
@@ -471,6 +476,36 @@ export class Store {
     return this.write({ [KEY.char(id)]: undefined });
   }
 
+  // ---------- Passwort für den SL-Bereich ----------
+
+  private static readonly UNLOCK_KEY = `${CONFIG.namespace}/gm-unlocked`;
+  private static recallUnlock(): string {
+    try { return sessionStorage.getItem(Store.UNLOCK_KEY) ?? ''; } catch { return ''; }
+  }
+  private rememberUnlock(lock: string) {
+    this.gmUnlockedFor = lock;
+    try { sessionStorage.setItem(Store.UNLOCK_KEY, lock); } catch { /* ohne Speicher gilt es bis zum Neuladen */ }
+  }
+  /** SL-Bereich offen: kein Passwort gesetzt oder in dieser Sitzung für genau dieses Passwort entsperrt. */
+  get gmOpen(): boolean { return this.isGM && (!this.gmLock || this.gmUnlockedFor === this.gmLock); }
+
+  async unlockGm(password: string): Promise<boolean> {
+    if (!this.isGM || !(await verifyPassword(password, this.gmLock))) return false;
+    this.rememberUnlock(this.gmLock);
+    this.emit();
+    return true;
+  }
+  lockGm() { this.rememberUnlock(''); this.emit(); }
+
+  /** Passwort festlegen oder ändern. Leer entfernt es. Nur im offenen SL-Bereich. */
+  async setGmPassword(password: string): Promise<boolean> {
+    if (!this.gmOpen) return this.deny();
+    if (password && password.length < LOCK_MIN_LENGTH) { this.say(`Mindestens ${LOCK_MIN_LENGTH} Zeichen.`, 'ERROR'); return false; }
+    const lock = password ? await hashPassword(password) : '';
+    this.rememberUnlock(lock);
+    return this.write({ [KEY.gmLock]: lock || undefined });
+  }
+
   async setCheck(patch: Partial<Check>): Promise<boolean> {
     if (!this.isGM) return this.deny();
     const next = decodeCheck(encodeCheck({ ...this.check, ...patch }));
@@ -618,6 +653,6 @@ export class Store {
     const e = decodeLogEntry(data);
     if (!e) return;
     const variant: Record<Outcome, NotifyVariant> = { crit: 'SUCCESS', success: 'SUCCESS', fail: 'WARNING', fumble: 'ERROR' };
-    this.say(`${e.char}: ${e.skill} ${e.total}${this.isGM ? ' / ' + e.target : ''}. ${OUTCOME_LABEL[e.outcome]}${e.attack ? ' · ' + damageText(e) : ''}${e.reroll ? ' (Geistesblitz)' : ''}`, variant[e.outcome]);
+    this.say(`${e.char}: ${e.skill} ${e.total}${this.gmOpen ? ' / ' + e.target : ''}. ${OUTCOME_LABEL[e.outcome]}${e.attack ? ' · ' + damageText(e) : ''}${e.reroll ? ' (Geistesblitz)' : ''}`, variant[e.outcome]);
   }
 }

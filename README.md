@@ -89,6 +89,16 @@ Die Inventare berücksichtigen die Heldenblätter, die Spieler-App, die Sitzungs
 
 Alles in `src/config.ts`: Schwierigkeitsstufen und Zielwerte, Bonus-Stufen, Krit-/Patzerbereich, Länge des Protokolls, Begabungen, Metadata-Limit, Warnschwelle, Skill-Grenzen, Längen- und Mengenlimits. Die Würfelregeln selbst stehen in `src/dice.ts`.
 
+## Passwort für den SL-Bereich
+
+- Unter **SL → Verwaltung** legt die SL ein Passwort fest (mindestens 4 Zeichen). Danach fragt der Reiter SL in jeder neuen Sitzung danach. Solange er gesperrt ist, zeigt auch die SL-Ansicht keine Schwierigkeit und keine Zielwerte.
+- Gespeichert wird nur ein gesalzener PBKDF2-Wert unter `com.max.charsheet/gmlock` in der Room-Metadata, nie das Passwort. Der Wert ist für alle im Raum lesbar: ein kurzes Passwort lässt sich durch Ausprobieren finden.
+- Passwort vergessen: den Schlüssel `com.max.charsheet/gmlock` aus der Room-Metadata entfernen (als SL in der Browser-Konsole von Owlbear), danach ist der Bereich wieder offen.
+
+## Gruppenbild
+
+Das Gruppeninventar zeigt `public/portraits/gruppe.png` (freigestellt, transparenter Hintergrund), sobald die Datei vorhanden ist. Ohne Datei bleibt der Platz leer.
+
 ## Sicherheitshinweis
 
 Owlbear erzwingt Rechte nicht serverseitig. Die Prüfung von Rolle und Besitz (Spieler dürfen nur ihren eigenen Charakter ändern, nur der GM setzt Schwierigkeit und Bonus) passiert im Client-Code. Das schützt vor Versehen, nicht vor jemandem, der den eigenen Browser manipuliert. Eingaben aus Metadata und Import gelten als unvertrauenswürdig und werden beim Lesen und vor dem Schreiben bereinigt.

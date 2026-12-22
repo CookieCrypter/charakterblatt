@@ -32,6 +32,17 @@ function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
   return image;
 }
 
+/** Gruppenbild über dem Gruppeninventar. Fehlt die Datei, bleibt der Platz leer. */
+let groupArt: HTMLImageElement | null | undefined;
+function groupImage(): HTMLImageElement | null {
+  if (groupArt === undefined) {
+    const image = h('img', { class: 'group-art', src: `${BASE}portraits/gruppe.png?v=1`, alt: 'Die Gruppe: Aren, Cosmo, Elara, Scoria und Roger' });
+    image.addEventListener('error', () => { groupArt = null; image.remove(); });
+    groupArt = image;
+  }
+  return groupArt;
+}
+
 function equipment(ctx: Ctx, src: Source): Node {
   const c = ctx.store.current!;
   const selected = ctx.ui.gear ?? 'Ausrüstung';
@@ -160,7 +171,7 @@ export function inventoryView(ctx: Ctx): Node {
       segmented('Ansicht', [{ value: 'gear', text: 'Ausrüstung' }, { value: 'pack', text: 'Inventar' }],
         ui.pack ? 'pack' : 'gear', v => { ui.pack = v === 'pack'; ctx.render(); })),
     h('div', { class: group ? 'inventory-group' : 'inventory-layout', 'data-pack': String(!!ui.pack) },
-      group ? null : equipment(ctx, { ...src, items: equipped }),
+      group ? groupImage() : equipment(ctx, { ...src, items: equipped }),
       h('section', { class: 'inventory-content' },
         h('h2', { class: 'inventory-summary' }, group ? 'Gruppeninventar' : 'Inventar', h('span', { text: String(count) })),
         itemList(ctx, { ...src, items: pack }), addRow(src))));

@@ -34,8 +34,8 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 12 | Knöpfe "Zur Übersicht" und "Bearbeiten" größer, Überschrift mit dem Charakternamen entfernen | Claude | fertig, wartet auf Merge (PR #8) |
 | 13 | Spieler sehen die Schwierigkeit der Probe nicht | Claude | fertig, wartet auf Merge (PR #8) |
 | 14 | **Gruppenbild der ganzen Gruppe erstellen** (Auftrag siehe unten) | Codex | offen |
-| 15 | Zugriff auf das SL-Board mit Passwort schützen; Branch `claude/oberflaeche-26` | Claude | läuft |
-| 16 | Gruppenbild im Gruppeninventar anzeigen (lädt `public/portraits/gruppe.png`, sobald die Datei da ist); Branch `claude/oberflaeche-26` | Claude | läuft |
+| 15 | Zugriff auf das SL-Board mit Passwort schützen | Claude | fertig, wartet auf Merge (PR #8) |
+| 16 | Gruppenbild im Gruppeninventar anzeigen (lädt `public/portraits/gruppe.png`, sobald die Datei da ist) | Claude | fertig, wartet auf Merge (PR #8) |
 
 ## Auftrag 14 für Codex: Gruppenbild
 

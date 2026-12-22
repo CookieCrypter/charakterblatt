@@ -198,7 +198,7 @@ export function rollView(ctx: Ctx): Node {
       ? h('button', { type: 'button', class: 'tool-btn', 'aria-label': 'Zurück zur Übersicht', on: { click: () => changeBranch(ctx) } }, h('span', { class: 'chev', text: '‹' }), 'Übersicht')
       : h('h2', { text: fighting ? 'Kampfhandlungen' : 'Begabungen' }),
     // Die Schwierigkeit der Probe sieht nur die Spielleitung.
-    !home && store.isGM ? h('p', { class: 'checkline', text: checkLine(store) }) : null,
+    !home && store.gmOpen ? h('p', { class: 'checkline', text: checkLine(store) }) : null,
     (!fighting || store.isGM) && can ? h('button', { type: 'button', class: 'tool-btn', 'aria-pressed': String(editing), text: editing ? 'Fertig' : 'Bearbeiten',
       on: { click: () => { ui.edit = !editing; ctx.render(); } } }) : null);
   return h('div', { class: home ? 'page sheet overview' : 'page sheet' },
