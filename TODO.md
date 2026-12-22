@@ -25,12 +25,12 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
-| 17 | **Scoria als ganze Figur** wie die anderen: freigestellte Atem-Animation `public/portraits/scoria-loop.gif`, Hochformat 240 × 360, von Kopf bis Fuß. Die jetzige Datei ist eine breite Büste (380 × 252). Sobald die neue Datei hochkant ist, nimmt die App von selbst das normale Layout | Codex | läuft |
 
 ## Erledigt
 
 | Datum | Aufgabe | Wer | PR |
 |---|---|---|---|
+| 22.12.2026 | #17 Scoria als freigestellte Ganzfigur mit Atemanimation, 240 × 360 Pixel | Codex | #13 |
 | 22.12.2026 | Version 2.6.3: neue Würfelanimation (Glaswürfel, getestete Geometrie), Gruppengold nur noch für die Gruppe, größeres Gruppenbild, Figuren im Inventar ausgerichtet, eigenes Layout für Scorias Büste | Claude | #12 |
 | 22.12.2026 | Version 2.6.2: ein W100 mit neuer Ergebnisanzeige, Ausrüstung anlegen und ablegen, Fähigkeiten nicht mehr im Inventar, Icon Sturmgewehr | Claude | #11 |
 | 22.12.2026 | Version 2.6.1: Standardpasswort für den SL-Bereich (nur als Hash in `src/lock.ts`) | Claude | #10 |
