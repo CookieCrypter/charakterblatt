@@ -8,6 +8,12 @@ const unhex = (s: string) => new Uint8Array(s.match(/../g)!.map((b) => parseInt(
 
 export const LOCK_MIN_LENGTH = 4;
 
+/**
+ * Standardpasswort des SL-Bereichs als gesalzener PBKDF2-Wert. Es gilt, solange im Raum kein eigenes gesetzt ist.
+ * In Tests leer, damit sie ohne Passwort laufen. Das Passwort selbst steht nirgends im Repository.
+ */
+export const DEFAULT_GM_LOCK: string = import.meta.env.MODE === 'test' ? '' : 'f384ff3a75683a3b01784be59e02576e:e5865ea3d9b364dd759e8f77f0a8766c9b755c70c0f1a70a986585e4d205ae7d';
+
 /** Gültiger gespeicherter Wert (`salz:hash`) oder leer. */
 export function sanitizeLock(raw: unknown): string {
   return typeof raw === 'string' && /^[0-9a-f]{32}:[0-9a-f]{64}$/.test(raw) ? raw : '';
