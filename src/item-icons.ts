@@ -20,6 +20,7 @@ export const ITEM_SHAPES: Record<string, Shape[]> = {
   bogen: [p('M6 3c9 2 12 9 12 9s-3 7-12 9M6 3v18M3 12h17M17 9l3 3-3 3')],
   pistole: [p('M4 7h17v4h-9c0 2-1 3-3 3H8l-1 6H3zM9 11v1.5')],
   gewehr: [p('M2 10h16l4-1v3h-9l-1 2H9l-1 5H4l1-6H2zM14 7h4v2')],
+  sturmgewehr: [p('M2 10h14l1-1.5h5V11h-3v2h-6l-1 2H9.5L8 20H5l1.5-5H4l-2 1.5zM8 7.5h5V10M12 13v2')],
   blaster: [p('M3 9h12v4H9l-1 6H4l1-6H3zM17 11h1.5M20.5 11H22M17 7.5l1-1M17 14.5l1 1')],
   granate: [c(12, 14.5, 6), p('M10 8.5V5h4v3.5M14 5h3.5v3')],
   rakete: [p('M12 2c3 3 4 7 4 11H8c0-4 1-8 4-11zM8 13l-3 4h3M16 13l3 4h-3M10 17l2 4 2-4')],
@@ -79,7 +80,7 @@ export const ITEM_SHAPES: Record<string, Shape[]> = {
 /** Auswahl im Inventar. Einige Namen (z. B. `kopf`, `bot`) stammen aus dem Grundsatz in `ui/icons.ts`. */
 export const ITEM_ICON_GROUPS: { label: string; icons: [id: string, label: string][] }[] = [
   { label: 'Waffen', icons: [['schwert', 'Schwert'], ['waffe', 'Klinge'], ['dolch', 'Dolch'], ['axt', 'Axt'], ['hammer', 'Hammer'], ['stab', 'Stab'],
-    ['bogen', 'Bogen'], ['pistole', 'Pistole'], ['gewehr', 'Gewehr'], ['blaster', 'Blaster'], ['granate', 'Granate'], ['rakete', 'Rakete'],
+    ['bogen', 'Bogen'], ['pistole', 'Pistole'], ['gewehr', 'Gewehr'], ['sturmgewehr', 'Sturmgewehr'], ['blaster', 'Blaster'], ['granate', 'Granate'], ['rakete', 'Rakete'],
     ['flamme', 'Flamme'], ['klaue', 'Klaue'], ['handeln', 'Faust'], ['schild', 'Schild']] },
   { label: 'Rüstung', icons: [['kopf', 'Helm'], ['visier', 'Visier'], ['oberkoerper', 'Rüstung'], ['umhang', 'Umhang'], ['haende', 'Handschuh'],
     ['guertel', 'Gürtel'], ['beine', 'Stiefel'], ['rucksack', 'Rucksack']] },

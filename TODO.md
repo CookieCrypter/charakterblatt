@@ -30,6 +30,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 
 | Datum | Aufgabe | Wer | PR |
 |---|---|---|---|
+| 22.12.2026 | Version 2.6.2: ein W100 mit neuer Ergebnisanzeige, Ausrüstung anlegen und ablegen, Fähigkeiten nicht mehr im Inventar, Icon Sturmgewehr | Claude | #11 |
 | 22.12.2026 | Version 2.6.1: Standardpasswort für den SL-Bereich (nur als Hash in `src/lock.ts`) | Claude | #10 |
 | 22.12.2026 | Gruppenbild aller fünf Helden (`public/portraits/gruppe.png`), ins Repo übernommen von Claude | Codex | #9 |
 | 22.12.2026 | 54 generische Tokens für Owlbear (`tokens/svg`, Skript `scripts/make-tokens.ts`) | Claude | #9 |

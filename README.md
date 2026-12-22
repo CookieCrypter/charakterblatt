@@ -56,6 +56,17 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
 - Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die fünf mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Die fünf transparenten Atemanimationen wurden aus freigestellten Varianten der Vorlagen neu erstellt.
 
+## Gold
+
+Das eigene Inventar zeigt über der Liste das Gold des Charakters (änderbar) und das der Gruppe. Das Gruppeninventar zeigt oben rechts das Gold der Gruppe und das jedes Einzelnen. Ändern darf, wer den Charakter oder die Gruppe bearbeiten darf.
+
+## Ausrüstung anlegen und ablegen
+
+- Angelegte Ausrüstung (Waffen, Rüstung, Kleidung, Artefakte, Schmuck) steht links unter Ausrüstung und erscheint nicht im Inventar. Abgelegte Teile stehen im Inventar mit dem Knopf "Anlegen".
+- Je Körperstelle wird nur ein Teil getragen: Wer Kleidung oder Rüstung anlegt, legt das bisherige Teil derselben Stelle ab, es erscheint dann wieder im Inventar. Waffen und Schmuck lassen sich einzeln ablegen. Abgelegte Waffen stehen im Kampf nicht zur Wahl.
+- Ohne eigene Angabe gilt der Slot aus dem Katalog (`inventar` = abgelegt). Gespeichert wird die Angabe als viertes Feld des Gegenstands: `[ID oder Name, Menge, Icon oder '', 1 = angelegt | 0 = abgelegt]`.
+- Fähigkeiten (Typ `Fähigkeit`, zum Beispiel bei Roger) gehören zum Charakter und stehen nicht im Inventar, nur unter Kampf.
+
 ## Icons für Gegenstände
 
 - Beim Hinzufügen eines Gegenstands öffnet der Knopf links neben dem Namen die Icon-Auswahl (Waffen, Rüstung, Schmuck, Tiere, Sonstiges). Ein Klick auf das Icon eines vorhandenen Gegenstands ändert es. "Automatisch" nimmt wieder das Icon des Gegenstandstyps.
@@ -83,7 +94,7 @@ Die Inventare berücksichtigen die Heldenblätter, die Spieler-App, die Sitzungs
 - Geistesblitz: Nach einem eigenen normalen Misserfolg (kein Patzer) bietet die Ergebniskarte "Geistesblitz · neu würfeln", sofern die zugehörige Begabung (Fertigkeit: ihre Kategorie, Waffe: Handeln) noch einen Punkt hat. Verbraucht 1 Punkt, gleiches Ziel und gleicher Bonus, im Protokoll mit Marke "Geistesblitz". Ein Neuwurf kann nicht erneut gewürfelt werden. Regel: `canReroll` in `src/dice.ts`.
 - "Neuer Abend" (SL) setzt die Geistesblitzpunkte aller Charaktere auf ihr Maximum.
 - Spieler ändern bei ihrem Charakter Geistesblitzpunkte, Fertigkeitswerte (über "Bearbeiten") und Gegenstände. GM und Spieler mit Charakter pflegen gemeinsam die Gruppe. Änderungen werden über `OBR.room.onMetadataChange` empfangen.
-- W100-Würfe werden für alle Clients zusätzlich als zwei rollende 3D-Zehnseiter über der Karte angezeigt (00 + 0 = 100). Die Animation zeigt den bereits berechneten W100-Wert. Eine Hintergrundseite empfängt die Würfe per Broadcast und öffnet kurz einen transparenten Vollbild-Modal.
+- Jeder Wurf wird für alle Clients als ein rollender W100 über der Karte angezeigt, der genau den gewürfelten Wert zeigt. Danach erscheint die Ergebnisanzeige: groß das Gesamtergebnis, darunter Würfel-Icon mit Würfelwert plus Fertigkeits-Icon mit Fertigkeitswert, dazu Erfolg oder Misserfolg. Eine Hintergrundseite empfängt die Würfe per Broadcast und öffnet kurz einen transparenten Vollbild-Modal.
 
 ## Konfiguration ändern
 

@@ -133,3 +133,36 @@ export async function loadCatalog(url: string): Promise<Catalog> {
     return emptyCatalog();
   }
 }
+
+// ---------- Anlegen und Ablegen ----------
+
+const WEARABLE = new Set(['Waffe', 'Rüstung', 'Kleidung', 'Artefakt', 'Schmuck']);
+/** Je Körperstelle wird immer nur ein Teil getragen: Rüstung oder Kleidung. */
+const BODY = new Set(['Rüstung', 'Kleidung']);
+
+/** Körperstelle eines Kleidungs- oder Rüstungsteils. Kleidung aus dem Inventar gehört an den Oberkörper. */
+const bodySlot = (info: CatalogItem | null) => (info && BODY.has(info.type) ? (info.slot && info.slot !== 'inventar' ? info.slot : 'oberkoerper') : null);
+
+/** Fähigkeiten gehören zum Charakter und stehen nicht im Inventar. */
+export const isAbility = (info: CatalogItem | null) => info?.type === 'Fähigkeit';
+export const isWearable = (info: CatalogItem | null) => !!info && WEARABLE.has(info.type);
+/** Angelegt: ausdrücklich gesetzt, sonst alles, was der Katalog nicht im Slot `inventar` führt. */
+export const isWorn = (item: Item, info: CatalogItem | null) => isWearable(info) && (item.worn ?? info!.slot !== 'inventar');
+
+/**
+ * Legt einen Gegenstand an oder ab. Beim Anlegen von Rüstung oder Kleidung wandert das bisher
+ * getragene Körperteil zurück ins Inventar.
+ */
+export function setWorn(cat: Catalog, items: Item[], key: string, worn: boolean): void {
+  const target = items.find((i) => i.key === key);
+  const info = target ? lookupItem(cat, target.key) : null;
+  if (!target || !isWearable(info)) return;
+  const slot = bodySlot(info);
+  if (worn && slot) {
+    for (const other of items) {
+      const otherInfo = lookupItem(cat, other.key);
+      if (other !== target && bodySlot(otherInfo) === slot && isWorn(other, otherInfo)) other.worn = false;
+    }
+  }
+  target.worn = worn;
+}

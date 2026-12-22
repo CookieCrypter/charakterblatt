@@ -14,7 +14,8 @@ export interface Talent { value: number; gbp: number; gbpMax: number }
 export type Talents = Record<Cat, Talent>;
 export interface Skill { name: string; value: number; cat: Cat }
 /** key = Katalog-ID oder (bei eigenen Gegenständen) der Name */
-export interface Item { key: string; qty: number; icon?: string }
+/** `worn`: angelegt (true) oder abgelegt (false). Ohne Angabe gilt der Slot aus dem Katalog. */
+export interface Item { key: string; qty: number; icon?: string; worn?: boolean }
 export interface Group { gold: number; items: Item[] }
 export interface Character {
   id: string;
@@ -212,7 +213,7 @@ export function sanitizeItems(raw: unknown, max: number = L.maxItems): Item[] {
     const key = typeof r.key === 'string' ? sanitizeText(r.key, L.itemNameLength) : (sanitizeId(r.id) ?? sanitizeText(r.name, L.itemNameLength));
     if (!key) continue;
     const icon = sanitizeItemIcon(r.icon);
-    out.push({ key, qty: r.qty === undefined ? 1 : clampQty(r.qty), ...(icon ? { icon } : {}) });
+    out.push({ key, qty: r.qty === undefined ? 1 : clampQty(r.qty), ...(icon ? { icon } : {}), ...(typeof r.worn === 'boolean' ? { worn: r.worn } : {}) });
   }
   return out;
 }
@@ -361,10 +362,15 @@ export function decodeChar(id: string, raw: unknown): Character | null {
   });
 }
 
-/** Gegenstand in der Metadata: `[Schlüssel, Menge]`, mit gewähltem Icon `[Schlüssel, Menge, Icon]`. */
-export type CompactItem = [string, number] | [string, number, string];
-const encodeItem = (i: Item): CompactItem => (i.icon ? [i.key, i.qty, i.icon] : [i.key, i.qty]);
-const decodeItem = (t: unknown) => (Array.isArray(t) ? { key: t[0], qty: t[1], icon: t[2] } : null);
+/**
+ * Gegenstand in der Metadata: `[Schlüssel, Menge]`, mit gewähltem Icon `[Schlüssel, Menge, Icon]`,
+ * mit Trageangabe `[Schlüssel, Menge, Icon oder '', 1 = angelegt | 0 = abgelegt]`.
+ */
+export type CompactItem = [string, number] | [string, number, string] | [string, number, string, 0 | 1];
+const encodeItem = (i: Item): CompactItem =>
+  i.worn !== undefined ? [i.key, i.qty, i.icon ?? '', i.worn ? 1 : 0] : i.icon ? [i.key, i.qty, i.icon] : [i.key, i.qty];
+const decodeItem = (t: unknown) => (Array.isArray(t)
+  ? { key: t[0], qty: t[1], icon: t[2], worn: t[3] === 1 ? true : t[3] === 0 ? false : undefined } : null);
 
 export type CompactGroup = { gold: number; items: CompactItem[] };
 

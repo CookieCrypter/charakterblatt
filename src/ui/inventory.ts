@@ -2,7 +2,7 @@ import { icon } from './icons';
 import { ITEM_ICON_GROUPS } from '../item-icons';
 import { CONFIG } from '../config';
 import type { Character, Item } from '../validate';
-import { heroIdentity } from '../catalog';
+import { heroIdentity, isAbility, isWearable, isWorn } from '../catalog';
 import { byName } from '../store';
 import { noCharacterView, numberInput, segmented, type Ctx } from './common';
 import { confirmButton, h } from './dom';
@@ -53,11 +53,13 @@ function equipment(ctx: Ctx, src: Source): Node {
   }
   const items = src.items.filter(item => {
     const type = ctx.store.itemInfo(item.key)?.type;
-    return selected === 'Ausrüstung' || (selected === 'Waffen' ? type === 'Waffe' : type === 'Schmuck' || type === 'Artefakt');
+    return selected === 'Ausrüstung' ? type !== 'Waffe' && type !== 'Schmuck' && type !== 'Artefakt'
+      : selected === 'Waffen' ? type === 'Waffe' : type === 'Schmuck' || type === 'Artefakt';
   });
   return h('aside', { class: 'loadout' },
-    h('div', { class: 'avatar' }, tabs, portraitImage(ctx, c)),
-    h('h2', { text: selected }), itemList(ctx, { ...src, items }, true));
+    // Die Figur steht auf der Linie unter der Überschrift und füllt den Platz bis oben.
+    h('div', { class: 'avatar' }, h('div', { class: 'gear-side' }, tabs, h('h2', { text: selected })), portraitImage(ctx, c)),
+    itemList(ctx, { ...src, items }, true));
 }
 
 interface Source {
@@ -68,6 +70,8 @@ interface Source {
   remove(key: string): void;
   add(name: string, qty: unknown, icon?: string): void;
   setIcon(key: string, icon: string | undefined): void;
+  /** Nur eigenes Inventar: Ausrüstung anlegen oder ablegen. */
+  setWorn?(key: string, worn: boolean): void;
 }
 
 /**
@@ -110,6 +114,7 @@ function source(ctx: Ctx): Source {
     remove: (key) => { void store.removeItem(c.id, key); },
     add: (name, qty, icon) => { void store.addItem(c.id, name, qty, icon); },
     setIcon: (key, icon) => { void store.setItemIcon(c.id, key, icon); },
+    setWorn: (key, worn) => { void store.setItemWorn(c.id, key, worn); },
   };
 }
 
@@ -130,10 +135,27 @@ function itemList(ctx: Ctx, src: Source, gear = false): Node {
         : h('span', { class: 'slot-icon' }, icon(item.icon ?? typeGlyph)),
       h('div', { class: 'item-description grow' }, h('span', { class: 'item-name', text: name }),
         detail ? h('span', { class: 'item-detail muted', text: detail }) : null),
+      src.can && src.setWorn && isWearable(info) ? h('button', { type: 'button', class: 'btn small wear-btn', text: gear ? 'Ablegen' : 'Anlegen',
+        on: { click: () => src.setWorn!(item.key, !gear) } }) : null,
       src.can ? numberInput({ value: item.qty, min: 1, max: CONFIG.limits.qtyMax, label: `Anzahl ${name}`, cls: 'num small', onChange: (v) => src.setQty(item.key, v) }) : h('span', { text: `×${item.qty}` }),
       src.can ? confirmButton('×', 'Entfernen?', () => src.remove(item.key), 'btn small danger') : null));
   }
   return src.items.length ? rows : h('p', { class: 'empty', text: 'Leer.' });
+}
+
+/** Ein Geldbetrag mit Namen: änderbar für alle, die den Charakter oder die Gruppe bearbeiten dürfen. */
+function goldChip(label: string, value: number, can: boolean, onChange: (v: string) => void, cls = ''): Node {
+  return h('label', { class: `gold-chip ${cls}`.trim() }, h('span', { class: 'gold-name', text: label }),
+    can ? numberInput({ value, min: 0, max: CONFIG.limits.goldMax, label: `Gold ${label}`, cls: 'num bare gold-num', onChange })
+      : h('strong', { class: 'gold-num', text: String(value) }));
+}
+
+/** Gruppeninventar: Gold der Gruppe und jedes Einzelnen auf einen Blick. */
+function goldBar(ctx: Ctx): Node {
+  const { store } = ctx;
+  return h('div', { class: 'gold-bar', role: 'group', 'aria-label': 'Gold' }, icon('muenze'),
+    goldChip('Gruppe', store.group.gold, store.canEditGroup, (v) => { void store.setGroupGold(v); }, 'group'),
+    ...store.sortedChars().map((c) => goldChip(c.name.split(' ')[0], c.gold, store.canEdit(c.id), (v) => { void store.setGold(c.id, v); })));
 }
 
 function addRow(src: Source): Node | null {
@@ -160,19 +182,22 @@ export function inventoryView(ctx: Ctx): Node {
   const seg = segmented('Inventar', [{ value: 'own' as const, text: 'Eigenes' }, { value: 'group' as const, text: 'Gruppe' }], ui.scope, (v) => { ui.scope = v; ctx.render(); });
   const equipped: Item[] = [], pack: Item[] = [];
   for (const item of src.items) {
-    const type = store.itemInfo(item.key)?.type ?? '';
-    const wear = !group && ['Waffe', 'Rüstung', 'Artefakt', 'Schmuck'].includes(type);
-    (wear ? equipped : pack).push(item);
+    const info = store.itemInfo(item.key);
+    if (isAbility(info)) continue; // Fähigkeiten stehen nur unter Kampf
+    (!group && isWorn(item, info) ? equipped : pack).push(item);
   }
   const count = pack.reduce((sum, item) => sum + item.qty, 0);
   return h('div', { class: 'page inv' },
-    h('div', { class: 'inv-top' }, seg),
+    h('div', { class: 'inv-top' }, seg, group ? goldBar(ctx) : null),
     group ? null : h('div', { class: 'compact-only' },
       segmented('Ansicht', [{ value: 'gear', text: 'Ausrüstung' }, { value: 'pack', text: 'Inventar' }],
         ui.pack ? 'pack' : 'gear', v => { ui.pack = v === 'pack'; ctx.render(); })),
     h('div', { class: group ? 'inventory-group' : 'inventory-layout', 'data-pack': String(!!ui.pack) },
       group ? groupImage() : equipment(ctx, { ...src, items: equipped }),
       h('section', { class: 'inventory-content' },
+        group ? null : h('div', { class: 'gold-bar own', role: 'group', 'aria-label': 'Gold' }, icon('muenze'),
+          goldChip('Gold', store.current!.gold, src.can, (v) => { void store.setGold(store.current!.id, v); }, 'group'),
+          goldChip('Gruppe', store.group.gold, false, () => {})),
         h('h2', { class: 'inventory-summary' }, group ? 'Gruppeninventar' : 'Inventar', h('span', { text: String(count) })),
         itemList(ctx, { ...src, items: pack }), addRow(src))));
 }

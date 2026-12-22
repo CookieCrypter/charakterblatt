@@ -5,7 +5,7 @@
  */
 import { CONFIG, difficultyByKey } from './config';
 import { canReroll, evaluate, isSuccess, damageText, OUTCOME_LABEL, rollDamage, rollD100, type Outcome } from './dice';
-import { emptyCatalog, HERO_IDS, heroIdentity, loadCatalog, lookupItem, nameKey, reconcileInventory, type Catalog } from './catalog';
+import { emptyCatalog, HERO_IDS, heroIdentity, isWearable, isWorn, loadCatalog, lookupItem, nameKey, reconcileInventory, setWorn, type Catalog } from './catalog';
 import { sanitizeItemIcon } from './item-icons';
 import { DEFAULT_GM_LOCK, hashPassword, LOCK_MIN_LENGTH, sanitizeLock, verifyPassword } from './lock';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
@@ -207,6 +207,8 @@ export class Store {
       const info = this.itemInfo(it.key);
       if (!info) return;
       if (!info.skill && !info.dice) return;
+      // Abgelegte Waffen stehen im Kampf nicht zur Wahl.
+      if (isWearable(info) && !isWorn(it, info)) return;
       const linked = c.skills.find(s => byName(s.name, info.skill) === 0);
       const fallback = !linked && info.id === 'schrotflinte';
       const dice = linked?.value ?? (fallback ? c.talents.handeln.value : info.dice);
@@ -367,6 +369,10 @@ export class Store {
     if (!target) return;
     const icon = sanitizeItemIcon(iconRaw);
     if (icon) target.icon = icon; else delete target.icon;
+  }
+  /** Ausrüstung anlegen oder ablegen. */
+  setItemWorn(id: string, key: string, worn: boolean) {
+    return this.editChar(id, (c) => setWorn(this.catalog, c.items, key, worn));
   }
   setItemIcon(id: string, key: string, icon: unknown) {
     return this.editChar(id, (c) => Store.setIcon(c.items, key, icon));
