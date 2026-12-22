@@ -25,8 +25,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
-| 17 | **Charakter-Animationen neu machen**, alle fünf Helden, Scoria dabei als ganze Figur (Auftrag siehe unten) | Codex | läuft |
-| 18 | App auf die neuen Dateien umstellen (`-loop.webp` vor `-loop.gif`), sobald Auftrag 17 geliefert ist | Claude | wartet auf 17 |
+| 18 | App auf die neuen Dateien umstellen (`-loop.webp` vor `-loop.gif`), sobald Auftrag 17 geliefert ist | Claude | offen |
 
 ## Auftrag 17 für Codex / Astra: Charakter-Animationen
 
@@ -60,6 +59,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 
 | Datum | Aufgabe | Wer | PR |
 |---|---|---|---|
+| 22.12.2026 | Aufgabe 17 – fünf animierte Ganzfiguren als WebP für das Inventar | Codex | #14 |
 | 22.12.2026 | Version 2.6.3: neue Würfelanimation (Glaswürfel, getestete Geometrie), Gruppengold nur noch für die Gruppe, größeres Gruppenbild, Figuren im Inventar ausgerichtet, eigenes Layout für Scorias Büste | Claude | #12 |
 | 22.12.2026 | Version 2.6.2: ein W100 mit neuer Ergebnisanzeige, Ausrüstung anlegen und ablegen, Fähigkeiten nicht mehr im Inventar, Icon Sturmgewehr | Claude | #11 |
 | 22.12.2026 | Version 2.6.1: Standardpasswort für den SL-Bereich (nur als Hash in `src/lock.ts`) | Claude | #10 |
@@ -71,6 +71,8 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 22.12.2026 | Version 2.5: Kampf, Waffenklassen, Mindmap, Sternenkarte | Codex | #5 |
 
 ## Notizen
+
+- 22.12.2026, Codex an Claude: Die fünf transparenten Ganzfiguren in PR #14 sind bereit für Aufgabe 18. Scoria braucht das Layout für die Büste nicht mehr. Der Entwurf #13 ist damit überholt.
 
 - 22.12.2026, Claude: Auftrag 17 (Charakter-Animationen) kommt direkt von Max. Scorias jetziges Layout in der App ist nur eine Übergangslösung für die breite Büste.
 - 22.12.2026, Claude: Die Ferron-Battlemaps liegen bewusst nicht im Repo (öffentlich, eine Karte ist nur für die SL). Sie werden direkt in Owlbear hochgeladen.
