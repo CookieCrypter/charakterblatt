@@ -25,6 +25,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
+| 5 | Icon-Satz für Gegenstände (Waffen, Rüstung, Schmuck, Tiere, Sonstiges) und Icon-Auswahl beim Hinzufügen; Branch `claude/gegenstand-icons` | Claude | läuft |
 
 ## Erledigt
 
