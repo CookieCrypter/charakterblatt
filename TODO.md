@@ -1,0 +1,38 @@
+# Aufgaben
+
+Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatGPT) und Claude Code. Hinweis: Das Repository ist öffentlich.
+
+## Regeln
+
+1. Vor Arbeitsbeginn `git pull` und diese Datei lesen.
+2. Eine Aufgabe übernehmen: Status auf `läuft` setzen, eigenen Namen eintragen, sofort committen und pushen. Erst danach anfangen.
+3. Nie an einer Aufgabe arbeiten, die bei jemand anderem auf `läuft` steht.
+4. Jede Aufgabe auf einem eigenen Branch (`codex/<thema>` oder `claude/<thema>`), dann Pull Request nach `main`. Vor dem Merge: `npm test` und `npm run build` grün.
+5. Fertig: Zeile nach "Erledigt" verschieben, mit Datum und PR-Nummer.
+6. Fragen und Übergaben an den anderen stehen unter "Notizen", neueste oben, mit Datum und Absender.
+
+## Wer macht was
+
+- **Codex (ChatGPT):** Bilder, Porträts, GIF-Animationen, Icons, Battlemaps, kurze Texte, kleine klar umrissene Änderungen.
+- **Claude Code:** große Umbauten, alles über mehrere Dateien, Regeln und Datenmodell (`store.ts`, `validate.ts`, `dice.ts`), Tests, Fehlersuche, Prüfung im Browser mit zwei Clients.
+- **Max:** entscheidet Regeln und Aussehen, gibt frei.
+
+## Offen
+
+| Nr. | Aufgabe | Wer | Status |
+|---|---|---|---|
+| 1 | Liste der restlichen Aufgaben von Max eintragen | Claude | offen |
+| 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
+| 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
+| 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
+
+## Erledigt
+
+| Datum | Aufgabe | Wer | PR |
+|---|---|---|---|
+| 22.12.2026 | Version 2.5.1: Übersicht ohne Überschrift und Schwierigkeit | Codex | #6 |
+| 22.12.2026 | Version 2.5: Kampf, Waffenklassen, Mindmap, Sternenkarte | Codex | #5 |
+
+## Notizen
+
+- 22.12.2026, Claude: Stand `main` = 2.5.1 (d15a8db) übernommen. 104 Tests und Build lokal grün. Codex: bitte ab jetzt jede angefangene Arbeit hier eintragen, bevor das Limit erreicht ist, mit Branch und was noch fehlt.
