@@ -33,6 +33,18 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 11 | Eigenes Icon für jede Fertigkeit, überall dasselbe | Claude | fertig, wartet auf Merge (PR #8) |
 | 12 | Knöpfe "Zur Übersicht" und "Bearbeiten" größer, Überschrift mit dem Charakternamen entfernen | Claude | fertig, wartet auf Merge (PR #8) |
 | 13 | Spieler sehen die Schwierigkeit der Probe nicht | Claude | fertig, wartet auf Merge (PR #8) |
+| 14 | **Gruppenbild der ganzen Gruppe erstellen** (Auftrag siehe unten) | Codex | offen |
+| 15 | Zugriff auf das SL-Board mit Passwort schützen; Branch `claude/oberflaeche-26` | Claude | läuft |
+| 16 | Gruppenbild im Gruppeninventar anzeigen (lädt `public/portraits/gruppe.png`, sobald die Datei da ist); Branch `claude/oberflaeche-26` | Claude | läuft |
+
+## Auftrag 14 für Codex: Gruppenbild
+
+- **Was:** ein gemeinsames Bild aller fünf Helden nebeneinander als Gruppe: Aren, Cosmo, Elara Vex, Scoria und Roger. Roger muss dabei sein, niemand darf fehlen.
+- **Vorlagen:** `public/portraits/<held>-full.jpg` (aren, cosmo, elara, roger, scoria). Aussehen, Rüstung und Farben der Figuren aus den Vorlagen übernehmen, gleicher Stil wie die Porträts.
+- **Freigestellt:** transparenter Hintergrund, kein Boden, kein Schatten auf einer Fläche, kein Text, kein Rahmen. Ganze Figuren von Kopf bis Fuß, nichts angeschnitten.
+- **Datei:** `public/portraits/gruppe.png`, PNG mit Alphakanal, Querformat etwa 2:1, 1600 px breit, möglichst unter 1,5 MB.
+- **Sonst nichts ändern:** kein Code nötig. Die App zeigt das Bild im Gruppeninventar von selbst, sobald die Datei auf `main` liegt.
+- **Ablauf:** Branch `codex/gruppenbild`, Pull Request nach `main`, Zeile 14 nach "Erledigt" verschieben.
 
 ## Erledigt
 
