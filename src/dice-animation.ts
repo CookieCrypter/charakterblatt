@@ -29,45 +29,82 @@ function rotate(v: Vec, x: number, y: number, z: number): Vec {
 }
 
 function drawDie(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, progress: number, result: number, tens: boolean) {
-  const remaining = (1-progress)**2;
+  // The pole of each kite defines its local up direction. Align the winning face
+  // with the camera, then rotate around its normal so its number lands upright.
+  const up = (face: Face) => unit(subtract(face.points[0], face.points[2]));
   const n = faces[result].normal;
   const yFinal = -Math.atan2(n[0],n[2]);
   const xFinal = Math.atan2(n[1],Math.hypot(n[0],n[2]));
-  const x = xFinal + remaining * Math.PI * (tens ? 8 : -7);
-  const y = yFinal + remaining * Math.PI * (tens ? -7 : 9);
-  const z = (tens ? -.2 : .17) + remaining*Math.PI*4;
-  const bounce = Math.abs(Math.sin(progress*Math.PI*4))*remaining*radius*.7;
-  ctx.fillStyle = `rgba(0,0,0,${.35 - remaining*.12})`;
-  ctx.beginPath(); ctx.ellipse(cx,cy+radius*.79,radius*.98,radius*.23,0,0,Math.PI*2); ctx.fill();
-  cy -= bounce;
+  const pole = rotate(up(faces[result]),xFinal,yFinal,0);
+  const remaining = (1-progress)**2;
+  const spin = remaining*Math.PI;
+  const x = xFinal + spin*(tens ? 4.4 : -5.2);
+  const y = yFinal + spin*(tens ? -5.1 : 4.5);
+  const z = Math.atan2(pole[0],pole[1]) + (tens ? -.09 : .08) + spin*1.35;
+  // Successively shorter, lower parabolic hops.
+  const impacts = [0,.38,.65,.83,.94,1];
+  let lift = 0;
+  for (let i=1;i<impacts.length;i++) {
+    const dt = impacts[i]-impacts[i-1];
+    const t = (progress-impacts[i-1])/dt;
+    if (t>=0 && t<=1) lift = 24*dt*dt*t*(1-t);
+  }
+  ctx.save();
+  ctx.translate(cx,cy+radius*.79);
+  ctx.scale(radius*(1+lift*.28),radius*.28);
+  const shadow=ctx.createRadialGradient(0,0,0,0,0,1.15);
+  shadow.addColorStop(0,`rgba(0,0,0,${.72-lift*.45})`);
+  shadow.addColorStop(1,'transparent');
+  ctx.fillStyle=shadow; ctx.fillRect(-1.2,-1.2,2.4,2.4); ctx.restore();
+  cy -= lift*radius;
+  radius *= 1 + lift*.09;
   const transform = (v: Vec) => rotate(v,x,y,z);
   const project = (v: Vec): [number, number] => {
     const scale = radius*3.4/(3.4-v[2]);
     return [cx+v[0]*scale,cy-v[1]*scale];
   };
   const visible = faces.map(face => ({ face, normal: transform(face.normal), center: transform(face.center) }))
-    .filter(face => face.normal[2] > 0.02).sort((a,b)=>a.center[2]-b.center[2]);
+    .filter(face => face.normal[2]*3.4 > dot(face.normal,face.center)).sort((a,b)=>a.center[2]-b.center[2]);
   for (const {face,normal,center} of visible) {
     const points = face.points.map(point=>project(transform(point)));
     const light = Math.max(.18,dot(normal,unit([-0.45,.65,1])));
-    const hue = 211;
-    const brightness = tens ? 9 : 0;
-    const gradient = ctx.createLinearGradient(cx-radius,cy-radius,cx+radius,cy+radius);
-    gradient.addColorStop(0,`hsl(${hue} 9% ${25+light*31+brightness}%)`);
-    gradient.addColorStop(1,`hsl(${hue} 9% ${10+light*24+brightness}%)`);
+    const gloss = Math.pow(Math.max(0,dot(normal,unit([-.25,.32,1]))),14);
+    const base = (tens ? 12 : 6) + light*19;
+    const gradient = ctx.createLinearGradient(...points[0],...points[2]);
+    gradient.addColorStop(0,`hsl(208 13% ${base+gloss*34+12}%)`);
+    gradient.addColorStop(.52,`hsl(210 15% ${base+gloss*17}%)`);
+    gradient.addColorStop(1,`hsl(214 17% ${base-6}%)`);
     ctx.fillStyle = gradient;
-    ctx.strokeStyle = `hsl(${hue} 10% ${35+light*28+brightness}%)`;
-    ctx.lineWidth = Math.max(1,radius*.016);
+    ctx.strokeStyle = `hsl(205 16% ${32+light*48}%)`;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1,radius*.019);
     ctx.beginPath(); ctx.moveTo(...points[0]);
     for (const point of points.slice(1)) ctx.lineTo(...point);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    if (normal[2] > .21) {
-      const [tx,ty] = project(center);
-      ctx.fillStyle = '#f2f6fa';
-      ctx.font = `700 ${Math.max(9,radius*.46*Math.sqrt(normal[2]))}px system-ui`;
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(tens ? String(face.index*10).padStart(2,'0') : String(face.index),tx,ty);
-    }
+    ctx.save();
+    ctx.clip();
+    const [tx,ty] = project(center);
+    ctx.beginPath();
+    for (const [px,py] of points) ctx.lineTo(tx+(px-tx)*.87,ty+(py-ty)*.87);
+    ctx.closePath(); ctx.lineWidth=.8; ctx.strokeStyle='#e7f2ff55'; ctx.stroke();
+    // Jacobian of the perspective projection, evaluated in the face tangent plane.
+    const vertical=transform(up(face));
+    const horizontal=cross(vertical,normal);
+    const distance=3.4-center[2];
+    const tangent = (v: Vec): [number,number] => [
+      (v[0]+center[0]*v[2]/distance)*3.4/distance,
+      -(v[1]+center[1]*v[2]/distance)*3.4/distance,
+    ];
+    const [a,b]=tangent(horizontal), [c,d]=tangent(vertical);
+    ctx.transform(a,b,-c,-d,tx,ty);
+    const number=tens ? String(face.index*10).padStart(2,'0') : String(face.index);
+    ctx.font = `bold ${radius*(tens?.37:.43)}px system-ui`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.strokeStyle='#0a111c'; ctx.lineWidth=radius*.025;
+    ctx.strokeText(number,0,0);
+    ctx.fillStyle='#f6fbff'; ctx.fillText(number,0,0);
+    if (!tens && (number==='6'||number==='9')) ctx.fillRect(-radius*.08,radius*.19,radius*.16,radius*.016);
+    ctx.restore();
   }
 }
 
@@ -81,7 +118,8 @@ export function playDice(entry: LogEntry, onDone?: () => void): () => void {
   result.setAttribute('role','status');
   const title = document.createElement('span'); title.textContent=`${entry.char} · ${entry.skill}`;
   const total = document.createElement('strong'); total.textContent=String(entry.total);
-  const calculation = document.createElement('span'); calculation.textContent=`W100 ${entry.natural} + ${entry.value}${entry.bonus ? ` + ${entry.bonus}` : ''} · ${OUTCOME_LABEL[entry.outcome]}`;
+  const modifier = entry.under ? -entry.bonus : entry.bonus;
+  const calculation = document.createElement('span'); calculation.textContent=`W100 ${entry.natural} ${entry.under ? '−' : '+'} ${entry.value}${modifier ? ` ${modifier>0?'+':'−'} ${Math.abs(modifier)}` : ''} · ${OUTCOME_LABEL[entry.outcome]}`;
   result.append(title,total,calculation); overlay.append(canvas,result); document.body.append(overlay);
   const ctx=canvas.getContext('2d');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,9 +130,9 @@ export function playDice(entry: LogEntry, onDone?: () => void): () => void {
   const close=()=>{ if(done)return; done=true; cancelAnimationFrame(raf); clearTimeout(timeout); overlay.remove(); onDone?.(); };
   const timeout=window.setTimeout(close,DICE_DURATION);
   function frame(now: number) {
-    const t=Math.min(1,(now-start)/2100);
+    const t=Math.max(0,Math.min(1,(now-start)/1950));
     const p=reduced ? 1 : t;
-    const travel=1-(1-p)**3;
+    const travel=1-(1-p)**2;
     const w=overlay.clientWidth,h=overlay.clientHeight, dpr=Math.min(window.devicePixelRatio || 1,2);
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)) { canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr); }
     if(ctx) {
@@ -102,11 +140,11 @@ export function playDice(entry: LogEntry, onDone?: () => void): () => void {
       const radius=Math.min(94,w*.12,h*.15);
       const left=w*.5-radius*1.22, right=w*.5+radius*1.22;
       const targetY=h*.41;
-      drawDie(ctx,-radius+(left+radius)*travel,h*.16+(targetY-h*.16)*travel,radius,p,Math.floor(value/10),true);
+      drawDie(ctx,-radius+(left+radius)*travel,h*.29+(targetY-h*.29)*travel,radius,p,Math.floor(value/10),true);
       drawDie(ctx,w+radius+(right-w-radius)*travel,h*.63+(targetY-h*.63)*travel,radius,p,value%10,false);
     }
     if (p>=1 || !ctx) result.classList.add('visible');
-    if (!done) raf=requestAnimationFrame(frame);
+    if (!done && p<1) raf=requestAnimationFrame(frame);
   }
   raf=requestAnimationFrame(frame);
   return close;

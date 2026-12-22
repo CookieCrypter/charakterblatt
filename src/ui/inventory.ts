@@ -1,3 +1,4 @@
+import { icon } from './icons';
 import { CONFIG } from '../config';
 import type { Character, Item } from '../validate';
 import { heroIdentity } from '../catalog';
@@ -19,7 +20,7 @@ function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
     cachedPortrait.image.alt = `Porträt von ${c.name}`;
     return cachedPortrait.image;
   }
-  const url = (file: string) => `${BASE}portraits/${file}?v=2.3.0`;
+  const url = (file: string) => `${BASE}portraits/${file}?v=2.4.0`;
   const image = h('img', { class: 'hero-img', src: url(sources[0]), alt: `Porträt von ${c.name}` });
   let next = 1;
   image.addEventListener('error', () => {
@@ -30,12 +31,21 @@ function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
   return image;
 }
 
-function profile(ctx: Ctx, c: Character): Node {
-  const img = portraitImage(ctx, c);
-  return h('aside', { class: 'sheet-profile inventory-profile' },
-    img ? h('figure', { class: 'sheet-portrait' }, img) : null,
-    h('div', { class: 'who-wrap' }, h('h1', { class: 'name', text: c.name }),
-      h('div', { class: 'sub muted', text: ctx.store.subtitleOf(c) }), charSwitcher(ctx.store)));
+function equipment(ctx: Ctx, src: Source): Node {
+  const c = ctx.store.current!;
+  const selected = ctx.ui.gear ?? 'Ausrüstung';
+  const tabs = h('div', { class: 'gear-tabs', role: 'group', 'aria-label': 'Ausrüstungsfilter' });
+  for (const [label, glyph] of [['Ausrüstung', 'oberkoerper'], ['Waffen', 'waffe'], ['Schmuck', 'schmuck']]) {
+    tabs.append(h('button', { type: 'button', 'aria-pressed': String(selected === label),
+      on: { click: () => { ctx.ui.gear = label; ctx.render(); } } }, icon(glyph), label));
+  }
+  const items = src.items.filter(item => {
+    const type = ctx.store.itemInfo(item.key)?.type;
+    return selected === 'Ausrüstung' || (selected === 'Waffen' ? type === 'Waffe' : type === 'Schmuck' || type === 'Artefakt');
+  });
+  return h('aside', { class: 'loadout' },
+    h('div', { class: 'avatar' }, tabs, portraitImage(ctx, c)),
+    h('h2', { text: selected }), itemList(ctx, { ...src, items }, true));
 }
 
 interface Source {
@@ -66,14 +76,20 @@ function source(ctx: Ctx): Source {
   };
 }
 
-function itemList(ctx: Ctx, src: Source): Node {
+function itemList(ctx: Ctx, src: Source, gear = false): Node {
   const rows = h('ul', { class: 'rows simple-items' });
   const items = src.items.map((item) => ({ item, info: ctx.store.itemInfo(item.key) }))
     .sort((a, b) => byName(a.info?.type ?? '', b.info?.type ?? '') || byName(a.info?.name ?? a.item.key, b.info?.name ?? b.item.key));
   for (const { item, info } of items) {
     const name = info?.name ?? item.key;
-    const detail = [info?.type, info?.effect].filter(Boolean).join(' · ');
-    rows.append(h('li', { class: 'simple-item', title: info?.desc || undefined },
+    const detail = gear ? '' : info?.effect || info?.type;
+    const glyph = info?.type === 'Waffe' ? 'waffe' : info?.type === 'Rüstung' ? 'oberkoerper'
+      : info?.type === 'Artefakt' || info?.type === 'Schmuck' ? 'schmuck'
+      : info?.type === 'Schiff' ? 'ship' : info?.type === 'Begleiter' ? 'bot'
+      : info?.type === 'Technologie' || info?.type === 'Daten' ? 'chip'
+      : info?.type === 'Kleidung' ? 'oberkoerper' : info?.type === 'Fähigkeit' ? 'handeln' : 'bag';
+    rows.append(h('li', { class: 'simple-item', title: [info?.effect, info?.desc].filter(Boolean).join(' · ') || undefined },
+      h('span', { class: 'slot-icon' }, icon(glyph)),
       h('div', { class: 'item-description grow' }, h('span', { class: 'item-name', text: name }),
         detail ? h('span', { class: 'item-detail muted', text: detail }) : null),
       src.can ? numberInput({ value: item.qty, min: 1, max: CONFIG.limits.qtyMax, label: `Anzahl ${name}`, cls: 'num small', onChange: (v) => src.setQty(item.key, v) }) : h('span', { text: `×${item.qty}` }),
@@ -88,7 +104,7 @@ function addRow(src: Source): Node | null {
   const qty = h('input', { type: 'number', class: 'num small', min: 1, max: CONFIG.limits.qtyMax, step: 1, value: '1', 'aria-label': 'Anzahl' });
   const add = () => { if (name.value.trim()) src.add(name.value, qty.value); };
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
-  return h('div', { class: 'row add-row' }, name, qty, h('button', { type: 'button', class: 'btn', text: 'Hinzufügen', on: { click: add } }));
+  return h('div', { class: 'row add-row' }, name, qty, h('button', { type: 'button', class: 'btn', text: '+', 'aria-label': 'Hinzufügen', on: { click: add } }));
 }
 
 export function inventoryView(ctx: Ctx): Node {
@@ -100,11 +116,21 @@ export function inventoryView(ctx: Ctx): Node {
   }
   const src = source(ctx);
   const seg = segmented('Inventar', [{ value: 'own' as const, text: 'Eigenes' }, { value: 'group' as const, text: 'Gruppe' }], ui.scope, (v) => { ui.scope = v; ctx.render(); });
-  const summary = h('div', { class: 'inventory-summary' },
-    h('strong', { text: String(src.items.reduce((sum, item) => sum + item.qty, 0)) }),
-    h('span', { class: 'muted', text: group ? 'Gegenstände · geteilt im Raum' : 'Gegenstände' }));
-  return h('div', { class: 'page inv' }, h('div', { class: 'inv-top' }, seg),
-    h('div', { class: group ? 'inventory-group' : 'inventory-layout' },
-      group ? null : profile(ctx, store.current!),
-      h('section', { class: 'inventory-content' }, summary, itemList(ctx, src), addRow(src))));
+  const equipped: Item[] = [], pack: Item[] = [];
+  for (const item of src.items) {
+    const type = store.itemInfo(item.key)?.type ?? '';
+    const wear = !group && ['Waffe', 'Rüstung', 'Artefakt', 'Schmuck'].includes(type);
+    (wear ? equipped : pack).push(item);
+  }
+  const count = pack.reduce((sum, item) => sum + item.qty, 0);
+  return h('div', { class: 'page inv' },
+    h('div', { class: 'inv-top' }, seg, group ? null : charSwitcher(store) ?? h('h1', { text: store.current!.name })),
+    group ? null : h('div', { class: 'compact-only' },
+      segmented('Ansicht', [{ value: 'gear', text: 'Ausrüstung' }, { value: 'pack', text: 'Inventar' }],
+        ui.pack ? 'pack' : 'gear', v => { ui.pack = v === 'pack'; ctx.render(); })),
+    h('div', { class: group ? 'inventory-group' : 'inventory-layout', 'data-pack': String(!!ui.pack) },
+      group ? null : equipment(ctx, { ...src, items: equipped }),
+      h('section', { class: 'inventory-content' },
+        h('h2', { class: 'inventory-summary' }, group ? 'Gruppeninventar' : 'Inventar', h('span', { text: String(count) })),
+        itemList(ctx, { ...src, items: pack }), addRow(src))));
 }

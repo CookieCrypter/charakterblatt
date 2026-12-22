@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { byName } from '../store';
 import type { Cat, Character } from '../validate';
-import { charSwitcher, checkLine, noCharacterView, numberInput, resultCard, type Ctx } from './common';
+import { charSwitcher, checkLine, noCharacterView, numberInput, resultCard, segmented, type Ctx } from './common';
 import { h } from './dom';
 import { icon } from './icons';
 
@@ -42,7 +42,7 @@ function skillTile(ctx: Ctx, c: Character, skill: Character['skills'][number], c
     'aria-label': `${skill.name} würfeln, Wert ${skill.value}`,
     on: { click: () => { void ctx.store.rollSkill(c.id, skill.name); } },
   }, h('span', { class: 'skill-name', text: skill.name }),
-    h('strong', { class: 'value-bubble', text: String(skill.value) }), icon('dice')));
+    h('strong', { class: 'value-bubble', text: String(skill.value) })));
 }
 
 function talentColumns(ctx: Ctx, c: Character, can: boolean): Node {
@@ -87,7 +87,7 @@ function weapons(ctx: Ctx, c: Character, can: boolean): Node | null {
       h('button', { type: 'button', class: 'row-btn roll-tile combat-tile', disabled: !can, on: { click: () => { void ctx.store.rollWeapon(c.id, w.key); } } },
         h('span', { class: 'rname', text: w.label }),
         w.damage ? h('span', { class: 'muted rdmg', text: w.damage }) : null,
-        h('strong', { class: 'value-bubble', text: String(w.dice) }), icon('dice'))));
+        h('strong', { class: 'value-bubble', text: String(w.dice) }))));
   }
   return h('section', { class: 'weapons' }, h('h2', { text: 'Kampf & Aktionen' }), rows);
 }
@@ -108,7 +108,12 @@ export function rollView(ctx: Ctx): Node {
   const add = addSkillRow(ctx, c);
   const weap = weapons(ctx, c, can);
 
-  return h('div', { class: 'page sheet' },
+  const panel = ui.panel === 'actions' && !weap ? 'handeln' : ui.panel ?? 'handeln';
+  const options = CONFIG.talents.map(t => ({ value: t.key as string, text: t.label as string }));
+  if (weap) options.push({ value: 'actions', text: 'Aktionen' });
+  const switcher = h('div', { class: 'compact-only' },
+    segmented('Bereich', options, panel, v => { ui.panel = v; ctx.render(); }));
+  return h('div', { class: 'page sheet', 'data-panel': panel },
     h('div', { class: `sheet-top${result ? ' has-result' : ''}` }, head, result),
-    h('div', { class: 'sheet-values' }, toolbar, talents, add, weap));
+    h('div', { class: 'sheet-values' }, toolbar, switcher, talents, add, weap));
 }

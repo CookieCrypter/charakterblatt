@@ -106,7 +106,11 @@ describe('Kompakte Kodierung', () => {
   });
   it('Check mit Fallback', () => {
     expect(decodeCheck(encodeCheck({ difficulty: 'schwer', bonus: 20 }))).toEqual({ difficulty: 'schwer', bonus: 20 });
-    expect(decodeCheck({ d: 'quatsch', b: 7 })).toEqual(defaultCheck());
+    expect(decodeCheck({ d: 'quatsch', b: 'kaputt' })).toEqual(defaultCheck());
+    for (const target of [0, 73, 150]) {
+      const check = { difficulty: 'target-' + target, bonus: -17 };
+      expect(decodeCheck(encodeCheck(check))).toEqual(check);
+    }
     expect(decodeCheck(null)).toEqual(defaultCheck());
   });
   it('Log: Rundlauf, Kappung auf 20, ungültige Einträge fallen raus', () => {

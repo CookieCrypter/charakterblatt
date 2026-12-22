@@ -134,14 +134,14 @@ describe('Geistesblitz im Store', () => {
 
 
 describe('Vereinfachte Kampfaktionen', () => {
-  it('würfelt mit den Werten des Gegenstands und protokolliert die allgemeine Bezeichnung', async () => {
+  it('würfelt mit den Werten des Gegenstands und protokolliert den Waffennamen', async () => {
     const { store } = await setup('PLAYER', 'p1');
     store.catalog = buildCatalog({ version: 2, characters: [{ id: 'mine', name: 'MINE', items: [{ id: 'klinge', name: 'Klinge', type: 'Waffe', dice: 65, damage: '4W10' }] }] });
     await store.addItem('mine', 'klinge', 1);
     const action = store.weapons(store.current!)[0];
-    expect(action).toMatchObject({ label: 'Angriff 1', dice: 65, damage: '4W10' });
+    expect(action).toMatchObject({ label: 'Klinge', dice: 65, damage: '4W10' });
     const roll = await store.rollWeapon('mine', action.key);
-    expect(roll).toMatchObject({ skill: 'Angriff 1', value: 65 });
+    expect(roll).toMatchObject({ skill: 'Klinge', value: 65 });
     expect(store.last?.damage).toBe('4W10');
   });
 });
@@ -173,4 +173,27 @@ describe('Helden und Inventar des Kampagnenraums', () => {
     expect(store.chars.has('scoria')).toBe(false);
     expect(store.group.items.some(i => i.key === 'c2')).toBe(false);
   });
+});
+
+it('übernimmt 2.3-Ausrüstung einmalig, lässt entfernte Dinge weg und würfelt mit den benannten Aktionen', async () => {
+  const { store } = await setup('GM', 'gm');
+  const { readFileSync } = await import('node:fs');
+  store.catalog = buildCatalog(JSON.parse(readFileSync('data/characters.json', 'utf8')));
+  const aren = mk('aren','p1',{ items: ['bastard-helm','bastard-torso','Seil'].map(key => ({ key, qty: 1 })) });
+  await store.backend.setRoomMetadata({
+    'com.max.charsheet/roster.2.3': true,
+    [KEY.char('aren')]: encodeChar(aren),
+    [KEY.group]: { gold: 0, items: [['t1-feinsteuerung', 1], ['erbeutetes-mg',1]] },
+  });
+  await store.ensureRoster();
+  expect(store.chars.get('aren')?.items.map(i=>i.key)).toEqual(['bastard-anzug','Seil','schatulle']);
+  expect(store.group.items).toEqual([{key:'sauerstofftank',qty:4},{key:'funkhupe',qty:1}]);
+  const actions = (id: string) => Object.fromEntries(store.weapons(store.chars.get(id)!).map(w=>[w.key,w.dice]));
+  expect(actions('scoria')).toEqual({skalpell:50,'patient-106':65,'servitor-schwester':65,'patient-213':80,'gehstock-stossklinge':50});
+  expect(actions('cosmo')).toEqual({toasty:50,schrotflinte:18});
+  await store.setCheck({difficulty:'under-12',bonus:-17});
+  const roll = await store.rollWeapon('scoria','patient-213');
+  expect(roll).toMatchObject({under:true,bonus:-17,target:12,value:80});
+  expect(store.log.at(-1)).toEqual(roll);
+  expect(store.check.bonus).toBe(0);
 });

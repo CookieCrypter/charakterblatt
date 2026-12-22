@@ -10,6 +10,11 @@ export interface UiState {
   tab: Tab;
   edit: boolean;
   scope: 'own' | 'group';
+  gear?: string;
+  panel?: string;
+  pack?: boolean;
+  history?: boolean;
+  management?: boolean;
   pendingImport: null | { res: ImportResult; conflicts: string[] };
 }
 
@@ -26,11 +31,12 @@ export const fmtTime = (ts: number) => new Date(ts).toLocaleTimeString('de-DE', 
 
 export function checkLine(store: Store): string {
   const d = difficultyByKey(store.check.difficulty);
-  return `${d?.label ?? '?'} · Ziel ${d?.target ?? '?'} · Bonus ${sign(store.check.bonus)}`;
+  return `${d?.label ?? '?'} · ${store.check.difficulty.startsWith('under-') ? '≤' : '≥'} ${d?.target ?? '?'}${store.check.bonus ? ' · ' + sign(store.check.bonus) : ''}`;
 }
 
 export function calcText(e: LogEntry): string {
-  return `${e.natural} + ${e.value}${e.bonus ? ` + ${e.bonus}` : ''}`;
+  if (e.under) return `${e.natural} − ${e.value}${e.bonus ? ' ' + sign(-e.bonus) : ''}`;
+  return `${e.natural} + ${e.value}${e.bonus ? ` ${sign(e.bonus)}` : ''}`;
 }
 
 export function numberInput(opts: { value: number; min: number; max: number; label: string; cls?: string; onChange: (v: string) => void }): HTMLInputElement {

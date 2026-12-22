@@ -1,6 +1,6 @@
-import { CONFIG } from '../config';
+import { CONFIG, difficultyByKey } from '../config';
 import { isNearLimit, parseImport, type ImportResult } from '../validate';
-import { recentList, segmented, type Ctx } from './common';
+import { recentList, segmented, sign, type Ctx } from './common';
 import { confirmButton, h } from './dom';
 
 const MAX_IMPORT_BYTES = 1_000_000;
@@ -32,10 +32,28 @@ async function runImport(ctx: Ctx, res: ImportResult) {
 
 function probe(ctx: Ctx): Node {
   const { store } = ctx;
-  return h('section', {},
-    h('h2', { text: 'Probe' }),
-    segmented('Schwierigkeit', CONFIG.difficulties.map((d) => ({ value: d.key as string, text: d.label })), store.check.difficulty, (v) => { void store.setCheck({ difficulty: v }); }),
-    segmented('Bonus', CONFIG.bonuses.map((b) => ({ value: b as number, text: `+${b}` })), store.check.bonus, (v) => { void store.setCheck({ bonus: v }); }),
+  const { difficulty, bonus } = store.check;
+  const under = difficulty.startsWith('under-');
+  const target = difficultyByKey(difficulty)?.target ?? 100;
+  const slider = h('input', { type: 'range', min: 0, max: 150, step: 1,
+    value: String(under ? 150 - target : target), 'aria-label': 'Schwierigkeit' });
+  slider.addEventListener('change', () => void store.setCheck({ difficulty: under ? 'under-' + (150 - Number(slider.value)) : 'target-' + slider.value }));
+  const custom = h('input', { type: 'number', class: 'num', min: -150, max: 150, step: 1,
+    value: String(bonus), 'aria-label': 'Eigener Malus oder Bonus' });
+  custom.addEventListener('change', () => void store.setCheck({ bonus: Number(custom.value) }));
+  custom.addEventListener('keydown', e => { if (e.key === 'Enter') custom.blur(); });
+  return h('section', { class: 'probe' },
+    h('h1', { text: 'Probe' }),
+    segmented('Wurfregel', [{ value: 'under', text: 'Unterwürfeln' }, { value: 'over', text: 'Überwürfeln' }],
+      under ? 'under' : 'over', v => { if ((v === 'under') !== under) void store.setCheck({ difficulty: v === 'under' ? 'under-0' : 'normal' }); }),
+    h('h2', { text: 'Schwierigkeit' }), slider,
+    h('div', { class: 'scale muted' }, 'Leicht', h('span', { text: 'Schwer' })),
+    h('h2', { text: 'Malus / Bonus' }),
+    segmented('Malus oder Bonus', CONFIG.bonuses.map(b => ({ value: b as number, text: sign(b) })),
+      bonus, v => void store.setCheck({ bonus: v === bonus ? 0 : v })),
+    h('div', { class: 'row' }, h('label', { class: 'grow' }, 'Eigener Wert ', custom),
+      h('button', { class: 'btn small', text: 'Zurücksetzen', on: { click: () => void store.setCheck({ bonus: 0 }) } })),
+    h('p', { class: 'muted', text: 'Der Modifikator gilt für den nächsten Wurf.' }),
     h('div', { class: 'row' }, h('button', {
       type: 'button', class: 'btn', text: 'Neuer Abend',
       on: { click: () => { void store.newEvening().then((ok) => { if (ok) store.say('Neuer Abend: Geistesblitzpunkte aufgefüllt.', 'SUCCESS'); }); } },
@@ -110,7 +128,12 @@ function storage(ctx: Ctx): Node {
 }
 
 export function gmView(ctx: Ctx): Node {
-  const left = h('div', { class: 'main-col' }, probe(ctx), recentList(ctx.store), importSection(ctx), storage(ctx));
-  const right = h('div', { class: 'side-col wide-side' }, characters(ctx));
-  return h('div', { class: ctx.wide ? 'page two-col gm' : 'page' }, left, right);
+  const toggle = h('button', { class: 'link', text: ctx.ui.management ? 'Zurück zur Probe' : 'Verwaltung',
+    on: { click: () => { ctx.ui.management = !ctx.ui.management; ctx.render(); } } });
+  if (ctx.ui.management) return h('div', { class: 'page' }, toggle, characters(ctx), importSection(ctx), storage(ctx));
+  const recent = recentList(ctx.store);
+  const history = recent && h('button', { class: 'compact-only link', text: ctx.ui.history ? 'Zur Probe' : 'Wurfprotokoll',
+    on: { click: () => { ctx.ui.history = !ctx.ui.history; ctx.render(); } } });
+  return h('div', { class: 'page gm', 'data-history': String(!!recent && !!ctx.ui.history) },
+    h('div', {}, probe(ctx), toggle, history), recent);
 }

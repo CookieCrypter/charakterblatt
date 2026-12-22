@@ -106,46 +106,13 @@
    ],
    "items": [
     {
-     "id": "bastard-helm",
-     "name": "Bastard-Helm",
-     "type": "Rüstung",
-     "slot": "kopf",
-     "qty": 1,
-     "effect": "Sauerstoffversorgung · Funk · Diagnose-HUD",
-     "desc": "Verstärkter Bergbau-Helm mit integrierter Sauerstoffversorgung, Funkkommunikation und Diagnose-HUD. Teil des Valcorp VC-MX9 „Der Bastard\" · Seriennr. 8457-ARD.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "bastard-torso",
-     "name": "Bastard-Torsopanzer",
+     "id": "bastard-anzug",
+     "name": "Bastard-Anzug",
      "type": "Rüstung",
      "slot": "oberkoerper",
      "qty": 1,
-     "effect": "Hitze-/Kälte-/Strahlungsresistenz · Schubdüsen (Low-G)",
-     "desc": "VALCORP Aegis-Polymer mit Stahlhärte bei geringem Gewicht. Extrem resistent gegen Hitze, Kälte und Strahlung — ausgelegt, massive Felslasten abzufangen. Rückseitige Schubdüsen für 0/Low-Gravity.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "bastard-gauntlets",
-     "name": "Bastard-Servogauntlets",
-     "type": "Rüstung",
-     "slot": "haende",
-     "qty": 1,
-     "effect": "Kraftverstärkung · Bohrer · Werkzeug-Schnittstellen",
-     "desc": "Industrielle Servomotoren zur Kraftverstärkung, Hochleistungsbohrer für Gesteinsdurchdringung, modulare Werkzeug-Schnittstellen.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "bastard-beine",
-     "name": "Bastard-Beinservos",
-     "type": "Rüstung",
-     "slot": "beine",
-     "qty": 1,
-     "effect": "Lastenstabilisierung · kein Ortungschip",
-     "desc": "Lastentragende Bein-Servos mit Stabilisierung für Verschüttungs-Szenarien. Ortungschip von Aren fachgerecht entfernt.",
+     "effect": "Sauerstoffversorgung · Funk · Diagnose-HUD · Hitze-/Kälte-/Strahlungsresistenz · Schubdüsen (Low-G) · Kraftverstärkung · Bohrer · Werkzeug-Schnittstellen · Lastenstabilisierung · kein Ortungschip",
+     "desc": "Bastard-Helm · Bastard-Torsopanzer · Bastard-Servogauntlets · Bastard-Beinservos",
      "dice": 0,
      "damage": ""
     },
@@ -173,7 +140,7 @@
     },
     {
      "id": "unterarm-laser",
-     "name": "Unterarm-Laseremitter (mod.)",
+     "name": "Unterarm-Laseremitter",
      "type": "Waffe",
      "slot": "quickdraw",
      "qty": 1,
@@ -184,7 +151,7 @@
     },
     {
      "id": "schulter-raketen",
-     "name": "Schulter-Raketenmodul (mod.)",
+     "name": "Schulter-Raketenmodul",
      "type": "Waffe",
      "slot": "quickdraw",
      "qty": 1,
@@ -192,6 +159,17 @@
      "desc": "Aufgeschraubtes Raketenmodul. Sehr illegal, sehr laut.",
      "dice": 40,
      "damage": "8W10"
+    },
+    {
+     "id": "schatulle",
+     "name": "Leere Schatulle",
+     "type": "Behälter",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "Leer · Burg Eisenhort",
+     "desc": "Aus den Gemächern des Königs. Zuletzt leer bei Aren.",
+     "dice": 0,
+     "damage": ""
     }
    ]
   },
@@ -285,46 +263,13 @@
    ],
    "items": [
     {
-     "id": "glueckskappe",
-     "name": "Glückskappe der Hubbrothers",
-     "type": "Kleidung",
-     "slot": "kopf",
-     "qty": 1,
-     "effect": "",
-     "desc": "Abgewetzte Trucker-Kappe mit dem verblichenen Logo der Hubbrothers. Wurde nie gewaschen — „das wäscht das Glück raus\".",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "truckerjacke",
-     "name": "Lederjacke „Milchstraße 66\"",
-     "type": "Kleidung",
+     "id": "cowboy-kutte",
+     "name": "Space Cowboy Kutte",
+     "type": "Rüstung",
      "slot": "oberkoerper",
      "qty": 1,
      "effect": "",
-     "desc": "Schwere Trucker-Lederjacke, übersät mit Aufnähern von hundert Raststationen zwischen hier und dem Kern. Jede Naht eine Geschichte, die Cosmo gern zweimal erzählt.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "pilotenhandschuhe",
-     "name": "Fingerlose Pilotenhandschuhe",
-     "type": "Kleidung",
-     "slot": "haende",
-     "qty": 1,
-     "effect": "",
-     "desc": "Speckiges Wildleder, perfekt eingegroovt. „Mit Handschuhen fühlt man das Schiff nicht.\"",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "bleifuss-stiefel",
-     "name": "Stahlkappenstiefel „Bleifuß\"",
-     "type": "Kleidung",
-     "slot": "beine",
-     "qty": 1,
-     "effect": "",
-     "desc": "Ehrliche Arbeitsstiefel. Der rechte ist merklich abgewetzter — vom Gaspedal.",
+     "desc": "Glückskappe der Hubbrothers · Lederjacke „Milchstraße 66\" · Fingerlose Pilotenhandschuhe · Stahlkappenstiefel „Bleifuß\"",
      "dice": 0,
      "damage": ""
     },
@@ -356,7 +301,7 @@
      "type": "Begleiter",
      "slot": "quickdraw",
      "qty": 1,
-     "effect": "+10 Technik · noch an der T-1",
+     "effect": "+10 Technik · Bergung unbestätigt",
      "desc": "CanyonBot, Cosmos Begleitdroide. Nach der Notlandung an der T-1 im Mangrovensumpf; Bergung steht aus (Session 11).",
      "dice": 0,
      "damage": ""
@@ -365,11 +310,11 @@
      "id": "schrotflinte",
      "name": "Schrotflinte",
      "type": "Waffe",
-     "slot": "inventar",
+     "slot": "quickdraw",
      "qty": 1,
      "effect": "",
-     "desc": "Im Kampf um Plattform 1 eingesetzt (Session 11). Angriffs- und Schadenswert sind nicht beziffert.",
-     "dice": 0,
+     "desc": "Auf Plattform 1 eingesetzt. Ohne Fernkampfwert gilt Handeln.",
+     "dice": 18,
      "damage": ""
     },
     {
@@ -380,6 +325,17 @@
      "qty": 1,
      "effect": "",
      "desc": "Beim Hofdienst auf Burg Eisenhort ausgegeben (Session 9).",
+     "dice": 0,
+     "damage": ""
+    },
+    {
+     "id": "metzgermesser",
+     "name": "Großes Metzgermesser",
+     "type": "Werkzeug",
+     "slot": "inventar",
+     "qty": 1,
+     "effect": "",
+     "desc": "Aus der Küche von Burg Eisenhort mitgenommen.",
      "dice": 0,
      "damage": ""
     }
@@ -465,46 +421,13 @@
    ],
    "items": [
     {
-     "id": "taktik-visier",
-     "name": "Taktisches Visier",
-     "type": "Rüstung",
-     "slot": "kopf",
-     "qty": 1,
-     "effect": "Zieloptik · Nachtsicht",
-     "desc": "Klappbares Zielvisier mit Restlichtverstärker. Rebellen-Ausrüstung — die Seriennummer ist sorgfältig herausgefräst.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "kampfweste",
-     "name": "Söldner-Kampfweste",
+     "id": "rebellen-ruestung",
+     "name": "Kampfrüstung der Rebellen",
      "type": "Rüstung",
      "slot": "oberkoerper",
      "qty": 1,
-     "effect": "Leichter Schutz · schnelle Magazinwechsel",
-     "desc": "Leichte Panzerweste mit Magazintaschen — Narben aus drei Karrieren (Mafia, Söldnerei, Rebellion). Elara flickt sie selbst, jede Naht sitzt.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "schiesshandschuhe",
-     "name": "Schießhandschuhe",
-     "type": "Kleidung",
-     "slot": "haende",
-     "qty": 1,
-     "effect": "",
-     "desc": "Dünnes, griffiges Leder. Abzugsfinger freigeschnitten.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "gefechtsstiefel",
-     "name": "Gefechtsstiefel mit Messerscheide",
-     "type": "Kleidung",
-     "slot": "beine",
-     "qty": 1,
-     "effect": "Messer blitzschnell ziehbar",
-     "desc": "Hohe Stiefel, lautlose Sohle. In der rechten Schaftinnenseite steckt die Scheide für ihr Messer.",
+     "effect": "Zieloptik · Nachtsicht · Leichter Schutz · schnelle Magazinwechsel · Messer blitzschnell ziehbar",
+     "desc": "Taktisches Visier · Söldner-Kampfweste · Schießhandschuhe · Gefechtsstiefel mit Messerscheide",
      "dice": 0,
      "damage": ""
     },
@@ -634,52 +557,19 @@
    ],
    "items": [
     {
-     "id": "okular-maske",
-     "name": "Maske mit Okular-Array",
-     "type": "Rüstung",
-     "slot": "kopf",
-     "qty": 1,
-     "effect": "",
-     "desc": "Schädelmaske mit vier unabhängig fokussierenden Okularen. Die Patienten finden es beruhigend. Sagt Scoria.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "brustpanzer",
-     "name": "Brustpanzer mit Reliquienfach",
+     "id": "biohunter-kluft",
+     "name": "Biohunter Kluft (Customized)",
      "type": "Rüstung",
      "slot": "oberkoerper",
      "qty": 1,
-     "effect": "Aufbewahrung für Bio-Material",
-     "desc": "Gepanzerter Brustharnisch. Das gepolsterte Innenfach beherbergt sorgfältig etikettiertes Bio-Material.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "servoarme",
-     "name": "Servoarme (Universal-Medical-Tools)",
-     "type": "Werkzeug",
-     "slot": "haende",
-     "qty": 1,
-     "effect": "Bonus auf Medizin-Proben · Chirurgie · Servitoren bauen/reparieren",
-     "desc": "Präzisions-Servoarme für chirurgische Eingriffe, Körperersatz und Servitoren-Konstruktion.",
-     "dice": 0,
-     "damage": ""
-    },
-    {
-     "id": "beinschienen",
-     "name": "Gepanzerte Beinschienen",
-     "type": "Rüstung",
-     "slot": "beine",
-     "qty": 1,
-     "effect": "",
-     "desc": "Gedämpfter Schritt. Auf die Knie ist ein Paar Kniescheiben aufgemalt.",
+     "effect": "Aufbewahrung für Bio-Material · Bonus auf Medizin-Proben · Chirurgie · Servitoren bauen/reparieren",
+     "desc": "Maske mit Okular-Array · Brustpanzer mit Reliquienfach · Servoarme (Universal-Medical-Tools) · Gepanzerte Beinschienen",
      "dice": 0,
      "damage": ""
     },
     {
      "id": "skalpell",
-     "name": "Kurzschwert „Skalpell\"",
+     "name": "Kurzschwert „Skalpell“",
      "type": "Waffe",
      "slot": "quickdraw",
      "qty": 1,
@@ -700,34 +590,23 @@
      "damage": ""
     },
     {
-     "id": "servitor-befehl",
-     "name": "Servitor befehligen",
-     "type": "Fähigkeit",
-     "slot": "quickdraw",
-     "qty": 1,
-     "effect": "Befehl über Centraler Cortex, auch aus der Ferne",
-     "desc": "Direktbefehl an einen verbundenen Servitor.",
-     "dice": 80,
-     "damage": ""
-    },
-    {
      "id": "servitor-schwester",
-     "name": "Servitor „Schwester\"",
+     "name": "Servitor Schwester",
      "type": "Begleiter",
      "slot": "quickdraw",
      "qty": 1,
-     "effect": "LP 80 · Athletik 65 · Nahkampf",
+     "effect": "Nahkampf · 2W10",
      "desc": "Nahkampf-Servitor, aus Leichen und Maschinen gebaut. Agiert autonom oder per Centraler Cortex.",
      "dice": 65,
      "damage": "2W10"
     },
     {
-     "id": "servitor-partient-106",
-     "name": "Servitor „Partient 106\"",
+     "id": "patient-106",
+     "name": "Patient 106",
      "type": "Begleiter",
      "slot": "quickdraw",
      "qty": 1,
-     "effect": "LP 80 · Fernkampf 65",
+     "effect": "Fernkampf · 6W10",
      "desc": "Fernkampf-Servitor, aus Leichen und Maschinen gebaut. Agiert autonom oder per Centraler Cortex.",
      "dice": 65,
      "damage": "6W10"
@@ -736,11 +615,11 @@
      "id": "patient-213",
      "name": "Patient 213 (Servoschädel)",
      "type": "Begleiter",
-     "slot": "inventar",
+     "slot": "quickdraw",
      "qty": 1,
-     "effect": "Fernaufklärung über Servitor-Kontrolle",
+     "effect": "Auskundschaften · Servitor-Kontrolle",
      "desc": "Aufklärungs-Servitor. In Session 9 als Patient 113 erwähnt, später als 213 geführt. In Session 11 zur Drohnen-Aufklärung eingesetzt.",
-     "dice": 0,
+     "dice": 80,
      "damage": ""
     },
     {
@@ -769,11 +648,11 @@
      "id": "gehstock-stossklinge",
      "name": "Gehstock mit Stoßklinge",
      "type": "Waffe",
-     "slot": "inventar",
+     "slot": "quickdraw",
      "qty": 1,
      "effect": "",
-     "desc": "Gehstock des Pestilenzdoktors mit einer versteckten Stoßklinge (Session 9). Kein eigener Würfel- oder Schadenswert dokumentiert.",
-     "dice": 0,
+     "desc": "Versteckte Stoßklinge des Pestilenzdoktors. Verwendet Waffenkunst-NK.",
+     "dice": 50,
      "damage": ""
     }
    ]
@@ -864,7 +743,7 @@
  ],
  "group": {
   "gold": 1000,
-  "note": "Gruppenbestand laut Vault bis Session 11; 1.000 Cr Anzahlung laut Spielerblatt. Gegenstände am Wrack oder bei den Rebellen sind mit ihrem letzten dokumentierten Standort vermerkt.",
+  "note": "Stand 08.12.2026 · Werk 3. Zuordnung der Funkhupe zum Schiff offen.",
   "items": [
    {
     "id": "leuchtender-pilz",
@@ -883,8 +762,8 @@
     "type": "Begleiter",
     "slot": "inventar",
     "qty": 1,
-    "effect": "Am T-1-Wrack",
-    "desc": "In Session 6 zusammen mit einem Hund geborgen. Zuletzt bei Vex am T-1-Wrack (Session 11).",
+    "effect": "Bergung nicht einzeln bestätigt",
+    "desc": "Zuletzt eindeutig an der T-1. Auf Werk 3 sind Haustiere an Bord belegt, ohne genaue Arten.",
     "dice": 0,
     "damage": ""
    },
@@ -905,8 +784,8 @@
     "type": "Schiff",
     "slot": "inventar",
     "qty": 1,
-    "effect": "Plattform 1 · Einrichtung offen",
-    "desc": "Flugfähiges neues Frachtschiff, auf Plattform 1 gefunden und ausgewählt (Session 11). Einrichtung noch nicht fertig.",
+    "effect": "Werk 3 · Imperialer Code aktiv",
+    "desc": "Hauptschiff mit 50 t Laderaum. Ein mitgeführter Gleiter belegt 5 t.",
     "dice": 0,
     "damage": ""
    },
@@ -916,8 +795,8 @@
     "type": "Schiff",
     "slot": "inventar",
     "qty": 1,
-    "effect": "Hangar Plattform 1",
-    "desc": "Im Hangar auf Plattform 1 gefunden. Ein Pilot; eingebaute MGs, Raketen und Minibomben.",
+    "effect": "Auf Celanis gesichert",
+    "desc": "Kurzstreckenjäger mit zwei schweren MGs und Laser-/Plasmawaffen. Ob der später erwähnte Gleiter die F-1 ist, bleibt offen.",
     "dice": 0,
     "damage": ""
    },
@@ -933,24 +812,24 @@
     "damage": ""
    },
    {
-    "id": "t1-feinsteuerung",
-    "name": "T-1-Karosse / Feinsteuerung",
-    "type": "Schiffsteil",
+    "id": "sauerstofftank",
+    "name": "Sauerstofftank",
+    "type": "Versorgung",
     "slot": "inventar",
-    "qty": 1,
-    "effect": "Bei den Rebellen eingelagert",
-    "desc": "Ausgeschlachtete Karosse mit Feinsteuerungsteilen, gefunden und bei den Rebellen eingelagert (Session 11).",
+    "qty": 4,
+    "effect": "Eigenbedarf · Werk 3",
+    "desc": "Auf Werk 3 für den Eigenbedarf behalten.",
     "dice": 0,
     "damage": ""
    },
    {
-    "id": "erbeutetes-mg",
-    "name": "Erbeutetes MG",
-    "type": "Waffe",
+    "id": "funkhupe",
+    "name": "Funkhupe mit MP3-Modul",
+    "type": "Schiffsupgrade",
     "slot": "inventar",
     "qty": 1,
-    "effect": "Plattform 1",
-    "desc": "MG-Nest der Plattform 1 erobert; das MG steht für die Verteidigung zur Verfügung.",
+    "effect": "Funkübertragung · Schiff offen",
+    "desc": "Bei Robo-Tuner erworben. Das Protokoll nennt die T-1, obwohl die Gruppe mit der C-2 reist.",
     "dice": 0,
     "damage": ""
    }
@@ -967,16 +846,61 @@
    "abfuehrmittel",
    "Abführmittel",
    "Abfuhrmittel",
-   "Heilmittel für die Königin"
+   "Heilmittel für die Königin",
+   "servitor-befehl",
+   "Servitor befehligen"
   ],
   "aliases": {
    "patient-113": "patient-213",
    "Patient 113": "patient-213",
-   "Servoschädel": "patient-213"
+   "Servoschädel": "patient-213",
+   "bastard-helm": "bastard-anzug",
+   "Bastard-Helm": "bastard-anzug",
+   "bastard-torso": "bastard-anzug",
+   "Bastard-Torsopanzer": "bastard-anzug",
+   "bastard-gauntlets": "bastard-anzug",
+   "Bastard-Servogauntlets": "bastard-anzug",
+   "bastard-beine": "bastard-anzug",
+   "Bastard-Beinservos": "bastard-anzug",
+   "glueckskappe": "cowboy-kutte",
+   "Glückskappe der Hubbrothers": "cowboy-kutte",
+   "truckerjacke": "cowboy-kutte",
+   "Lederjacke „Milchstraße 66\"": "cowboy-kutte",
+   "pilotenhandschuhe": "cowboy-kutte",
+   "Fingerlose Pilotenhandschuhe": "cowboy-kutte",
+   "bleifuss-stiefel": "cowboy-kutte",
+   "Stahlkappenstiefel „Bleifuß\"": "cowboy-kutte",
+   "taktik-visier": "rebellen-ruestung",
+   "Taktisches Visier": "rebellen-ruestung",
+   "kampfweste": "rebellen-ruestung",
+   "Söldner-Kampfweste": "rebellen-ruestung",
+   "schiesshandschuhe": "rebellen-ruestung",
+   "Schießhandschuhe": "rebellen-ruestung",
+   "gefechtsstiefel": "rebellen-ruestung",
+   "Gefechtsstiefel mit Messerscheide": "rebellen-ruestung",
+   "okular-maske": "biohunter-kluft",
+   "Maske mit Okular-Array": "biohunter-kluft",
+   "brustpanzer": "biohunter-kluft",
+   "Brustpanzer mit Reliquienfach": "biohunter-kluft",
+   "servoarme": "biohunter-kluft",
+   "Servoarme (Universal-Medical-Tools)": "biohunter-kluft",
+   "beinschienen": "biohunter-kluft",
+   "Gepanzerte Beinschienen": "biohunter-kluft",
+   "servitor-partient-106": "patient-106",
+   "Servitor „Partient 106\"": "patient-106",
+   "Servitor „Schwester\"": "servitor-schwester",
+   "Kurzschwert „Skalpell\"": "skalpell"
   },
   "removeGroupKeys": [
    "Schiffsbomben",
-   "Bomben"
+   "Bomben",
+   "erbeutetes-mg",
+   "Erbeutetes MG",
+   "t1-feinsteuerung",
+   "T-1-Karosse / Feinsteuerung",
+   "T1-Karosse",
+   "Tarntechnologie",
+   "Medizinische Vorräte"
   ]
  }
 }
