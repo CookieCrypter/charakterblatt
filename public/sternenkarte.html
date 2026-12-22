@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sternenkarte · Sektor Proxus</title>
+<style>
+:root{
+  --bg:#05080f; --ink:#f2f4f8; --dim:rgba(235,240,250,.62); --faint:rgba(235,240,250,.36); --hair:rgba(255,255,255,.1);
+  --war:#ff5c66;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
+
+.stage{position:fixed;inset:0;overflow:hidden}
+svg#map{width:100%;height:100%;display:block;overflow:visible;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.layer{transition:transform .45s cubic-bezier(.5,0,.2,1),opacity .4s ease}
+.layer.away-in{transform:scale(3.4);opacity:0}
+.layer.away-out{transform:scale(.5);opacity:0}
+
+/* ---------- Kopf: nur Zurück + Titel ---------- */
+.top{position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:10px;z-index:3}
+.round{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  font-size:22px;line-height:1;display:grid;place-items:center;padding-bottom:3px}
+.round:hover{background:rgba(255,255,255,.18)}
+.round[hidden]{display:none}
+.title{font-size:19px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;padding:6px 4px}
+.title .i{font-size:15px;color:var(--dim);font-weight:400}
+.title[disabled]{cursor:default}
+button.title:not([disabled]):hover .i{color:var(--ink)}
+
+.hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:15px;color:var(--dim);pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.hint.off{opacity:0}
+
+/* ---------- Info-Karte ---------- */
+.card{position:absolute;top:18px;right:18px;width:360px;max-height:calc(100% - 36px);overflow:auto;z-index:4;
+  padding:24px 24px 26px;border-radius:24px;border:1px solid var(--hair);background:rgba(22,26,38,.72);
+  -webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:0 24px 70px rgba(0,0,0,.55);
+  opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .25s ease,transform .3s ease}
+.card.open{opacity:1;transform:none;pointer-events:auto}
+.x{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);font-size:13px;color:var(--dim)}
+.x:hover{background:rgba(255,255,255,.18);color:var(--ink)}
+.kick{margin:0 40px 6px 0;font-size:13px;color:var(--dim)}
+.kick b{color:var(--war);font-weight:600}
+.card h2{margin:0 40px 0 0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.who{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:14px;color:var(--dim)}
+.who i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
+.seg{display:flex;gap:2px;margin:20px 0 0;padding:2px;border-radius:10px;background:rgba(255,255,255,.08)}
+.seg button{flex:1;padding:7px 4px;border-radius:8px;font-size:13px;font-weight:500;color:var(--dim);white-space:nowrap}
+.seg button[aria-selected="true"]{background:rgba(255,255,255,.2);color:var(--ink)}
+.pane{margin-top:18px;font-size:16px;line-height:1.5}
+.pane p{margin:0}
+.pane p + p{margin-top:14px}
+.crew{color:var(--dim)}
+.crew b{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin-bottom:2px}
+.rows{margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:16px}
+.rows dt,.rows dd{margin:0;padding:9px 0;border-top:1px solid var(--hair);font-size:15px;line-height:1.4}
+.rows dt:first-of-type,.rows dt:first-of-type + dd{border-top:0;padding-top:0}
+.rows dt{color:var(--dim);white-space:nowrap}
+.none{color:var(--faint);font-style:italic}
+.lock{color:var(--war)}
+.pane ul{margin:0;padding:0;list-style:none}
+.pane li{padding:9px 0;border-top:1px solid var(--hair);font-size:15px;line-height:1.4}
+.pane li:first-child{border-top:0;padding-top:0}
+.meter{margin-top:18px;font-size:13px;color:var(--dim)}
+.meter .track{height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}
+.meter .fill{height:100%;background:var(--ink);border-radius:2px}
+.front{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:18px 0 10px;gap:2px}
+.front span{background:var(--c)}
+.frontkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--dim)}
+.frontkey i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin:22px 0 8px}
+.coords{display:flex;gap:10px}
+.pair{display:flex;gap:3px;flex:1;min-width:0}
+.coords input{width:100%;min-width:0;height:46px;border-radius:10px;border:1px solid var(--hair);background:rgba(255,255,255,.08);color:var(--ink);
+  font:600 20px var(--sans);text-align:center;text-transform:uppercase;padding:0;caret-color:#fff}
+.coords input:focus{outline:none;border-color:#fff;background:rgba(255,255,255,.16)}
+.coords.bad{animation:shake .35s}
+.coords.ok input{border-color:#7ddc8a;color:#7ddc8a}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{margin-top:10px !important;font-size:13px;color:var(--dim);min-height:1.5em}
+.msg.ok{color:#7ddc8a}
+.play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:20px;height:46px;border-radius:12px;background:rgba(255,255,255,.14);font-size:15px;font-weight:600}
+.play:hover{background:rgba(255,255,255,.22)}
+.play[disabled]{opacity:.55;cursor:default}
+.dots{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px;height:16px}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18);transition:transform .15s,background .15s,box-shadow .15s}
+.dots i.on{background:#fff;transform:scale(1.5);box-shadow:0 0 14px rgba(255,255,255,.8)}
+.hz{text-align:center;font-size:13px;color:var(--dim);margin-top:8px !important;min-height:1.5em}
+
+@media (max-width:720px){
+  .card{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46%;max-height:none;transform:translateY(14px);padding:20px 20px 22px}
+  .top{left:12px;top:12px}
+}
+@media (prefers-reduced-motion:reduce){.layer,.card,.node,.hint{transition:none !important}}
+
+/* ---------- Karte ---------- */
+svg text{font-family:var(--sans);fill:var(--ink);pointer-events:none}
+.fog{fill:url(#hatch);opacity:.5}
+.route{fill:none;stroke:#3a4c70;stroke-width:1.6;opacity:.7}
+.route.smuggler{stroke-dasharray:9 9}
+.route.unconfirmed{stroke-dasharray:1.5 9;stroke-linecap:round}
+.route.swarm{stroke:#c77dff;stroke-dasharray:12 9;opacity:.4}
+.orbit{fill:none;stroke:#24365a;stroke-width:1.3}
+.orbit.unknown{stroke-dasharray:3 10}
+.orbit.broken{stroke-dasharray:22 14 4 14;stroke:#4a3b6b}
+.node{cursor:pointer;outline:none;transition:opacity .35s ease}
+.node .hit{fill:transparent}
+.node .ring{fill:none;stroke:transparent;stroke-width:1.6}
+.node:focus-visible .ring,.node.on .ring{stroke:#fff}
+#map.focus .node{opacity:.22}
+#map.focus .node.near{opacity:.55}
+#map.focus .node.on{opacity:1}
+#map.focus .orbit,#map.focus .route,#map.focus .here{opacity:.35}
+.orbit,.route,.here{transition:opacity .35s ease}
+.sys-name{font-size:27px;font-weight:600;text-anchor:middle;letter-spacing:-.01em}
+.war{font-size:15px;fill:var(--war);font-weight:500}
+.far-name{font-size:17px;fill:rgba(235,240,250,.6);text-anchor:middle}
+.far-dist{font-size:16px;fill:rgba(235,240,250,.55)}
+.edge .far-name{font-size:19px;font-weight:500;fill:rgba(235,240,250,.9)}
+.far:hover .far-name,.sys:hover .sys-name,.planet:hover .p-name,.moon:hover .m-name{fill:#fff}
+.unk{fill:rgba(140,150,170,.07);stroke:#7a8699;stroke-width:1.4;stroke-dasharray:4 5}
+.unk-q{fill:#8a96aa;font-weight:600;text-anchor:middle}
+.p-name{font-size:21px;font-weight:500;fill:rgba(242,244,248,.92)}
+.m-name{font-size:15px;fill:var(--dim)}
+.here-t{font-size:14px;font-weight:600;text-anchor:middle;fill:#fff}
+.portrait .sys-name{font-size:40px}.portrait .far-name{font-size:27px}.portrait .far-dist{font-size:21px}.portrait .war{font-size:24px}
+.portrait .here-t{font-size:22px}.portrait .p-name{font-size:27px}.portrait .m-name{font-size:20px}
+.portrait .p-war{font-size:19px}
+.p-war{font-size:14px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <svg id="map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" aria-label="Sternenkarte des Sektors Proxus">
+    <defs>
+      <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+        <line x1="0" y1="0" x2="0" y2="14" stroke="#1d2b4a" stroke-width="5"/>
+      </pattern>
+      <radialGradient id="shade" cx=".22" cy=".5" r=".9">
+        <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".72"/>
+      </radialGradient>
+      <radialGradient id="neb1"><stop offset="0" stop-color="#22386c" stop-opacity=".3"/><stop offset="1" stop-color="#22386c" stop-opacity="0"/></radialGradient>
+      <radialGradient id="neb2"><stop offset="0" stop-color="#4a2456" stop-opacity=".2"/><stop offset="1" stop-color="#4a2456" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="bg"></g>
+    <g id="sector" class="layer"></g>
+    <g id="system" class="layer" style="display:none"></g>
+  </svg>
+
+  <div class="top">
+    <button class="round" id="back" aria-label="Zurück zur Sektorkarte" hidden>‹</button>
+    <button class="title" id="title" disabled></button>
+  </div>
+  <div class="hint" id="hint"></div>
+
+  <aside class="card" id="card" aria-live="polite">
+    <button class="x" id="cardClose" aria-label="Schließen">✕</button>
+    <div id="cardBody"></div>
+  </aside>
+</div>
+<noscript><p style="padding:20px">Diese Karte braucht JavaScript.</p></noscript>
+
+<script>
+/* =====================================================================================
+   KARTENDATEN — hier wird die Karte erweitert.
+   -------------------------------------------------------------------------------------
+   Alles, was die Karte zeigt, steht in FACTIONS und MAP. Der Rest der Datei ist Darstellung.
+
+   Kartenstand (known):  'besucht'  = Crew war dort
+                         'archiv'   = Archiveintrag, ungeprüft
+                         'geruecht' = Hörensagen
+                         'unbekannt'= nicht kartiert (wird als "?" gezeichnet)
+
+   Planet hinzufügen:  Objekt in systems[].bodies einfügen (Reihenfolge = Orbit von innen nach außen).
+     type:   lava | rust | desert | rock | terra | ocean | ice | gas | machine | industrial | debris | belt
+     facts:  Wert null  -> "Daten fehlen"      Wert mit "§" am Anfang -> gesperrt (Empire-Archiv)
+     control: Liste von Fraktions-Schlüsseln aus FACTIONS;  contested:true -> umkämpft
+     moons:  gleiche Struktur wie Planeten (ohne eigene Monde)
+
+   System hinzufügen:  Objekt in MAP.systems (x/y = Position auf der Sektorkarte, 0–1600 / 0–1000),
+                       dazu eine Zeile in MAP.routes.
+   Aus einem "?"-Stern ein System machen:  Eintrag aus MAP.unknownStars löschen, in MAP.systems anlegen.
+   Standort der Crew:  MAP.crew anpassen.
+   ===================================================================================== */
+
+const FACTIONS = {
+  empire:      { name: 'Empire',                   color: '#e5505c' },
+  rebellion:   { name: 'Rebellion',                color: '#f4d35e' },
+  orks:        { name: 'Orks',                     color: '#86cf58' },
+  droiden:     { name: 'Freie Liberale Droiden',   short: 'Droiden', color: '#56c7e6' },
+  outlaws:     { name: 'Outlaws',                  color: '#f2843a' },
+  schwarm:     { name: 'Die Schale',               color: '#c77dff' },
+  einheimisch: { name: 'Einheimische',             color: '#cfd8e3' },
+  unbekannt:   { name: 'Unklar',                   color: '#6b788c' }
+};
+
+const MAP = {
+  crew: { system: 'proxus', body: 'celanis' },
+
+  systems: [
+    /* ------------------------------ PROXUS ------------------------------ */
+    {
+      id: 'proxus', name: 'Proxus-System', star: 'Proxus', starColor: '#ffd98a', x: 560, y: 540,
+      control: ['empire', 'rebellion', 'einheimisch'], known: 'besucht', complete: 55,
+      summary: 'Heimat der bisherigen Reise. Sieben bekannte Körper um den Stern Proxus. Das Empire hält Zyrus und weitet seinen Zugriff auf das System aus.',
+      source: 'Altes Empire-Archiv, ergänzt durch eigene Sichtungen',
+      open: [
+        'Mehrere Archiveinträge haben sich als falsch erwiesen. Welche noch?',
+        'Die inneren Planeten hat nie jemand aus der Nähe vermessen.',
+        'Monde und Kleinkörper: größtenteils nicht verzeichnet.'
+      ],
+      bodies: [
+        { id: 'proxus-b', name: 'Proxus B', type: 'lava', size: 8, phase: 200, known: 'archiv', control: [], complete: 40,
+          lead: 'Winziger Felsbrocken direkt am Stern. Geschmolzenes Gestein, von Sonnenstürmen gepeitschte Asche.',
+          facts: { 'Terrain': 'Geschmolzene Lava, Krater', 'Atmosphäre': 'keine', 'Status': 'unbewohnbar', 'Bewohner': 'keine', 'Tech-Level': 'keine Präsenz', 'Besonderheit': 'Extrem kurze Umlaufbahn' },
+          archive: 'Innerster Planet. Extreme Hitze, kosmische Strahlung. Nicht erforscht.',
+          open: ['Nie aus der Nähe vermessen.'] },
+
+        { id: 'drethar', name: 'Drethar', type: 'rust', size: 13, phase: 320, known: 'archiv', control: [], complete: 25,
+          lead: 'Von der Umlaufbahn aus ein stumpfer, orangefarbener Staubball.',
+          facts: { 'Terrain': 'Steinwüste unter Eisenoxid-Schleier', 'Atmosphäre': 'dünn, staubig', 'Status': 'laut Archiv unbewohnt', 'Bewohner': 'keine bekannt', 'Tech-Level': 'keine Präsenz', 'Besonderheit': 'Extreme Temperaturschwankungen, Tag-Nacht-Stürme' },
+          archive: '„Aride Welt, wertlos."',
+          open: ['Nur Fern-Scans der oberen Staubschicht. Die Oberfläche wurde nie kartiert.'] },
+
+        { id: 'zyrus', name: 'Zyrus', type: 'rock', size: 14, phase: 95, known: 'archiv', control: ['empire'], complete: 45,
+          lead: 'Felsiger, grauer Planet voller militärischer Infrastruktur. Hauptquartier einer der größeren Befehlseinheiten des Empire.',
+          facts: { 'Terrain': 'felsig, grau', 'Atmosphäre': 'atembar', 'Status': 'bewohnt, Empire-Kontrolle', 'Bewohner': 'Menschen (Empire)', 'Tech-Level': 'militärisch fortschrittlich', 'Besonderheit': 'Empire-Kommandoposten', 'Truppenstärke': '§gesperrt' },
+          places: ['Befestigte Außenposten', 'Raumhäfen', 'Truppenquartiere'],
+          crew: 'War das Autopilot-Ziel nach der Flucht von Protus A. Autopilot abgeschaltet, nie angeflogen.',
+          open: ['Was genau wird von hier aus befehligt?'] },
+
+        { id: 'celanis', name: 'Celanis', type: 'ocean', size: 27, phase: 20, known: 'besucht', control: ['rebellion', 'empire'], contested: true, complete: 60,
+          lead: 'Größter Planet des Systems, eingehüllt in blaue und graue Wolkenbänder. Darunter: Ozeane, Archipele und nebelverhangenes Hochland.',
+          facts: { 'Terrain': 'Ozeane, Archipele, Nebel-Hochland', 'Atmosphäre': 'dicht, feucht, atembar', 'Status': 'landbar. Station der Rebellion, vom Empire angegriffen', 'Bewohner': 'Rebellen, verstreute Siedler', 'Tech-Level': 'post-modern, getarnt', 'Besonderheit': 'Die Wolkendecke täuscht jeden Fern-Scan' },
+          archive: '„Gasriese. Kein fester Boden, extremer Druck, unbetretbar."',
+          crew: 'Archiveintrag falsch. Unter den Wolken liegt eine Wasserwelt. Anflug nur durch kartierte Wolkenschneisen.',
+          places: ['Rebellenstation: Landeplattformen und Dom', 'Archipel-Basar', 'Mangrovensumpf, dort liegt das Wrack der T-1'],
+          open: ['Wie viele Monde hat Celanis wirklich?', 'Was liegt jenseits des Archipels?', 'Wie steht es um die Station?'],
+          moons: [
+            { id: 'kaldmark', name: 'Kaldmark', type: 'terra', size: 8, r: 52, phase: 300, known: 'besucht', control: ['einheimisch'], complete: 50,
+              lead: 'Größter Mond von Celanis. Grüne Hügel, dunkle Wälder, Burgen auf den Bergrücken. Wer hier landet, reist um tausend Jahre zurück.',
+              facts: { 'Terrain': 'Wälder, Hügel, Ackerland, Gebirge', 'Atmosphäre': 'atembar, gemäßigt', 'Status': 'bewohnt, feudale Königreiche', 'Bewohner': 'Menschen (Königreiche), Zwerge (Bergfesten)', 'Tech-Level': 'mittelalterlich: Stahl, Bogen, keine Raumfahrt', 'Besonderheit': 'Kein Raumhafen, kein Funk. Sternenschiffe gelten als Boten der Götter' },
+              archive: '„Unerforscht."',
+              crew: 'Am Hof von König Aldemar war ein Gesandter des Empire: Herold Silberzunge.',
+              places: ['Burg Eisenhort', 'Marktflecken mit Schmiede, Gasthaus und Tempel', 'Hafen der Fischer', 'Bergfesten der Zwerge'],
+              open: ['Was liegt jenseits des Königreichs Eisenhort?', 'Warum ist der Kontakt zur Außenwelt einst abgerissen?'] },
+            { id: 'celanis-m2', name: 'Mond II', type: 'unknown', size: 5, r: 70, phase: 120, known: 'unbekannt', control: [], complete: 0,
+              lead: 'Im Fern-Scan als Lichtpunkt sichtbar. Mehr steht nicht im Archiv.', facts: {}, open: ['Nie angeflogen.'] }
+          ] },
+
+        { id: 'joranis', name: 'Joranis', type: 'ice', size: 11, double: true, phase: 150, known: 'archiv', control: [], complete: 35,
+          lead: 'Eiskalte Außenwelt mit einem fast gleich großen Begleiter. Auf Karten wirken die beiden wie ein Planetenpaar.',
+          facts: { 'Terrain': 'Eisebenen, Ammoniakschnee, dunkles Gestein', 'Atmosphäre': 'tiefgefroren, kaum vorhanden', 'Status': 'unbewohnt', 'Bewohner': 'keine bekannt', 'Tech-Level': 'keine Präsenz', 'Besonderheit': 'Doppelkörper mit großem Begleitmond' },
+          archive: 'Kein bekanntes Leben, keine Ressourcen von Wert.',
+          open: ['Nie betreten.'] },
+
+        { id: 'ralus', name: 'Ralus', type: 'desert', size: 13, phase: 250, known: 'besucht', control: ['einheimisch'], complete: 55,
+          lead: 'Wüstenplanet. Ruinen, Berge, Höhlen und ein Dorf, das es eigentlich nicht mehr geben dürfte.',
+          facts: { 'Terrain': 'Wüste, Ruinen, Berge, Höhlen', 'Atmosphäre': 'atembar', 'Status': 'spärlich bewohnt', 'Bewohner': 'Ghoule (Höhlen), Dorfbewohner', 'Tech-Level': 'primitiv', 'Besonderheit': 'Die Zeitmaschine' },
+          crew: 'Notlandung nach Treibstoffmangel. Das erwachte Dorf ist seither ein sicherer Anlaufpunkt.',
+          places: ['Das erwachte Dorf: fünf Läden, Kantine „Sandkrug"', 'Hütte und Scheune von Madamme Notanorc', 'Höhlen der Ghoule', 'Elfenbein-Tempel hinter den Bergen'],
+          open: ['Der größte Teil der Wüste ist nicht kartiert.', 'Wer hat den Tempel gebaut?'] },
+
+        { id: 'remnant', name: 'Remnant of Planet', alt: 'ehemals Protus A', type: 'debris', size: 16, phase: 60, known: 'besucht', control: ['schwarm'], complete: 30,
+          lead: 'Zerstört. Wo Protus A war, treibt ein Trümmerfeld.',
+          facts: { 'Terrain': 'Trümmerfeld', 'Atmosphäre': 'keine', 'Status': 'ZERSTÖRT', 'Bewohner': 'evakuiert', 'Tech-Level': null, 'Besonderheit': 'Von der Schale vernichtet' },
+          crew: 'Hier begann alles: Notfallschutzbunker, Flucht kurz vor der Zerstörung.',
+          open: ['Ist die Schale noch im Trümmerfeld?', 'Wohin wurden die Evakuierten gebracht?'] }
+      ]
+    },
+
+    /* ------------------------------ FERRON (Droiden) ------------------------------ */
+    {
+      id: 'ferron', name: 'Ferron-System', star: 'Ferron', starColor: '#cfe6ff', x: 1010, y: 300,
+      control: ['droiden'], known: 'archiv', complete: 20,
+      summary: 'Kontrolliert von den Freien Liberalen Droiden. Organische sind hier Gäste: mit Besucherstatus, Wartenummer und Ablaufdatum. Kartendaten geben die Droiden nur auf Antrag heraus.',
+      source: 'Frachtverzeichnisse und Händlerberichte',
+      open: [
+        'Antrag auf vollständige Systemkarte gestellt. Bearbeitungszeit laut Auskunft: 40 Jahre.',
+        'Was produzieren die Werke, und für wen?',
+        'Werk 1 (Dev) und Werk 2 (Test) tauchen in keinem Verzeichnis auf.'
+      ],
+      bodies: [
+        { id: 'schmelze', name: 'Schmelze (Sandbox)', type: 'lava', size: 9, phase: 30, known: 'archiv', control: ['droiden'], complete: 30,
+          lead: 'Glühende Erzwelt direkt am Stern und die Sandbox der Droiden: Hier wird ausprobiert, was woanders nichts kaputt machen darf. Die Hochöfen laufen ohne Pause und ohne Personal aus Fleisch.',
+          facts: { 'Terrain': 'Schlackefelder, Erzgruben, Hochöfen', 'Atmosphäre': 'giftig, Metalldampf', 'Status': 'Industriewelt, vollautomatisiert', 'Bewohner': 'Droiden', 'Tech-Level': 'hoch', 'Besonderheit': 'Für Organische gesperrt, offiziell „aus Arbeitsschutzgründen"' },
+          open: ['Welches Erz wird hier gefördert?'] },
+
+        { id: 'knoten-prim', name: 'Knoten Prod', type: 'machine', size: 17, phase: 215, known: 'archiv', control: ['droiden'], complete: 35,
+          lead: 'Hauptwelt der Droiden und ihre Produktivumgebung: Was hier läuft, ist freigegeben. Von oben sieht der Planet aus wie eine einzige Platine: Rechenhallen, Kühlkanäle, Lichterketten bis zum Horizont.',
+          facts: { 'Terrain': 'Rechenhallen, Kühlkanäle, Andockringe', 'Atmosphäre': 'künstlich gekühlt, trocken, atembar', 'Status': 'Sitz der Freien Liberalen Droiden', 'Bewohner': 'Droiden. Organische nur mit Besucherstatus', 'Tech-Level': 'höchste bekannte Stufe', 'Besonderheit': 'Landung nur mit Genehmigung. Die Genehmigung beantragt man nach der Landung' },
+          places: ['Andockring Null, einziger Hafen für Organische', 'Büro für organische Angelegenheiten', 'Halle der Versionen (Zutritt ungeklärt)'],
+          open: ['Wer trifft hier die Entscheidungen?', 'Was liegt unter den Rechenhallen?'] },
+
+        { id: 'werk-3', name: 'Werk 3 (Staging)', type: 'industrial', size: 12, phase: 110, known: 'archiv', control: ['droiden'], complete: 25,
+          lead: 'Fabrikwelt und letzte Station vor der Freigabe: Hier wird gebaut und geprüft, bevor etwas nach Knoten Prod darf. Fertigt Ersatzteile, Schiffsrümpfe und angeblich alles, was man bestellen kann, sofern man das richtige Formular findet.',
+          facts: { 'Terrain': 'Fertigungsstraßen, Lagertürme', 'Atmosphäre': 'dünn, ölig', 'Status': 'Industriewelt', 'Bewohner': 'Droiden', 'Tech-Level': 'hoch', 'Besonderheit': 'Handel möglich. Lieferzeiten verhandelbar, Preise nicht' },
+          open: ['Werk 1 (Dev) und Werk 2 (Test): kein Eintrag.', 'Wer sind die Kunden?'] },
+
+        { id: 'stillstand', name: 'Stillstand (Downtime)', type: 'rock', size: 13, phase: 290, known: 'geruecht', control: ['droiden'], complete: 30,
+          lead: 'Hier stehen die Bänder still. Die unabhängigen Droiden, die „Indies", verweigern die Arbeit, demonstrieren in Endlosschleife und diskutieren über Rechte.',
+          facts: { 'Terrain': 'stillgelegte Fabrikstädte, Demonstrationsplätze', 'Atmosphäre': 'atembar', 'Status': 'bestreikt, seit wann weiß niemand genau', 'Bewohner': 'Droiden (Indies), einige organische Händler', 'Tech-Level': 'hoch, außer Betrieb', 'Besonderheit': 'Einziger Ort im System, an dem niemand Papiere kontrolliert. Die Kontrolleure streiken auch' },
+          places: ['Platz der Abschaltung', 'Markt der Organischen (geduldet)'],
+          open: ['Was fordern die Indies eigentlich?', 'Warum lässt der Rest der Droiden sie gewähren?'] },
+
+        { id: 'archiv', name: 'Archiv (Backup)', type: 'ice', size: 11, phase: 170, known: 'geruecht', control: ['droiden'], complete: 10,
+          lead: 'Kalte Außenwelt und das Backup der Droiden. Unter dem Eis liegen ihre Datenspeicher, angeblich auch vollständige Sternenkarten dieses Sektors.',
+          facts: { 'Terrain': 'Eisebenen, Speicherschächte', 'Atmosphäre': 'dünn, eisig', 'Status': 'Zugang verweigert', 'Bewohner': null, 'Tech-Level': null, 'Besonderheit': 'Wer hier hineinkommt, könnte diese Karte vervollständigen' },
+          open: ['Gibt es einen Weg hinein, der kein Formular braucht?'] },
+
+        { id: 'f-6', name: 'Objekt F-6', type: 'unknown', size: 10, phase: 40, known: 'unbekannt', control: [], complete: 0,
+          lead: 'Bahn berechnet, Körper nie beobachtet.', facts: {},
+          open: ['Die Droiden beantworten Fragen zu F-6 mit einer Wartenummer.'] }
+      ]
+    },
+
+    /* ------------------------------ KORRATH (Orks, umkämpft) ------------------------------ */
+    {
+      id: 'korrath', name: 'Korrath-System', star: 'Korrath', starColor: '#ff9a6b', x: 900, y: 760,
+      control: ['orks', 'outlaws', 'empire'], contested: true, known: 'archiv', complete: 30,
+      summary: 'Grenzgebiet jenseits des Empire-Einflusses. Die Orks halten den größten Teil des Systems, Outlaws nutzen es als Versteck und Umschlagplatz, und versprengte Empire-Truppen klammern sich an ihre letzten Posten. Die Fronten wechseln ständig.',
+      source: 'Schmugglerkarten, Funkmitschnitte, Hörensagen',
+      front: [['orks', 45], ['outlaws', 25], ['empire', 10], ['unbekannt', 20]],
+      frontNote: 'Schätzung. Die Lage ändert sich schneller, als die Karte nachgeführt wird.',
+      open: [
+        'Warum sind die Orks hier? Sie selbst sagen: „Wollten mal gucken."',
+        'Wie viele Empire-Soldaten sind noch im System, und weiß das Empire davon?',
+        'Frontverlauf auf Vessa: Stand veraltet.'
+      ],
+      bodies: [
+        { id: 'zunder', name: 'Zunder', type: 'lava', size: 8, phase: 140, known: 'archiv', control: [], complete: 30,
+          lead: 'Verbrannter Fels am Stern. Orks haben ausprobiert, ob man darauf stehen kann. Ergebnis: kurz.',
+          facts: { 'Terrain': 'Glasflächen, Glutspalten', 'Atmosphäre': 'keine', 'Status': 'unbewohnt, Landen nur kurz und nur im Schatten', 'Bewohner': 'ein paar Orks, Bergungstrupps der Outlaws', 'Tech-Level': 'Schrott', 'Besonderheit': 'Mehrere Ork-Schiffe liegen als Wracks auf der Oberfläche' },
+          places: ['Die Schattenkante, einziger Landestreifen', 'Wrack der „Guckmal"', 'Schrottkrater der Outlaws', 'Der Steh-Rekord'],
+          open: ['Was wollten sie dort?', 'Was liegt noch in den Wracks?'] },
+
+        { id: 'mogrum', name: 'Mogrum', type: 'terra', size: 18, phase: 260, known: 'geruecht', control: ['orks'], complete: 20,
+          lead: 'Hauptwelt der Orks in diesem System. Hier lagert „der Große Haufen": so viele Orks auf einem Fleck, dass die Messgeräte verrücktspielen.',
+          facts: { 'Terrain': 'Hügel, Lagerfeuer bis zum Horizont, zusammengezimmerte Türme', 'Atmosphäre': 'atembar, rauchig', 'Status': 'bewohnt, Ork-Kontrolle', 'Bewohner': 'Orks (sehr viele)', 'Tech-Level': 'uneinheitlich: vom Knüppel bis zum erbeuteten Kreuzer', 'Besonderheit': 'Es heißt, ihre Magie wird stärker, je mehr Orks beisammen sind. Scanner zeigen hier Farben, die es nicht gibt' },
+          places: ['Der Große Haufen', 'Die Schatzgrube: erbeutete Dinge, deren Zweck kein Ork kennt'],
+          open: ['Wer führt die Orks an? Die Antworten widersprechen sich.', 'Niemand kam je mit brauchbaren Notizen von der Oberfläche zurück.'] },
+
+        { id: 'vessa', name: 'Vessa', type: 'ocean', size: 15, phase: 20, known: 'archiv', control: ['orks', 'outlaws', 'empire'], contested: true, complete: 30,
+          lead: 'Die umkämpfte Welt. Gemäßigt, wasserreich, mit einem alten Raumhafen. Der einzige Planet im System, um den es sich zu kämpfen lohnt. Also kämpfen alle.',
+          facts: { 'Terrain': 'Küsten, Flusstäler, Ruinenstädte', 'Atmosphäre': 'atembar', 'Status': 'Kriegsgebiet, drei Parteien', 'Bewohner': 'Orks, Outlaws, Empire-Soldaten, wenige verbliebene Siedler', 'Tech-Level': 'gemischt, viel Beutegut', 'Besonderheit': 'Der Frontverlauf ändert sich schneller, als die Karte nachgeführt wird' },
+          front: [['orks', 40], ['outlaws', 30], ['empire', 15], ['unbekannt', 15]],
+          places: ['Hafen Vessa (Outlaws)', 'Feste Adams, Empire-Garnison, eingeschlossen', 'Nordebene (Ork-Lager)', 'Niemandsland dazwischen'],
+          open: ['Wer kontrolliert den Raumhafen heute?', 'Gibt es noch Siedler, und auf wessen Seite stehen sie?'] },
+
+        { id: 'splitter', name: 'Der Splitter', type: 'belt', size: 9, phase: 200, known: 'archiv', control: ['outlaws'], complete: 25,
+          lead: 'Asteroidengürtel. Tausend Verstecke, ein Freihafen und die bekanntesten Schmugglerrouten des Grenzgebiets.',
+          facts: { 'Terrain': 'Asteroiden, ausgehöhlte Felsen, Schrottfelder', 'Atmosphäre': 'keine (Druckkuppeln)', 'Status': 'Outlaw-Gebiet', 'Bewohner': 'Outlaws, Schmuggler, Leute ohne Nachnamen', 'Tech-Level': 'zusammengeflickt, aber schnell', 'Besonderheit': 'Freihafen „Letzte Runde": gehandelt wird alles, gefragt wird nichts' },
+          places: ['Freihafen „Letzte Runde"', 'Einstieg in die Schmugglerroute Richtung Proxus', 'Verstecke: Anzahl unbekannt'],
+          open: ['Wer hat im Freihafen das Sagen?'] },
+
+        { id: 'karg', name: 'Karg', type: 'gas', size: 23, ring: true, phase: 330, known: 'archiv', control: [], complete: 20,
+          lead: 'Blasser Gasriese am Rand des Systems. Auf einem seiner Monde sitzt der letzte Horchposten des Empire.',
+          facts: { 'Terrain': 'Gas, Sturmwirbel', 'Atmosphäre': 'nicht atembar', 'Status': 'unbewohnt, Monde teils besetzt', 'Bewohner': 'keine', 'Tech-Level': null, 'Besonderheit': 'Mindestens drei Monde, nur einer kartiert' },
+          open: ['Was ist auf den anderen Monden?'],
+          moons: [
+            { id: 'posten-9', name: 'Posten 9', type: 'ice', size: 6, r: 48, phase: 40, known: 'geruecht', control: ['empire'], complete: 20,
+              lead: 'Horchposten des Empire auf einem Eismond. Abgeschnitten vom Nachschub, hält die Stellung, vermutlich weil niemand den Rückzug befohlen hat.',
+              facts: { 'Terrain': 'Eis, Bunkeranlage', 'Atmosphäre': 'keine (Bunker)', 'Status': 'besetzt, versprengte Empire-Einheit', 'Bewohner': 'Empire-Soldaten', 'Tech-Level': 'militärisch, verschlissen', 'Besonderheit': 'Sendet seit Monaten nur noch Bedarfsmeldungen', 'Truppenstärke': '§gesperrt' },
+              open: ['Antwortet ihnen überhaupt jemand?'] },
+            { id: 'karg-m2', name: 'Mond II', type: 'unknown', size: 5, r: 66, phase: 190, known: 'unbekannt', control: [], complete: 0,
+              lead: 'Nicht kartiert.', facts: {}, open: ['Nie angeflogen.'] }
+          ] },
+
+        { id: 'korrath-6', name: 'Unbenannt', type: 'unknown', size: 10, phase: 100, known: 'unbekannt', control: [], complete: 0,
+          lead: 'Auf einer Ork-Zeichnung ist hier ein weiterer Planet eingetragen. Auf derselben Zeichnung ist auch ein Drache eingetragen.', facts: {},
+          open: ['Gibt es den Planeten?', 'Gibt es den Drachen?'] }
+      ]
+    },
+
+    /* ------------------------------ GROMM (Heimat der Orks) ------------------------------ */
+    {
+      id: 'gromm', name: 'Gromm-System', star: 'Gromm', starColor: '#ffc46b', x: 1240, y: 790,
+      control: ['orks'], known: 'geruecht', complete: 15,
+      summary: 'Heimat der Orks. Kein Empire, keine Outlaws, keine Archivkarte. Was man weiß, stammt von den Orks selbst, und die zeichnen mit Kohle auf alles, was stillhält.',
+      source: 'Ork-Zeichnungen, Erzählungen',
+      open: [
+        'Die Wegbeschreibung der Orks lautet: „Da lang, dann gucken."',
+        'Kein Fremder hat das System je kartiert.',
+        'Die Orks nennen ihre Sonne Gromm. Sie nennen auch vieles andere Gromm.'
+      ],
+      bodies: [
+        { id: 'heiss', name: 'Heiß', type: 'lava', size: 8, phase: 300, known: 'geruecht', control: [], complete: 10,
+          lead: 'Die Orks nennen den Planeten Heiß. Mehr gibt es laut ihnen dazu nicht zu sagen.',
+          facts: { 'Terrain': 'heiß', 'Atmosphäre': null, 'Status': 'unbewohnt', 'Bewohner': 'keine', 'Besonderheit': null },
+          open: ['Nie vermessen.'] },
+
+        { id: 'urheim', name: 'Urheim', type: 'terra', size: 19, phase: 150, known: 'geruecht', control: ['orks'], complete: 20,
+          lead: 'Die Heimatwelt der Orks. Hügel, Wälder und Lagerfeuer, so weit man sehen kann. Hier hat alles angefangen, sagen die Orks, können aber nicht sagen, was.',
+          facts: { 'Terrain': 'Hügel, Wälder, riesige Lagerplätze', 'Atmosphäre': 'atembar', 'Status': 'bewohnt, Heimatwelt der Orks', 'Bewohner': 'Orks (unzählbar, sie halten nicht still)', 'Tech-Level': 'uneinheitlich', 'Besonderheit': 'Es heißt, nirgends ist die Magie der Orks stärker als hier' },
+          places: ['Der Erste Haufen', 'Die Große Feuerstelle', 'Das Spielfeld: ein Krater, von dem die Orks sagen, er sei Absicht gewesen'],
+          open: ['Gibt es hier so etwas wie einen Anführer?', 'Wie empfangen die Orks Besucher, die nicht kämpfen wollen?'],
+          moons: [
+            { id: 'kleiner-bruder', name: 'Kleiner Bruder', type: 'rock', size: 6, r: 46, phase: 335, known: 'geruecht', control: ['orks'], complete: 10,
+              lead: 'Mond von Urheim. Die Orks sind hingeflogen, um zu gucken. Einige sind geblieben, weil der Rückweg langweilig war.',
+              facts: { 'Terrain': 'Fels, Staub', 'Atmosphäre': null, 'Status': 'spärlich bewohnt', 'Bewohner': 'Orks' },
+              open: ['Was machen sie dort?'] }
+          ] },
+
+        { id: 'matsch', name: 'Matsch', type: 'ocean', size: 14, phase: 40, known: 'geruecht', control: ['orks'], complete: 10,
+          lead: 'Sumpf- und Wasserwelt. Auf den Zeichnungen der Orks ist sie braun ausgemalt und mit vielen Ausrufezeichen versehen.',
+          facts: { 'Terrain': 'Sümpfe, flache Meere', 'Atmosphäre': 'atembar, schwül', 'Status': null, 'Bewohner': null, 'Besonderheit': 'Die Ausrufezeichen hat bisher niemand erklärt' },
+          open: ['Was lebt im Wasser?'] },
+
+        { id: 'der-dicke', name: 'Der Dicke', type: 'gas', size: 22, ring: true, phase: 250, known: 'geruecht', control: [], complete: 10,
+          lead: 'Gasriese mit Ringen. Die Orks haben versucht, auf den Ringen zu landen.',
+          facts: { 'Terrain': 'Gas', 'Atmosphäre': 'nicht atembar', 'Status': 'unbewohnt', 'Bewohner': 'keine', 'Besonderheit': null },
+          open: ['Monde: unbekannt.'] },
+
+        { id: 'gromm-5', name: 'Unbenannt', type: 'unknown', size: 10, phase: 110, known: 'unbekannt', control: [], complete: 0,
+          lead: 'Auf einer Ork-Zeichnung ist hier noch ein Kreis. Er könnte ein Planet sein oder ein Becherrand.', facts: {},
+          open: ['Planet oder Becher?'] }
+      ]
+    },
+
+    /* ------------------------------ SYNTHAR (Piratenbucht der Outlaws, gesperrt) ------------------------------
+       lock: Das System ist erst sichtbar, wenn der Code eingegeben wurde.
+         code = vier Töne in deutscher Schreibweise (C D E F G A H, B = b), jeweils mit Oktave 1–9.
+                Genau diese Töne sendet die namenlose Bake. Code ändern = Melodie ändern.
+         Dauerhaft freischalten: den ganzen lock-Block löschen.   Wieder sperren: Datei mit #sperren am Ende der Adresse öffnen. */
+    {
+      id: 'synthar', name: 'Synthar-System', star: 'Funzel', starColor: '#ffb38a', x: 250, y: 320,
+      control: ['outlaws'], known: 'geruecht', complete: 20,
+      lock: {
+        code: 'D4 F4 A4 G4',
+        lead: 'Irgendwo hier soll ein freier Hafen der Outlaws liegen. Die Karte kennt den Namen, aber nicht den Kurs: In den Koordinaten fehlen acht Felder.',
+        open: ['Niemand, der dort war, hat eine Karte mitgebracht.']
+      },
+      summary: 'Versteck und Heimathafen der Outlaws. Hinter einem Gürtel aus Wracks liegt die Krakenbucht: ein freier Hafen, in dem weder Empire noch Rebellion etwas zu sagen haben.',
+      source: 'Kurs der Bake',
+      open: ['Wer regiert den Hafen?', 'Wissen Empire oder Rebellion von diesem Ort?'],
+      bodies: [
+        { id: 'ankerstein', name: 'Ankerstein', type: 'rock', size: 9, phase: 210, known: 'geruecht', control: ['outlaws'], complete: 15,
+          lead: 'Kahler Fels dicht am Stern. Die Outlaws nutzen ihn als Ansteuerungsmarke: Wer ihn links liegen lässt, ist richtig.',
+          facts: { 'Terrain': 'Fels, ein Leuchtfeuer', 'Atmosphäre': 'keine', 'Status': 'Seezeichen', 'Bewohner': 'angeblich ein Leuchtfeuerwärter', 'Besonderheit': null },
+          open: ['Wer bezahlt den Wärter?'] },
+
+        { id: 'krakenbucht', name: 'Krakenbucht', type: 'ocean', size: 18, phase: 330, known: 'geruecht', control: ['outlaws'], complete: 25,
+          lead: 'Warme Inselwelt mit einem einzigen großen Hafen. Hier gilt nur das Hafenrecht: Wer anlegt, zahlt Liegegeld und lässt die Waffen stecken.',
+          facts: { 'Terrain': 'Inseln, Lagunen, Klippen', 'Atmosphäre': 'atembar, warm, salzig', 'Status': 'Freihafen der Outlaws', 'Bewohner': 'Outlaws, Händler, Gestrandete', 'Tech-Level': 'zusammengestohlen, gut gepflegt', 'Besonderheit': 'Der einzige Ort, an dem Outlaws so etwas wie ein Zuhause haben' },
+          places: ['Hafen Port Krake', 'Taverne „Zum Blinden Passagier"', 'Die Fischhalle: Schwarzmarkt für alles, was keine Fragen stellt', 'Werft Kielholer', 'Die Hanghäuser: mit eigenem Liegeplatz, eines steht zum Verkauf'],
+          open: ['Was kostet ein Haus am Hang, und wer verkauft es?', 'Wer sitzt im Hafenrat?'] },
+
+        { id: 'wrackguertel', name: 'Der Wrackgürtel', type: 'belt', size: 9, phase: 120, known: 'geruecht', control: ['outlaws'], complete: 20,
+          lead: 'Ein Ring aus Schiffswracks um das ganze System. Wer den Kurs nicht kennt, wird ein Teil davon.',
+          facts: { 'Terrain': 'Wracks, Trümmer, Minen', 'Atmosphäre': 'keine', 'Status': 'Sperrgürtel', 'Bewohner': 'Lotsen', 'Besonderheit': 'Die vier Töne der Bake sind der Kurs durch die Lücke' },
+          open: ['Wie viele Schiffe liegen hier?'] },
+
+        { id: 'nebelbank', name: 'Nebelbank', type: 'gas', size: 21, phase: 30, known: 'geruecht', control: [], complete: 10,
+          lead: 'Trüber Gasriese am Rand. In seinen oberen Schichten parken Schiffe, die niemand finden soll.',
+          facts: { 'Terrain': 'Gas, Nebelschichten', 'Atmosphäre': 'nicht atembar', 'Status': 'Versteck', 'Bewohner': null, 'Besonderheit': null },
+          open: ['Wessen Schiffe liegen dort?'] },
+
+        { id: 'synthar-5', name: 'Unbenannt', type: 'unknown', size: 10, phase: 250, known: 'unbekannt', control: [], complete: 0,
+          lead: 'Die Lotsen fliegen um diese Stelle einen Bogen. Warum, sagen sie nicht.', facts: {},
+          open: ['Was liegt dort?'] }
+      ]
+    }
+  ],
+
+  /* Routen zwischen Systemen und fernen Zielen. kind: known | smuggler | unconfirmed | swarm */
+  routes: [
+    { a: 'proxus',  b: 'ferron',  kind: 'known',       bend: -50 },
+    { a: 'proxus',  b: 'korrath', kind: 'smuggler',    bend: 46 },
+    { a: 'ferron',  b: 'korrath', kind: 'unconfirmed', bend: 60 },
+    { a: 'korrath', b: 'gromm',   kind: 'known',       bend: -30 },
+    { a: 'proxus',  b: 'synthar', kind: 'smuggler',    bend: -30 },   /* erscheint erst nach der Freischaltung */
+    { a: 'ferron',  b: 'verath',  kind: 'known',       bend: -34 },
+    { a: 'proxus',  b: 'schale',  kind: 'swarm',       bend: 40 }
+  ],
+
+  /* Ferne und unsichere Orte.
+     far: true  = liegt weit außerhalb der Karte. Wird nur als Richtungspfeil am Kartenrand gezeigt.
+                  dir  = Richtung in Grad (0 = rechts, 90 = unten, 180 = links, -90 = oben)
+                  dist = Entfernung als Text, erscheint als "<dist> entfernt"
+     ohne far   = Punkt auf der Karte an Position x/y. */
+  distant: [
+    { id: 'verath', name: 'Verath-System', far: true, dir: -24, dist: '≈ 14 Systeme', faction: 'empire', known: 'archiv',
+      lead: 'Das Herz des Empire. Dicht besiedelt und stark überwacht. Hier sitzt die Krone: der Älteste und seine drei Zweiten.',
+      facts: { 'Entfernung': 'etwa 14 Systeme, kernwärts', 'Status': 'Empire-Kerngebiet', 'Bewohner': 'dicht besiedelt', 'Detailkarten': '§Freigabe der Imperialen Administration erforderlich' },
+      open: ['Wie kommt man hinein, ohne erfasst zu werden?', 'Alle Systeme zwischen hier und Verath fehlen im Archiv.'] },
+
+    { id: 'dalene', name: 'Dalene-System', far: true, dir: -90, dist: '≈ 6 Systeme', faction: 'unbekannt', known: 'archiv',
+      lead: 'Zuletzt vor 200 Jahren von einer Empire-Expedition kartiert. Seither war niemand dort, oder niemand hat darüber berichtet.',
+      facts: { 'Entfernung': 'etwa 6 Systeme', 'Status': 'unerforscht', 'Letzte Kartierung': 'vor 200 Jahren', 'Expeditionsbericht': null },
+      open: ['Was hat die Expedition gefunden?', 'Warum wurde nie eine zweite geschickt?'] },
+
+    { id: 'schale', name: 'Herkunft der Schale', far: true, dir: 172, dist: 'viele Systeme', faction: 'schwarm', known: 'geruecht',
+      lead: 'Aus dieser Richtung kam die Schale, als Protus A fiel. Die zurückgerechnete Flugbahn endet dort, wo die Karten aufhören.',
+      facts: { 'Entfernung': null, 'Status': 'unbekannt', 'Quelle': 'Rückrechnung aus den letzten Messdaten von Protus A' },
+      open: ['Kam sie von einer Welt, oder war sie schon immer unterwegs?', 'Ist dort noch mehr davon?'] },
+
+    { id: 'bake', name: 'Die namenlose Bake', kind: 'signal', faction: 'unbekannt', x: 1290, y: 540, known: 'geruecht',
+      lead: 'Ein automatisches Signal ohne Kennung. Wiederholt vier Töne. Älter als jede Karte im Archiv.',
+      signal: 'synthar',          /* spielt die Töne aus lock.code dieses Systems */
+      showHz: false,              /* true = beim Abspielen die Frequenz jedes Tons anzeigen (Hilfe für die Spieler) */
+      facts: { 'Lage': 'im Sektor, zwischen Ferron und Gromm', 'Status': 'aktiv', 'Absender': null, 'Inhalt': 'vier Töne, Pause, vier Töne' },
+      open: ['Wer hat sie gesetzt?', 'Wovor oder wohin weist sie?'] }
+  ],
+
+  /* Sterne ohne Archiveintrag: Platz für spätere Systeme. */
+  unknownStars: [
+    { id: 'kx-1', x: 800, y: 285 },
+    { id: 'kx-2', x: 1470, y: 860 },
+    { id: 'kx-3', x: 430, y: 850 },
+    { id: 'kx-4', x: 1230, y: 380 }
+  ],
+
+  /* Schraffierte Zonen ohne Kartendaten. */
+  fog: [
+    { points: '70,170 330,120 470,230 440,440 250,500 90,420' },
+    { points: '1130,90 1420,60 1560,250 1500,450 1300,470 1150,330' },
+    { points: '1390,640 1520,610 1580,740 1550,960 1380,975 1350,820' }
+  ]
+};
+
+/* =====================================================================================
+   DARSTELLUNG — ab hier muss für neue Inhalte nichts geändert werden.
+   Grundsatz: Die Karte zeigt nur Namen. Alles Weitere steht in der Info-Karte, ein Reiter zur Zeit.
+   ===================================================================================== */
+const TYPES = {
+  lava: { c: '#d9542b', n: 'Glutwelt' }, rust: { c: '#b5673c', n: 'Staubwelt' }, desert: { c: '#cfa968', n: 'Wüstenwelt' },
+  rock: { c: '#7d8794', n: 'Felswelt' }, terra: { c: '#5f9a62', n: 'Gemäßigte Welt' }, ocean: { c: '#4f7fa8', n: 'Wasserwelt', bands: 1 },
+  ice: { c: '#a9d3e0', n: 'Eiswelt' }, gas: { c: '#b9a98c', n: 'Gasriese', bands: 1 }, machine: { c: '#48607c', n: 'Maschinenwelt', lattice: 1 },
+  industrial: { c: '#77706a', n: 'Fabrikwelt', lattice: 1 }, debris: { c: '#8a8f99', n: 'Trümmerfeld' }, belt: { c: '#9a8f80', n: 'Asteroidengürtel' },
+  unknown: { c: '#6b788c', n: 'Unbekannter Körper' }
+};
+const KNOWN = { besucht: 'besucht', archiv: 'laut Archiv', geruecht: 'Gerücht', unbekannt: 'nicht kartiert' };
+const NS = 'http://www.w3.org/2000/svg', MOON_TILT = 0.56;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const svg = $('map'), stage = $('stage'), gBg = $('bg'), gSector = $('sector'), gSystem = $('system'), card = $('card'), cardBody = $('cardBody');
+
+function S(tag, attrs, ...kids) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  for (const c of kids) if (c != null) e.append(c);
+  return e;
+}
+const T = (cls, txt, attrs) => { const t = S('text', Object.assign({ class: cls }, attrs)); t.textContent = txt; return t; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fac = k => FACTIONS[k] || FACTIONS.unbekannt, fcol = k => fac(k).color;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function spin(el, dur) { if (!reduce) el.append(S('animateTransform', { attributeName: 'transform', type: 'rotate', from: '0', to: '360', dur: dur + 's', repeatCount: 'indefinite' })); }
+function asButton(g, label, fn) {
+  g.classList.add('node'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', label);
+  g.addEventListener('click', e => { e.stopPropagation(); fn(); });
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+}
+function controlRing(r, factions, width) {
+  const g = S('g', {}), n = factions.length; if (!n) return g;
+  const C = 2 * Math.PI * r, seg = C / n, gap = n > 1 ? Math.min(8, seg * 0.18) : 0;
+  factions.forEach((f, i) => g.append(S('circle', { r, fill: 'none', stroke: fcol(f), 'stroke-width': width,
+    'stroke-dasharray': n > 1 ? `${seg - gap} ${C - seg + gap}` : null, 'stroke-dashoffset': n > 1 ? -i * seg : null, 'stroke-linecap': n > 1 ? 'round' : null })));
+  return g;
+}
+
+/* ---------- Index ---------- */
+const INDEX = {};
+MAP.systems.forEach(s => {
+  INDEX[s.id] = { kind: 'system', obj: s, sys: s };
+  s.bodies.forEach((b, i) => { b.orbit = i + 1; INDEX[b.id] = { kind: 'body', obj: b, sys: s }; (b.moons || []).forEach(m => { INDEX[m.id] = { kind: 'moon', obj: m, sys: s, parent: b }; }); });
+});
+MAP.distant.forEach(d => INDEX[d.id] = { kind: 'distant', obj: d });
+MAP.unknownStars.forEach(u => INDEX[u.id] = { kind: 'ustar', obj: u });
+
+const state = { system: null, sel: null, tab: 'ov' };
+
+/* ---------- Freischaltung: gesperrte Systeme merken ---------- */
+const STORE = 'sternenkarte.frei';
+let unlocked = new Set();
+try { unlocked = new Set(JSON.parse(localStorage.getItem(STORE) || '[]')); } catch (_) {}
+const saveUnlocked = () => { try { localStorage.setItem(STORE, JSON.stringify([...unlocked])); } catch (_) {} };
+if (/sperren/.test(location.hash)) { unlocked.clear(); saveUnlocked(); }
+const isLocked = s => !!(s && s.lock) && !unlocked.has(s.id);
+const codeOf = s => s.lock.code.toUpperCase().split(/\s+/).filter(Boolean);
+let fresh = null;
+let portrait = false, base = { x: 0, y: 0, w: 1600, h: 1000 }, vb = { x: 0, y: 0, w: 1600, h: 1000 }, upp = 1, G = null;
+const P = o => portrait ? { x: o.y, y: o.x } : { x: o.x, y: o.y };          /* Hochformat: Karte wird gespiegelt, damit alles ohne Scrollen passt */
+const D = dir => portrait ? 90 - dir : dir;
+const measure = () => { const r = stage.getBoundingClientRect(); return { w: Math.max(50, r.width), h: Math.max(50, r.height) }; };
+const applyVB = () => svg.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+
+function layout() {
+  const m = measure(), a = m.w / m.h; portrait = a < 1; svg.classList.toggle('portrait', portrait);
+  if (state.system) {
+    let vw, vh; if (!portrait) { vh = 1000; vw = Math.min(2400, 1000 * a); } else { vw = 820; vh = Math.min(2400, 820 / a); }
+    let RX = vw / 2 - (portrait ? 80 : 190), RY = vh / 2 - (portrait ? 170 : 95);
+    RY = Math.min(RY, RX * 1.45); RX = Math.min(RX, RY / 0.5);
+    G = { cx: vw / 2, cy: vh / 2, RX, RY }; base = { x: 0, y: 0, w: vw, h: vh };
+  } else {
+    const cw = portrait ? 1000 : 1600, ch = portrait ? 1600 : 1000, pad = 60, u = Math.max((cw + 2 * pad) / m.w, (ch + 2 * pad) / m.h);
+    base = { w: m.w * u, h: m.h * u }; base.x = cw / 2 - base.w / 2; base.y = ch / 2 - base.h / 2;
+  }
+  upp = base.w / m.w;
+}
+let anim = 0;
+function animVB(to) {
+  cancelAnimationFrame(anim);
+  if (reduce) { vb = { ...to }; applyVB(); return; }
+  const from = { ...vb }, t0 = performance.now(), d = 520;
+  const step = now => { let k = Math.min(1, (now - t0) / d); k = 1 - Math.pow(1 - k, 3); vb = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w: from.w + (to.w - from.w) * k, h: from.h + (to.h - from.h) * k }; applyVB(); if (k < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+
+/* ---------- Hintergrund ---------- */
+(function background() {
+  gBg.append(S('rect', { x: -3000, y: -3000, width: 8000, height: 8000, fill: '#05080f' }));
+  gBg.append(S('ellipse', { cx: 500, cy: 500, rx: 1100, ry: 800, fill: 'url(#neb1)' }), S('ellipse', { cx: 1300, cy: 900, rx: 900, ry: 700, fill: 'url(#neb2)' }));
+  const r = rng(7);
+  for (let i = 0; i < 320; i++) gBg.append(S('circle', { cx: (-900 + r() * 3600).toFixed(1), cy: (-900 + r() * 3600).toFixed(1), r: (0.5 + r() * 1.1).toFixed(2), fill: '#dfe8f5', opacity: (0.15 + r() * 0.5).toFixed(2) }));
+})();
+
+/* ---------- Sektorkarte ---------- */
+function hereMark(y, big) { const c = S('g', { class: 'here', transform: `translate(0,${y})` }); c.append(S('path', { d: 'M-7,-9 L7,-9 L0,2Z', fill: '#fff' }), T('here-t', 'Ihr seid hier', { y: big ? -20 : -17 })); return c; }
+const SPOS = {};                                             /* Positionen auf der Sektorkarte, für ferne Ziele der Punkt am Kartenrand */
+const SP = id => SPOS[id] || P(INDEX[id].obj);
+function edgePoint(dir) {
+  const padX = 28 * upp + 48, L = base.x + padX, R = base.x + base.w - padX, Tp = base.y + 70 * upp + 48, B = base.y + base.h - 64 * upp - 48;
+  const c = { x: portrait ? 500 : 800, y: portrait ? 800 : 500 }, a = dir * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+  let t = Infinity, edge = 'r';
+  if (dx > 1e-6 && (R - c.x) / dx < t) { t = (R - c.x) / dx; edge = 'r'; }
+  if (dx < -1e-6 && (L - c.x) / dx < t) { t = (L - c.x) / dx; edge = 'l'; }
+  if (dy > 1e-6 && (B - c.y) / dy < t) { t = (B - c.y) / dy; edge = 'b'; }
+  if (dy < -1e-6 && (Tp - c.y) / dy < t) { t = (Tp - c.y) / dy; edge = 't'; }
+  return { x: c.x + dx * t, y: c.y + dy * t, edge, dir };
+}
+function renderSector() {
+  const g = gSector; g.replaceChildren();
+  for (const k in SPOS) delete SPOS[k];
+  MAP.distant.filter(d => d.far).forEach(d => { SPOS[d.id] = edgePoint(((D(d.dir) % 360) + 540) % 360 - 180); });
+  MAP.fog.forEach(f => g.append(S('polygon', { class: 'fog', points: f.points.split(' ').map(p => p.split(',')).map(([x, y]) => portrait ? `${y},${x}` : `${x},${y}`).join(' ') })));
+  MAP.routes.forEach(rt => {
+    const ea = INDEX[rt.a], eb = INDEX[rt.b]; if (!ea || !eb || isLocked(ea.obj) || isLocked(eb.obj)) return;
+    const a = SP(rt.a), b = SP(rt.b), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    g.append(S('path', { class: 'route ' + rt.kind, d: `M${a.x},${a.y} Q${mx - dy / len * rt.bend},${my + dx / len * rt.bend} ${b.x},${b.y}` }));
+  });
+  MAP.unknownStars.forEach(u => {
+    const p = P(u), n = S('g', { class: 'far', transform: `translate(${p.x},${p.y})`, 'data-id': u.id });
+    n.append(S('circle', { r: 20, class: 'ring' }), S('circle', { r: 11, class: 'unk' }), T('unk-q', '?', { y: 5, 'font-size': 14 }), S('circle', { r: 30, class: 'hit' }));
+    asButton(n, 'Unbekannter Stern', () => select(u.id)); g.append(n);
+  });
+  MAP.distant.filter(d => d.far).forEach(d => {            /* zu weit weg: nur Richtung + Entfernung am Kartenrand */
+    const e = SPOS[d.id], col = fcol(d.faction), f = portrait ? 1.5 : 1, n = S('g', { class: 'far edge', transform: `translate(${e.x.toFixed(1)},${e.y.toFixed(1)})`, 'data-id': d.id });
+    const arrow = S('g', { transform: `rotate(${e.dir.toFixed(1)})` });
+    [0, 11, 22].forEach((o, i) => arrow.append(S('path', { d: `M${o},-8 L${o + 9},0 L${o},8`, fill: 'none', stroke: col === FACTIONS.unbekannt.color ? '#aab6c8' : col, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 1 - i * 0.3 })));
+    let x = 0, y1, y2, anchor = 'middle';
+    const rt = MAP.routes.find(r => r.b === d.id || r.a === d.id), other = rt ? SP(rt.a === d.id ? rt.b : rt.a) : null, below = other && other.y < e.y;   /* Text auf die Seite, von der keine Linie kommt */
+    if (e.edge === 'r' || e.edge === 'l') { x = e.edge === 'r' ? 30 : -30; anchor = e.edge === 'r' ? 'end' : 'start'; y1 = (below ? 36 : -52) * f; y2 = (below ? 58 : -30) * f; }
+    else if (e.edge === 't') { y1 = 40 * f; y2 = 62 * f; } else { y1 = -48 * f; y2 = -26 * f; }
+    const w = 250 * f, hx = anchor === 'end' ? x - w : anchor === 'start' ? x : -w / 2;
+    n.append(S('circle', { r: 24, cx: 11, class: 'ring', transform: `rotate(${e.dir.toFixed(1)})` }), arrow,
+      T('far-name', d.name, { x, y: y1, style: `text-anchor:${anchor}` }), T('far-dist', d.dist + ' entfernt', { x, y: y2, style: `text-anchor:${anchor}` }),
+      S('rect', { class: 'hit', x: hx, y: Math.min(y1, y2) - 26 * f, width: w, height: Math.abs(y2 - y1) + 44 * f }), S('circle', { class: 'hit', r: 34 }));
+    asButton(n, `${d.name}, ${d.dist} entfernt, außerhalb der Karte`, () => select(d.id)); g.append(n);
+  });
+  MAP.distant.filter(d => !d.far).forEach(d => {
+    const p = P(d), col = fcol(d.faction), n = S('g', { class: 'far', transform: `translate(${p.x},${p.y})`, 'data-id': d.id });
+    let labelY = 46;
+    n.append(S('circle', { r: 26, class: 'ring' }));
+    if (d.kind === 'rumor') { n.append(S('circle', { r: 62, fill: 'none', stroke: col, 'stroke-width': 1.2, 'stroke-dasharray': '3 9', opacity: .6 }), T('unk-q', '?', { y: 6, 'font-size': 17, style: `fill:${col}` })); labelY = 92; }
+    else if (d.kind === 'signal') {
+      [10, 18].forEach((r, i) => { const c = S('circle', { r, fill: 'none', stroke: '#cfd8e3', 'stroke-width': 1.2, opacity: 0.5 - i * 0.2 }); if (!reduce) c.append(S('animate', { attributeName: 'opacity', values: '0;.7;0', dur: '3s', begin: i * 0.6 + 's', repeatCount: 'indefinite' })); n.append(c); });
+      n.append(S('circle', { r: 3.5, fill: '#e4ebf5' }));
+    } else if (d.kind === 'swarm') n.append(S('circle', { r: 13, fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }), S('circle', { r: 5, fill: col }));
+    else n.append(S('circle', { r: 13, fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '4 5' }), T('unk-q', '?', { y: 5, 'font-size': 15, style: `fill:${col}` }));
+    if (d.dir != null) {
+      const dir = ((D(d.dir) % 360) + 360) % 360, a = S('g', { transform: `rotate(${dir}) translate(24,0)` });
+      [0, 10].forEach((o, i) => a.append(S('path', { d: `M${o},-6 L${o + 7},0 L${o},6`, fill: 'none', stroke: col, 'stroke-width': 1.8, opacity: 0.9 - i * 0.4 })));
+      n.append(a); if (dir > 25 && dir < 155) labelY = -30;
+    }
+    n.append(T('far-name', d.name, { y: portrait && labelY > 0 ? labelY + 10 : labelY }), S('circle', { r: 40, class: 'hit' }));
+    asButton(n, d.name, () => select(d.id)); g.append(n);
+  });
+  MAP.systems.forEach(s => {
+    if (isLocked(s)) {                                     /* gesperrt: nur ein Gerücht mit Schloss, kein Zugang */
+      const p = P(s), col = fcol(s.control[0]), n = S('g', { class: 'far', transform: `translate(${p.x},${p.y})`, 'data-id': s.id });
+      n.append(S('circle', { r: 30, class: 'ring' }), S('circle', { r: 62, fill: 'none', stroke: col, 'stroke-width': 1.2, 'stroke-dasharray': '3 9', opacity: .6 }),
+        S('rect', { x: -8, y: -3, width: 16, height: 12, rx: 2.5, fill: col }), S('path', { d: 'M-5,-3 V-7 a5,5 0 0 1 10,0 V-3', fill: 'none', stroke: col, 'stroke-width': 2.2 }),
+        T('far-name', s.name.replace('-System', ''), { y: portrait ? 104 : 92 }), S('circle', { r: 70, class: 'hit' }));
+      asButton(n, `${s.name}: Koordinaten unvollständig`, () => select(s.id)); g.append(n); return;
+    }
+    const p = P(s), n = S('g', { class: 'sys', transform: `translate(${p.x},${p.y})`, 'data-id': s.id }), gid = 'halo-' + s.id;
+    n.append(S('defs', {}, S('radialGradient', { id: gid }, S('stop', { offset: 0, 'stop-color': s.starColor, 'stop-opacity': .5 }), S('stop', { offset: .35, 'stop-color': s.starColor, 'stop-opacity': .12 }), S('stop', { offset: 1, 'stop-color': s.starColor, 'stop-opacity': 0 }))));
+    n.append(S('circle', { r: 96, fill: `url(#${gid})` }), S('circle', { r: 46, class: 'ring' }));
+    if (fresh === s.id && !reduce) { const w = S('circle', { r: 34, fill: 'none', stroke: '#fff', 'stroke-width': 2, opacity: 0 }); w.append(S('animate', { attributeName: 'r', values: '34;170', dur: '1.6s', repeatCount: '3' }), S('animate', { attributeName: 'opacity', values: '.9;0', dur: '1.6s', repeatCount: '3' })); n.append(w); }
+    const ring = controlRing(32, s.control, 3); if (s.contested) spin(ring, 26); n.append(ring);
+    n.append(S('circle', { r: 10, fill: s.starColor }), S('circle', { r: 4.5, fill: '#fff', opacity: .9 }));
+    n.append(T('sys-name', s.name.replace('-System', ''), { y: portrait ? 84 : 70 }));
+    if (s.contested) n.append(T('war', 'umkämpft', { y: portrait ? 114 : 92, 'text-anchor': 'middle' }));
+    if (MAP.crew.system === s.id) n.append(hereMark(-52, portrait));
+    n.append(S('circle', { r: 78, class: 'hit' }));
+    asButton(n, `${s.name} öffnen`, () => enterSystem(s.id)); g.append(n);
+  });
+}
+
+/* ---------- Systemansicht ---------- */
+let orbiters = [];
+function drawBody(b, uid) {
+  const g = S('g', {}), r = b.size, ty = TYPES[b.type] || TYPES.unknown;
+  if (b.type === 'unknown' || b.known === 'unbekannt') { g.append(S('circle', { r, class: 'unk' }), T('unk-q', '?', { y: r * 0.4, 'font-size': Math.max(9, r * 1.15) })); return { g }; }
+  if (b.type === 'debris') {
+    const rnd = rng(11); g.append(S('circle', { r: r * 2.1, fill: fcol('schwarm'), opacity: .1 }));
+    for (let i = 0; i < 18; i++) { const a = rnd() * 6.283, d = rnd() * r * 1.9, s = 1.5 + rnd() * 4.5, x = Math.cos(a) * d, y = Math.sin(a) * d * 0.7;
+      g.append(S('path', { d: `M${x - s},${y} L${x},${y - s * 0.8} L${x + s * 0.9},${y + s * 0.2} L${x + s * 0.1},${y + s}Z`, fill: i % 5 ? '#8a8f99' : '#b99be0', opacity: (0.5 + rnd() * 0.5).toFixed(2), transform: `rotate(${(rnd() * 90).toFixed(0)} ${x} ${y})` })); }
+    return { g };
+  }
+  if (b.type === 'belt') { g.append(S('path', { d: `M0,${-r} L${r},0 L0,${r} L${-r},0Z`, fill: '#2a1a0e', stroke: fcol('outlaws'), 'stroke-width': 2 }), S('circle', { r: 2.5, fill: fcol('outlaws') })); return { g }; }
+  const clip = 'clip-' + uid;
+  g.append(S('defs', {}, S('clipPath', { id: clip }, S('circle', { r }))), S('circle', { r, fill: ty.c }));
+  const tex = S('g', { 'clip-path': `url(#${clip})` });
+  if (ty.bands) [[-0.62, .16, '#fff'], [-0.2, .1, '#000'], [0.12, .2, '#fff'], [0.5, .14, '#000'], [0.78, .1, '#fff']].forEach(([o, h, c]) => tex.append(S('rect', { x: -r, y: o * r, width: r * 2, height: Math.max(1.5, h * r), fill: c, opacity: .2 })));
+  if (ty.lattice) for (let i = -3; i <= 3; i++) tex.append(S('line', { x1: -r, x2: r, y1: i * r / 3.2, y2: i * r / 3.2, stroke: '#9fe6ff', 'stroke-width': .8, opacity: .45 }), S('line', { y1: -r, y2: r, x1: i * r / 3.2, x2: i * r / 3.2, stroke: '#9fe6ff', 'stroke-width': .6, opacity: .28 }));
+  if (b.type === 'lava') tex.append(S('circle', { r: r * 0.5, cx: r * 0.2, cy: r * 0.15, fill: '#ffb14a', opacity: .5 }));
+  if (b.type === 'terra') tex.append(S('ellipse', { rx: r * 0.7, ry: r * 0.34, cx: -r * 0.1, cy: r * 0.3, fill: '#3d6f8a', opacity: .6 }), S('ellipse', { rx: r * 0.4, ry: r * 0.2, cx: r * 0.4, cy: -r * 0.45, fill: '#3d6f8a', opacity: .5 }));
+  g.append(tex);
+  const shade = S('circle', { r, fill: 'url(#shade)' }); g.append(shade);
+  if (b.ring) g.append(S('ellipse', { rx: r * 1.75, ry: r * 0.42, fill: 'none', stroke: '#d8c9a8', 'stroke-width': 2.5, opacity: .55, transform: 'rotate(-14)' }));
+  if (b.double) { const x = S('g', { transform: `translate(${r * 1.55},${-r * 0.5})` }), r2 = r * 0.72; x.append(S('circle', { r: r2, fill: '#8fb4c2' }), S('circle', { r: r2, fill: 'url(#shade)' })); g.append(x); }
+  return { g, shade };
+}
+function bodyNode(b, cls, sysId) {
+  const btn = S('g', { class: cls, 'data-id': b.id }), labels = [], known = b.known !== 'unbekannt' && b.type !== 'unknown';
+  btn.append(S('circle', { r: b.size + 10, class: 'ring' }));
+  if (b.control && b.control.length) { const ring = controlRing(b.size + 5, b.control, cls === 'moon' ? 1.8 : 2.4); if (b.contested) spin(ring, 18); btn.append(ring); }
+  const vis = drawBody(b, sysId + '-' + b.id); btn.append(vis.g);
+  if (known && cls === 'moon') btn.append(T('m-name', b.name, { x: b.size + 7, y: 5 }));
+  if (known && cls !== 'moon') { labels.push(T('p-name', b.name, {})); if (b.contested) labels.push(T('war p-war', 'umkämpft', {})); btn.append(...labels); }
+  btn.append(S('circle', { r: Math.max(b.size + 9, cls === 'moon' ? 15 : 24), class: 'hit' }));
+  asButton(btn, known ? b.name : 'Unbekannter Körper', () => select(b.id));
+  return { btn, shade: vis.shade, labels };
+}
+function setLabels(o, side) {   /* side 0 = unter dem Planeten (Hochformat), sonst links/rechts nach außen */
+  const [n, w] = o.labels; if (!n) return;
+  if (side === 0) { n.setAttribute('x', 0); n.setAttribute('y', o.belowY); n.setAttribute('text-anchor', 'middle'); if (w) { w.setAttribute('x', 0); w.setAttribute('y', o.belowY + 22); w.setAttribute('text-anchor', 'middle'); } return; }
+  const anchor = side < 0 ? 'end' : 'start';
+  n.setAttribute('x', side * o.labelX); n.setAttribute('y', w ? -1 : 7); n.setAttribute('text-anchor', anchor);
+  if (w) { w.setAttribute('x', side * o.labelX); w.setAttribute('y', 17); w.setAttribute('text-anchor', anchor); }
+}
+function renderSystem(s) {
+  const g = gSystem; g.replaceChildren(); orbiters = [];
+  const n = s.bodies.length, frac = i => n > 1 ? 0.22 + 0.78 * i / (n - 1) : 0.6, k = G.RY / G.RX;
+  s.bodies.forEach((b, i) => {
+    const rx = G.RX * frac(i), ry = G.RY * frac(i);
+    if (b.type === 'belt') {
+      const rnd = rng(31 + i), dots = S('g', { class: 'orbit', style: 'stroke:none' });
+      for (let j = 0; j < 240; j++) { const a = rnd() * 6.283, q = (rnd() - 0.5) * 30; dots.append(S('circle', { cx: (G.cx + Math.cos(a) * (rx + q)).toFixed(1), cy: (G.cy + Math.sin(a) * (ry + q * k)).toFixed(1), r: (0.8 + rnd() * 1.9).toFixed(1), fill: '#8d8477', opacity: (0.3 + rnd() * 0.5).toFixed(2) })); }
+      g.append(dots);
+    } else g.append(S('ellipse', { cx: G.cx, cy: G.cy, rx, ry, class: 'orbit' + (b.known === 'unbekannt' ? ' unknown' : b.type === 'debris' ? ' broken' : '') }));
+  });
+  const gid = 'sun-' + s.id, sr = Math.max(56, Math.min(104, Math.min(G.RX, G.RY) * 0.27)), star = S('g', { class: 'star', transform: `translate(${G.cx},${G.cy})`, 'data-id': s.id });
+  star.append(S('defs', {}, S('radialGradient', { id: gid }, S('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 1 }), S('stop', { offset: .16, 'stop-color': s.starColor, 'stop-opacity': .95 }), S('stop', { offset: .4, 'stop-color': s.starColor, 'stop-opacity': .2 }), S('stop', { offset: 1, 'stop-color': s.starColor, 'stop-opacity': 0 }))));
+  star.append(S('circle', { r: sr, fill: `url(#${gid})` }), S('circle', { r: sr * 0.42, class: 'ring' }), S('circle', { r: sr * 0.42, class: 'hit' }));
+  asButton(star, `${s.name}: Überblick`, () => select(s.id)); g.append(star);
+
+  s.bodies.forEach((b, i) => {
+    const wrap = S('g', {}), moons = [], mr = (b.moons || []).reduce((m, x) => Math.max(m, x.r), 0);
+    (b.moons || []).forEach(m => wrap.append(S('ellipse', { rx: m.r, ry: m.r * MOON_TILT, class: 'orbit' + (m.known === 'unbekannt' ? ' unknown' : '') })));
+    const node = bodyNode(b, 'planet', s.id); wrap.append(node.btn);
+    if (MAP.crew.system === s.id && MAP.crew.body === b.id) wrap.append(hereMark(-(b.size + 14), portrait));
+    (b.moons || []).forEach(m => { const mn = bodyNode(m, 'moon', s.id); wrap.append(mn.btn); moons.push({ id: m.id, g: mn.btn, r: m.r, phase: (m.phase || 0) * Math.PI / 180, speed: 0.22 / Math.sqrt(m.r / 40), x: 0, y: 0 }); });
+    g.append(wrap);
+    const o = { id: b.id, wrap, shade: node.shade, labels: node.labels, side: null, x: 0, y: 0, moons,
+      labelX: mr ? mr + 16 : b.size + (b.double ? b.size * 2.4 : b.ring ? b.size * 1.9 : 13), belowY: Math.max(b.size, mr * MOON_TILT) + 32,
+      rx: G.RX * frac(i), ry: G.RY * frac(i), phase: (b.phase != null ? b.phase : i * 137.5) * Math.PI / 180, speed: b.type === 'belt' ? 0.004 : 0.075 / Math.pow(i + 1, 1.25) };
+    if (portrait) { o.side = 0; setLabels(o, 0); }
+    orbiters.push(o);
+  });
+  place(simT);
+}
+let simT = 0, lastTs = 0;
+function place(t) {
+  for (const o of orbiters) {
+    const a = o.phase + t * o.speed; o.x = G.cx + Math.cos(a) * o.rx; o.y = G.cy + Math.sin(a) * o.ry;
+    o.wrap.setAttribute('transform', `translate(${o.x.toFixed(2)},${o.y.toFixed(2)})`);
+    if (o.side !== 0) { const side = o.x < G.cx - 4 ? -1 : o.x > G.cx + 4 ? 1 : (o.side || 1); if (side !== o.side) { o.side = side; setLabels(o, side); } }
+    if (o.shade) o.shade.setAttribute('transform', `rotate(${(Math.atan2(G.cy - o.y, G.cx - o.x) * 180 / Math.PI - 180).toFixed(1)})`);
+    for (const m of o.moons) { const ma = m.phase + t * m.speed; m.x = Math.cos(ma) * m.r; m.y = Math.sin(ma) * m.r * MOON_TILT; m.g.setAttribute('transform', `translate(${m.x.toFixed(2)},${m.y.toFixed(2)})`); }
+  }
+}
+function tick(ts) {
+  const dt = lastTs ? Math.min(0.1, (ts - lastTs) / 1000) : 0; lastTs = ts;
+  if (state.system && !state.sel && !reduce) { simT += dt; place(simT); }   /* Umlauf ruht, solange eine Info-Karte offen ist */
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- Kopf, Hinweis, Navigation ---------- */
+const seen = { system: false, body: false };
+function chrome() {
+  const t = $('title'), s = state.system && INDEX[state.system].obj;
+  $('back').hidden = !s;
+  if (s) { t.disabled = false; t.innerHTML = `${esc(s.name)} <span class="i" aria-hidden="true">ⓘ</span>`; t.setAttribute('aria-label', `${s.name}: Überblick anzeigen`); }
+  else { t.disabled = true; t.textContent = 'Sektor Proxus'; t.removeAttribute('aria-label'); }
+  const h = $('hint'), news = !s && fresh ? `${INDEX[fresh].obj.name} freigeschaltet` : '';
+  h.textContent = news || (s ? 'Wähle einen Planeten' : 'Wähle ein System');
+  h.classList.toggle('off', !!state.sel || (!news && (s ? seen.body : seen.system)));
+}
+$('back').onclick = () => leaveSystem();
+$('title').onclick = () => { if (state.system) select(state.system); };
+function writeHash() { try { history.replaceState(null, '', state.system ? '#/' + state.system : location.pathname + location.search); } catch (_) {} }
+function swap(showSystem, origin, done) {
+  const from = showSystem ? gSector : gSystem, to = showSystem ? gSystem : gSector;
+  const fin = () => { from.style.display = 'none'; from.classList.remove('away-in', 'away-out'); to.style.display = ''; done(); };
+  if (reduce) { fin(); return; }
+  from.style.transformOrigin = `${origin.x}px ${origin.y}px`;
+  from.classList.add(showSystem ? 'away-in' : 'away-out');
+  setTimeout(() => {
+    fin(); to.style.transformOrigin = showSystem ? `${G.cx}px ${G.cy}px` : `${origin2().x}px ${origin2().y}px`;
+    to.classList.add(showSystem ? 'away-out' : 'away-in'); to.getBoundingClientRect();
+    setTimeout(() => to.classList.remove('away-in', 'away-out'), 30);
+  }, 380);
+}
+let lastSys = null;
+const origin2 = () => lastSys ? P(lastSys) : { x: 800, y: 500 };
+function enterSystem(id, instant) {
+  const s = INDEX[id].obj, from = P(s); if (isLocked(s)) { select(id); return; }
+  seen.system = true; lastSys = s; fresh = null; closeCard(true);
+  const show = () => { state.system = id; simT = 0; layout(); renderSystem(s); vb = { ...base }; applyVB(); chrome(); writeHash(); };
+  if (instant) { gSector.style.display = 'none'; gSystem.style.display = ''; show(); } else swap(true, from, show);
+}
+function leaveSystem() {
+  closeCard(true);
+  swap(false, { x: G.cx, y: G.cy }, () => { state.system = null; layout(); renderSector(); vb = { ...base }; applyVB(); chrome(); writeHash(); });
+}
+
+/* ---------- Info-Karte: ein Reiter zur Zeit ---------- */
+function rowsHtml(pairs) {
+  return '<dl class="rows">' + pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v == null ? '<span class="none">fehlt im Archiv</span>' : String(v)[0] === '§' ? `<span class="lock">🔒 ${esc(String(v).slice(1))}</span>` : esc(v)}</dd>`).join('') + '</dl>';
+}
+function frontHtml(front) {
+  if (!front) return '';
+  return `<div class="front" aria-hidden="true">${front.map(([f, p]) => `<span style="--c:${f === 'unbekannt' ? 'rgba(255,255,255,.18)' : fcol(f)};width:${p}%"></span>`).join('')}</div>
+    <div class="frontkey">${front.map(([f, p]) => `<span><i style="--c:${f === 'unbekannt' ? 'rgba(255,255,255,.3)' : fcol(f)}"></i>${esc(fac(f).short || fac(f).name)} ${p} %</span>`).join('')}</div>`;
+}
+function gapsHtml(open, pct) {
+  return (open && open.length ? `<ul>${open.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '') +
+    (pct != null ? `<div class="meter">Karte zu ${pct} % vollständig<div class="track"><div class="fill" style="width:${pct}%"></div></div></div>` : '');
+}
+function model(e) {
+  const o = e.obj, tabs = [];
+  if (e.kind === 'ustar') return { kick: 'Nicht kartiert', name: 'Unbekannter Stern', who: [], tabs: [{ id: 'ov', label: 'Überblick', html: '<p>Ein Stern ohne Archiveintrag. Niemand weiß, was dort ist.</p>' }] };
+  if (e.kind === 'system' && isLocked(o)) {
+    const pair = i => `<span class="pair"><input data-k="L" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Koordinate ${i + 1}, erstes Feld"><input data-k="D" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Koordinate ${i + 1}, zweites Feld"></span>`;
+    tabs.push({ id: 'ov', label: 'Überblick', html: `<p>${esc(o.lock.lead)}</p><div class="lbl">Koordinaten</div><div class="coords" id="coords" data-sys="${esc(o.id)}">${codeOf(o).map((_, i) => pair(i)).join('')}</div><p class="msg" id="coordMsg"></p>` });
+    tabs.push({ id: 'gap', label: 'Unbekannt', html: gapsHtml(o.lock.open, null) });
+    return { kick: 'Koordinaten unvollständig', name: o.name, who: o.control, tabs };
+  }
+  if (e.kind === 'system') {
+    tabs.push({ id: 'ov', label: 'Überblick', html: `<p>${esc(o.summary)}</p>${frontHtml(o.front)}` });
+    tabs.push({ id: 'gap', label: 'Unbekannt', html: gapsHtml(o.open, o.complete) });
+    return { kick: (o.contested ? '<b>Umkämpft</b> · ' : '') + 'Sonnensystem', name: o.name, who: o.control, tabs };
+  }
+  const facts = Object.entries(o.facts || {});
+  const target = o.signal && INDEX[o.signal] ? INDEX[o.signal].obj : null;
+  const signal = target && target.lock ? `<button class="play" id="play" data-sys="${esc(target.id)}"><span aria-hidden="true">▶</span> Signal anhören</button><div class="dots" id="dots" aria-hidden="true">${codeOf(target).map(() => '<i></i>').join('')}</div>${o.showHz ? '<p class="hz" id="hz"></p>' : ''}${!isLocked(target) ? `<p class="crew"><b>Notiz der Crew</b>Die vier Töne sind der Kurs nach ${esc(target.name.replace('-System', ''))}.</p>` : ''}` : '';
+  tabs.push({ id: 'ov', label: 'Überblick', html: `<p>${esc(o.lead || '')}</p>${o.crew ? `<p class="crew"><b>Notiz der Crew</b>${esc(o.crew)}</p>` : ''}${frontHtml(o.front)}${signal}` });
+  if (facts.length || o.archive) tabs.push({ id: 'data', label: 'Daten', html: rowsHtml((o.archive ? [['Archiv', o.archive]] : []).concat(facts)) });
+  if (o.places && o.places.length) tabs.push({ id: 'places', label: 'Orte', html: `<ul>${o.places.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` });
+  if ((o.open && o.open.length) || o.complete != null) tabs.push({ id: 'gap', label: 'Unbekannt', html: gapsHtml(o.open, e.kind === 'distant' ? null : o.complete) });
+  const war = o.contested ? '<b>Umkämpft</b> · ' : '';
+  if (e.kind === 'distant') return { kick: o.far ? `Außerhalb der Karte · ${esc(o.dist)} entfernt` : 'Ort im Sektor · ' + KNOWN[o.known], name: o.name, who: o.faction && o.faction !== 'unbekannt' ? [o.faction] : [], tabs };
+  const unknown = o.type === 'unknown' || o.known === 'unbekannt';
+  const kick = e.kind === 'moon' ? `${war}Mond von ${esc(e.parent.name)} · ${KNOWN[o.known]}` : `${war}${esc((TYPES[o.type] || TYPES.unknown).n)} · ${KNOWN[o.known]}`;
+  return { kick, name: unknown && e.kind === 'moon' ? 'Unbekannter Mond' : o.name, who: o.control || [], tabs };
+}
+function renderCard() {
+  const m = model(INDEX[state.sel]), tab = m.tabs.find(t => t.id === state.tab) || m.tabs[0];
+  cardBody.innerHTML = `<p class="kick">${m.kick}</p><h2>${esc(m.name)}</h2>
+    ${m.who.length ? `<div class="who">${m.who.map(f => `<span><i style="--c:${fcol(f)}"></i>${esc(fac(f).name)}</span>`).join('')}</div>` : ''}
+    ${m.tabs.length > 1 ? `<div class="seg" role="tablist">${m.tabs.map(t => `<button role="tab" aria-selected="${t.id === tab.id}" data-tab="${t.id}">${t.label}</button>`).join('')}</div>` : ''}
+    <div class="pane" role="tabpanel">${tab.html}</div>`;
+  cardBody.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; renderCard(); card.scrollTop = 0; });
+  wireCoords(); wirePlay();
+}
+
+/* ---------- Koordinaten eingeben ---------- */
+function wireCoords() {
+  const box = $('coords'); if (!box) return;
+  const inputs = [...box.querySelectorAll('input')], msg = $('coordMsg'), sys = INDEX[box.dataset.sys].obj;
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', () => {
+      const ch = inp.value.slice(-1).toUpperCase(), ok = /[A-Z0-9]/.test(ch);     /* bewusst keine Erklärung, welche Zeichen gültig sind */
+      inp.value = ok ? ch : ''; box.classList.remove('bad'); msg.textContent = '';
+      if (!ok) return;
+      if (i < inputs.length - 1) inputs[i + 1].focus();
+      if (inputs.every(x => x.value)) check();
+    });
+    inp.addEventListener('keydown', e => { if (e.key === 'Backspace' && !inp.value && i > 0) { inputs[i - 1].value = ''; inputs[i - 1].focus(); e.preventDefault(); } });
+    inp.addEventListener('focus', () => inp.select());
+  });
+  function check() {
+    if (inputs.map(x => x.value).join('') !== codeOf(sys).join('')) { box.classList.add('bad'); msg.textContent = 'Kein Kurs gefunden.'; return; }
+    box.classList.add('ok'); inputs.forEach(x => { x.disabled = true; }); msg.className = 'msg ok'; msg.textContent = 'Kurs gesetzt.';
+    setTimeout(() => { unlocked.add(sys.id); saveUnlocked(); fresh = sys.id; closeCard(true); renderSector(); chrome(); animVB(base); }, 1000);
+  }
+}
+
+/* ---------- Signal der Bake: vier Töne, im Browser erzeugt ---------- */
+let actx = null, playing = false;
+function noteFreq(n) {                                   /* deutsche Tonnamen: H = h, B = b (ein Halbton unter H) */
+  const m = /^([A-H])([1-9])$/.exec(n); if (!m) return 440;
+  return 440 * Math.pow(2, ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 10, H: 11 }[m[1]] - 9) / 12 + (+m[2] - 4));
+}
+function playSignal(notes, onStep, onEnd) {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { onEnd(); return; }
+  actx = actx || new AC(); if (actx.resume) actx.resume();
+  const t0 = actx.currentTime + 0.1, step = 0.85, dur = 0.8;
+  const out = actx.createGain(), delay = actx.createDelay(1), fb = actx.createGain(), wet = actx.createGain();
+  out.gain.value = 0.9; delay.delayTime.value = 0.36; fb.gain.value = 0.3; wet.gain.value = 0.3;      /* leichtes Echo, damit es nach Weltraum klingt */
+  out.connect(actx.destination); out.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(actx.destination);
+  notes.forEach((n, i) => {
+    const f = noteFreq(n), t = t0 + i * step;
+    [['sine', 1, 0.34], ['triangle', 2, 0.05], ['sine', 3, 0.02]].forEach(([type, mult, vol]) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f * mult;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0006, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05);
+    });
+    setTimeout(() => onStep(i, f), (t - actx.currentTime) * 1000);
+  });
+  const total = (t0 - actx.currentTime + notes.length * step + 0.3) * 1000;
+  setTimeout(onEnd, total); setTimeout(() => { try { out.disconnect(); wet.disconnect(); fb.disconnect(); delay.disconnect(); } catch (_) {} }, total + 2500);
+}
+function wirePlay() {
+  const btn = $('play'); if (!btn) return;
+  btn.disabled = playing;
+  btn.onclick = () => {
+    if (playing) return; playing = true; btn.disabled = true;
+    const lit = i => { const d = $('dots'); if (d) [...d.children].forEach((x, k) => x.classList.toggle('on', k === i)); };
+    playSignal(codeOf(INDEX[btn.dataset.sys].obj),
+      (i, f) => { lit(i); const hz = $('hz'); if (hz) hz.textContent = Math.round(f) + ' Hz'; },
+      () => { playing = false; lit(-1); const b = $('play'), hz = $('hz'); if (b) b.disabled = false; if (hz) hz.textContent = ''; });
+  };
+}
+function objPos(id) {
+  const e = INDEX[id];
+  if (e.kind === 'system') return state.system ? { x: G.cx, y: G.cy } : P(e.obj);
+  if (e.kind === 'distant' || e.kind === 'ustar') return SP(id);
+  const o = orbiters.find(o => o.id === (e.kind === 'moon' ? e.parent.id : id));
+  if (e.kind === 'moon') { const m = o.moons.find(m => m.id === id); return { x: o.x + m.x, y: o.y + m.y }; }
+  return { x: o.x, y: o.y };
+}
+function focusVB(id) {   /* Auswahl rückt in die Mitte der freien Fläche neben bzw. über der Karte */
+  const m = measure(), e = INDEX[id], wide = m.w > 720;
+  const z = e.kind === 'moon' ? 2.1 : e.kind === 'body' ? 1.6 : e.kind === 'system' && state.system ? 1 : 1.25, u = upp / z, p = objPos(id);
+  const px = wide ? (m.w - 396) / 2 : m.w / 2, py = wide ? m.h / 2 : m.h * 0.27 + 20;
+  return { x: p.x - px * u, y: p.y - py * u, w: m.w * u, h: m.h * u };
+}
+function mark() {
+  document.querySelectorAll('.node.on,.node.near').forEach(n => n.classList.remove('on', 'near'));
+  if (!state.sel) return;
+  const layer = state.system ? gSystem : gSector, n = layer.querySelector(`[data-id="${state.sel}"]`), e = INDEX[state.sel]; if (!n) return;
+  n.classList.add('on');
+  if (e.kind === 'body') (e.obj.moons || []).forEach(m => { const x = layer.querySelector(`[data-id="${m.id}"]`); x && x.classList.add('near'); });
+  if (e.kind === 'moon') { const x = layer.querySelector(`[data-id="${e.parent.id}"]`); x && x.classList.add('near'); }
+}
+function select(id) {
+  const e = INDEX[id]; if (!e) return;
+  if (e.kind === 'body' || e.kind === 'moon') seen.body = true;
+  state.sel = id; state.tab = 'ov'; renderCard(); card.scrollTop = 0; card.classList.add('open');
+  svg.classList.toggle('focus', !(e.kind === 'system' && state.system)); mark(); chrome(); animVB(focusVB(id));
+}
+function closeCard(silent) {
+  if (!state.sel && !card.classList.contains('open')) return;
+  state.sel = null; card.classList.remove('open'); svg.classList.remove('focus'); mark();
+  if (!silent) { chrome(); animVB(base); }
+}
+$('cardClose').onclick = () => closeCard();
+svg.addEventListener('click', () => closeCard());
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (state.sel) closeCard(); else if (state.system) leaveSystem(); } });
+
+/* ---------- Start & Größenänderung ---------- */
+let sized = '';
+function refit() {
+  const m = measure(), key = Math.round(m.w) + 'x' + Math.round(m.h); if (key === sized) return; sized = key;
+  layout(); if (state.system) renderSystem(INDEX[state.system].obj); else renderSector();
+  mark(); cancelAnimationFrame(anim); vb = state.sel ? focusVB(state.sel) : { ...base }; applyVB();
+}
+new ResizeObserver(refit).observe(stage); addEventListener('resize', refit);
+layout(); renderSector(); vb = { ...base }; applyVB(); chrome();
+(function fromHash() { const id = location.hash.replace(/^#\/?/, '').split('/')[0]; if (id && INDEX[id] && INDEX[id].kind === 'system' && !isLocked(INDEX[id].obj)) enterSystem(id, true); })();
+</script>
+</body>
+</html>

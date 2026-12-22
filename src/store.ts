@@ -4,7 +4,7 @@
  * Owlbear erzwingt das nicht serverseitig. Siehe README.)
  */
 import { CONFIG, difficultyByKey } from './config';
-import { canReroll, evaluate, OUTCOME_LABEL, rollD100, type Outcome } from './dice';
+import { canReroll, evaluate, isSuccess, damageText, OUTCOME_LABEL, rollDamage, rollD100, type Outcome } from './dice';
 import { emptyCatalog, HERO_IDS, heroIdentity, loadCatalog, lookupItem, nameKey, reconcileInventory, type Catalog } from './catalog';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
 import {
@@ -29,9 +29,9 @@ export interface LastRoll {
   reroll: boolean;
 }
 
-interface RollSpec { label: string; value: number; cat: Cat; damage?: string }
+interface RollSpec { label: string; value: number; cat: Cat; damage?: string; weaponClass?: number; modifier?: number; attack?: boolean }
 
-export interface Weapon { index: number; key: string; name: string; label: string; dice: number; damage: string }
+export interface Weapon { index: number; key: string; name: string; label: string; dice: number; skill: string; modifier: number; attack: boolean; weaponClass: number; cat: Cat; damage: string }
 
 export class Store {
   role: Role = 'PLAYER';
@@ -176,6 +176,19 @@ export class Store {
 
   itemInfo(key: string): CatalogItem | null { return lookupItem(this.catalog, key); }
 
+  async setWeapon(id: string, field: 'weaponClass' | 'modifier', raw: unknown): Promise<boolean> {
+    if (!this.isGM) return this.deny();
+    const item = this.itemInfo(id);
+    if (!item?.attack) return false;
+    const value = field === 'weaponClass' ? clampInt(raw, 1, 5) : clampInt(raw, -100, 100);
+    if (value === null) return false;
+    const key = KEY.weapon(item.id);
+    const previous = (await this.b.getRoomMetadata())[key];
+    const settings = Array.isArray(previous) ? previous.slice(0, 2) : [item.weaponClass, item.modifier];
+    settings[field === 'weaponClass' ? 0 : 1] = value;
+    return this.write({ [key]: settings });
+  }
+
   /** Waffen = gehaltene Gegenstände mit Würfelwert im Katalog. */
   weapons(c: Character): Weapon[] {
     const out: Weapon[] = [];
@@ -183,18 +196,17 @@ export class Store {
     c.items.forEach((it, index) => {
       const info = this.itemInfo(it.key);
       if (!info) return;
-      const linked: Record<string, string> = {
-        'patient-213': 'Servitor Kontrolle', 'gehstock-stossklinge': 'Waffenkunst-NK',
-        'skalpell': 'Waffenkunst-NK', 'toasty': 'Nahkampf', 'schrotflinte': 'Fernkampf',
-        'laserwaffe': 'Fernkampf (LK)', 'messer': 'Nahkampf (Messer)',
-        'exo-faeuste': 'Nahkampf', 'flammenwerfer': 'Fernkampf', 'unterarm-laser': 'Fernkampf',
-        'schulter-raketen': 'Fernkampf', 'rogers-klauen': 'Nahkampf', 'rogers-spinnennetz': 'Fallen stellen',
-      };
-      const dice = c.skills.find(s => s.name === linked[info.id])?.value
-        ?? (info.id === 'schrotflinte' ? c.talents.handeln.value : info.dice);
+      if (!info.skill && !info.dice) return;
+      const linked = c.skills.find(s => byName(s.name, info.skill) === 0);
+      const fallback = !linked && info.id === 'schrotflinte';
+      const dice = linked?.value ?? (fallback ? c.talents.handeln.value : info.dice);
+      const skill = linked?.name ?? (fallback ? 'Handeln' : info.skill);
       if (dice <= 0) return;
       const label = info.id === 'patient-213' ? 'Patient 213 · Auskundschaften' : info.name;
-      out.push({ index, key: it.key, name: info.name, label, dice, damage: info.damage });
+      const settings = this.lastMeta?.[KEY.weapon(info.id)];
+      const weaponClass = (Array.isArray(settings) ? clampInt(settings[0], 1, 5) : null) ?? info.weaponClass;
+      const modifier = (Array.isArray(settings) ? clampInt(settings[1], -100, 100) : null) ?? info.modifier;
+      out.push({ index, key: it.key, name: info.name, label, dice, skill, cat: linked?.cat ?? 'handeln', modifier, attack: info.attack, weaponClass, damage: info.attack ? '1W10 + ' + weaponClass : '' });
     });
     return out;
   }
@@ -517,7 +529,7 @@ export class Store {
     const c = this.chars.get(id);
     const action = c && this.weapons(c).find((w) => w.key === key);
     if (!action) return Promise.resolve(null);
-    return this.perform(id, { label: action.label, value: action.dice, cat: 'handeln', damage: action.damage });
+    return this.perform(id, { label: action.label, value: action.dice, cat: action.cat, damage: action.damage, weaponClass: action.weaponClass, modifier: action.modifier, attack: action.attack });
   }
 
   private async perform(id: string, spec: RollSpec, opts: { bonus?: number; target?: number; reroll?: boolean } = {}): Promise<LogEntry | null> {
@@ -528,8 +540,14 @@ export class Store {
     const bonus = opts.bonus ?? this.check.bonus;
     const target = opts.target ?? diff.target;
     const natural = rollD100();
-    const { total, outcome } = evaluate({ natural, skill: spec.value, bonus, target });
+    const { total, outcome } = evaluate({ natural, skill: spec.value + (spec.modifier ?? 0), bonus, target });
     const entry: LogEntry = { ts: Date.now(), char: c.name, skill: sanitizeText(spec.label, CONFIG.limits.labelLength), natural, value: spec.value, bonus, total, target, outcome };
+    if (spec.modifier) entry.modifier = spec.modifier;
+    if (spec.attack) {
+      entry.attack = true;
+      entry.weaponClass = spec.weaponClass ?? 1;
+      entry.damage = isSuccess(outcome) ? rollDamage(entry.weaponClass) : 0;
+    }
     if (opts.reroll) entry.reroll = true;
     this.last = { charId: id, entry, cat: spec.cat, damage: spec.damage ?? '', reroll: !!opts.reroll };
     this.emit();
@@ -555,7 +573,7 @@ export class Store {
     if (!cur || !canReroll(l.entry.outcome, cur.talents[l.cat].gbp, l.reroll)) return null;
     if (!(await this.adjustGbp(l.charId, l.cat, -1))) return null;
     const e = l.entry;
-    return this.perform(l.charId, { label: e.skill, value: e.value, cat: l.cat, damage: l.damage }, { bonus: e.bonus, target: e.target, reroll: true });
+    return this.perform(l.charId, { label: e.skill, value: e.value, cat: l.cat, damage: l.damage, weaponClass: e.weaponClass, modifier: e.modifier, attack: e.attack }, { bonus: e.bonus, target: e.target, reroll: true });
   }
 
   private async appendLog(entry: LogEntry) {
@@ -585,6 +603,6 @@ export class Store {
     const e = decodeLogEntry(data);
     if (!e) return;
     const variant: Record<Outcome, NotifyVariant> = { crit: 'SUCCESS', success: 'SUCCESS', fail: 'WARNING', fumble: 'ERROR' };
-    this.say(`${e.char}: ${e.skill} ${e.total} / ${e.target}. ${OUTCOME_LABEL[e.outcome]}${e.reroll ? ' (Geistesblitz)' : ''}`, variant[e.outcome]);
+    this.say(`${e.char}: ${e.skill} ${e.total} / ${e.target}. ${OUTCOME_LABEL[e.outcome]}${e.attack ? ' · ' + damageText(e) : ''}${e.reroll ? ' (Geistesblitz)' : ''}`, variant[e.outcome]);
   }
 }

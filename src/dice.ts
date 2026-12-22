@@ -13,12 +13,26 @@ function randomUint32(): number {
  * `source` ist nur für Tests austauschbar.
  */
 export function rollD100(source: () => number = randomUint32): number {
+  return rollDie(100, source);
+}
+
+export function rollDie(sides: 10 | 100, source: () => number = randomUint32): number {
   const range = 0x1_0000_0000; // 2^32
-  const limit = range - (range % 100);
+  const limit = range - (range % sides);
   for (;;) {
     const x = source();
-    if (x < limit) return (x % 100) + 1;
+    if (x < limit) return (x % sides) + 1;
   }
+}
+
+export function rollDamage(weaponClass: number, source: () => number = randomUint32): number {
+  if (!Number.isInteger(weaponClass) || weaponClass < 1 || weaponClass > 5) throw new RangeError('Waffenklasse');
+  return rollDie(10, source) + weaponClass;
+}
+
+export function damageText(e: { attack?: boolean; damage?: number; weaponClass?: number }): string {
+  if (!e.attack || e.damage === undefined || !e.weaponClass) return '';
+  return e.damage ? `${e.damage} Schaden (W10: ${e.damage - e.weaponClass} + ${e.weaponClass})` : '0 Schaden';
 }
 
 export interface EvalInput {

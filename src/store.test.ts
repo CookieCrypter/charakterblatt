@@ -136,13 +136,13 @@ describe('Geistesblitz im Store', () => {
 describe('Vereinfachte Kampfaktionen', () => {
   it('würfelt mit den Werten des Gegenstands und protokolliert den Waffennamen', async () => {
     const { store } = await setup('PLAYER', 'p1');
-    store.catalog = buildCatalog({ version: 2, characters: [{ id: 'mine', name: 'MINE', items: [{ id: 'klinge', name: 'Klinge', type: 'Waffe', dice: 65, damage: '4W10' }] }] });
+    store.catalog = buildCatalog({ version: 2, characters: [{ id: 'mine', name: 'MINE', items: [{ id: 'klinge', name: 'Klinge', type: 'Waffe', dice: 65, weaponClass: 3 }] }] });
     await store.addItem('mine', 'klinge', 1);
     const action = store.weapons(store.current!)[0];
-    expect(action).toMatchObject({ label: 'Klinge', dice: 65, damage: '4W10' });
+    expect(action).toMatchObject({ label: 'Klinge', dice: 65, damage: '1W10 + 3' });
     const roll = await store.rollWeapon('mine', action.key);
     expect(roll).toMatchObject({ skill: 'Klinge', value: 65 });
-    expect(store.last?.damage).toBe('4W10');
+    expect(store.last?.damage).toBe('1W10 + 3');
   });
 });
 
@@ -189,7 +189,7 @@ it('übernimmt 2.3-Ausrüstung einmalig, lässt entfernte Dinge weg und würfelt
   expect(store.chars.get('aren')?.items.map(i=>i.key)).toEqual(['bastard-anzug','Seil','schatulle']);
   expect(store.group.items).toEqual([{key:'sauerstofftank',qty:4},{key:'funkhupe',qty:1}]);
   const actions = (id: string) => Object.fromEntries(store.weapons(store.chars.get(id)!).map(w=>[w.key,w.dice]));
-  expect(actions('scoria')).toEqual({skalpell:50,'patient-106':65,'servitor-schwester':65,'patient-213':80,'gehstock-stossklinge':50});
+  expect(actions('scoria')).toEqual({skalpell:50,'patient-106':80,'servitor-schwester':80,'patient-213':80,'gehstock-stossklinge':50});
   expect(actions('cosmo')).toEqual({toasty:50,schrotflinte:18});
   await store.setCheck({difficulty:'under-12',bonus:-17});
   const roll = await store.rollWeapon('scoria','patient-213');
@@ -197,4 +197,34 @@ it('übernimmt 2.3-Ausrüstung einmalig, lässt entfernte Dinge weg und würfelt
   expect(roll!.total).toBe(roll!.natural + 80 - 17);
   expect(store.log.at(-1)).toEqual(roll);
   expect(store.check.bonus).toBe(0);
+});
+
+describe('Treffer und Waffenschaden', () => {
+  it('übernimmt Skill, Klassenänderung, Trefferbonus und einmaligen SL-Bonus getrennt', async () => {
+    const {store} = await setup('GM','gm');
+    store.catalog = buildCatalog({version:2, characters:[{ id:'mine',name:'MINE',items:[
+      {id:'hammer',name:'Hammer',type:'Waffe',skill:'Nahkampf',weaponClass:3,modifier:2},
+    ]}]});
+    await store.addItem('mine','hammer',1);
+    expect(store.weapons(store.chars.get('mine')!)[0]).toMatchObject({dice:40,weaponClass:3,modifier:2});
+    await store.setSkillValue('mine','Nahkampf',43);
+    await store.setWeapon('hammer','modifier',-4);
+    await store.setWeapon('hammer','weaponClass',5);
+    await store.setCheck({difficulty:'target-0',bonus:10});
+    const hit = (await store.rollWeapon('mine','hammer'))!;
+    expect(hit.total).toBe(hit.natural+43-4+10);
+    expect(hit.damage).toBeGreaterThanOrEqual(6);
+    expect(hit.damage).toBeLessThanOrEqual(15);
+    expect(store.log.at(-1)).toEqual(hit);
+    expect(store.check.bonus).toBe(0);
+    await store.setCheck({difficulty:'target-150'});
+    const miss = (await store.rollWeapon('mine','hammer'))!;
+    expect(miss.damage).toBe(0);
+    expect(store.log.at(-1)).toEqual(miss);
+  });
+
+  it('Spieler dürfen keine Waffenwerte im Raum ändern',async()=>{
+    const {store}=await setup('PLAYER','p1');
+    expect(await store.setWeapon('messer','weaponClass',5)).toBe(false);
+  });
 });

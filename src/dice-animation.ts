@@ -1,4 +1,4 @@
-import { OUTCOME_LABEL } from './dice';
+import { damageText, OUTCOME_LABEL } from './dice';
 import type { LogEntry } from './validate';
 import './dice-animation.css';
 
@@ -28,7 +28,7 @@ function rotate(v: Vec, x: number, y: number, z: number): Vec {
   return [a*cz-d*sz,a*sz+d*cz,e];
 }
 
-function drawDie(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, progress: number, result: number, tens: boolean) {
+function drawDie(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, progress: number, result: number, tens: boolean, damage = false) {
   // The pole of each kite defines its local up direction. Align the winning face
   // with the camera, then rotate around its normal so its number lands upright.
   const up = (face: Face) => unit(subtract(face.points[0], face.points[2]));
@@ -97,8 +97,8 @@ function drawDie(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: 
     ];
     const [a,b]=tangent(horizontal), [c,d]=tangent(vertical);
     ctx.transform(a,b,-c,-d,tx,ty);
-    const number=tens ? String(face.index*10).padStart(2,'0') : String(face.index);
-    ctx.font = `bold ${radius*(tens?.37:.43)}px system-ui`;
+    const number=tens ? String(face.index*10).padStart(2,'0') : String(damage && !face.index ? 10 : face.index);
+    ctx.font = `bold ${radius*(tens || damage ? .37 : .43)}px system-ui`;
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.strokeStyle='#0a111c'; ctx.lineWidth=radius*.025;
     ctx.strokeText(number,0,0);
@@ -119,8 +119,14 @@ export function playDice(entry: LogEntry, onDone?: () => void): () => void {
   const title = document.createElement('span'); title.textContent=`${entry.char} · ${entry.skill}`;
   const total = document.createElement('strong'); total.textContent=String(entry.total);
   const modifier = entry.under ? -entry.bonus : entry.bonus;
-  const calculation = document.createElement('span'); calculation.textContent=`W100 ${entry.natural} ${entry.under ? '−' : '+'} ${entry.value}${modifier ? ` ${modifier>0?'+':'−'} ${Math.abs(modifier)}` : ''} gegen ${entry.target} · ${OUTCOME_LABEL[entry.outcome]}`;
-  result.append(title,total,calculation); overlay.append(canvas,result); document.body.append(overlay);
+  const calculation = document.createElement('span'); calculation.textContent=`W100 ${entry.natural} ${entry.under ? '−' : '+'} ${entry.value}${entry.modifier ? ' ' + (entry.modifier > 0 ? '+' : '') + entry.modifier : ''}${modifier ? ` ${modifier>0?'+':'−'} ${Math.abs(modifier)}` : ''} gegen ${entry.target} · ${OUTCOME_LABEL[entry.outcome]}`;
+  result.append(title,total,calculation);
+  if (entry.attack) {
+    const damage = document.createElement('b');
+    damage.textContent = damageText(entry);
+    result.append(damage);
+  }
+  overlay.append(canvas,result); document.body.append(overlay);
   const ctx=canvas.getContext('2d');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start=performance.now();
@@ -142,6 +148,10 @@ export function playDice(entry: LogEntry, onDone?: () => void): () => void {
       const targetY=h*.41;
       drawDie(ctx,-radius+(left+radius)*travel,h*.29+(targetY-h*.29)*travel,radius,p,Math.floor(value/10),true);
       drawDie(ctx,w+radius+(right-w-radius)*travel,h*.63+(targetY-h*.63)*travel,radius,p,value%10,false);
+      if (entry.damage && entry.weaponClass) {
+        const d = Math.min(1,Math.max(0,(p-.52)/.48));
+        drawDie(ctx, w*.5, -radius+(h*.16+radius)*(1-(1-d)**2),radius*.64,d,(entry.damage-entry.weaponClass)%10,false,true);
+      }
     }
     if (p>=1 || !ctx) result.classList.add('visible');
     if (!done && p<1) raf=requestAnimationFrame(frame);

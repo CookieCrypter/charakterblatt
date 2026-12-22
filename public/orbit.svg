@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -250 800 500" fill="none" stroke="#e1efff">
+  <defs>
+    <g id="wing" stroke-width="1">
+      <path d="M0-237Q230-235 365 0Q230 235 0 237M20-226Q195-202 330 0Q195 202 20 226" opacity=".14"/>
+      <path d="M74-236A227 227 0 0 1 74 236M113-170Q235-91 286 0Q235 91 113 170" opacity=".13"/>
+      <path d="M292-39 322 0 292 39M326-26 348 0 326 26M365 0H398" opacity=".28"/>
+      <path d="m348 0 5-5 5 5-5 5z" fill="#ecf7ff" opacity=".65"/>
+      <circle cx="170" r="95" opacity=".17"/>
+      <circle cx="170" r="101" stroke-dasharray="1 6" opacity=".26"/>
+    </g>
+  </defs>
+  <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+  <circle r="219" opacity=".11"/><circle r="211" stroke-width="5" stroke-dasharray="1 7" opacity=".22"/>
+  <circle r="170" stroke-width="1.6" opacity=".75"/><circle r="175" opacity=".25"/>
+  <circle r="161" stroke-dasharray="1 7" opacity=".56"/>
+  <path d="M0-170 170 0 0 170-170 0Z" opacity=".14"/>
+  <g transform="rotate(45)" fill="#effaff" opacity=".85">
+    <path d="M-5-170 0-177 5-170 0-163ZM-5 170 0 177 5 170 0 163ZM170-5 177 0 170 5 163 0ZM-170-5-177 0-170 5-163 0Z"/>
+  </g>
+</svg>
