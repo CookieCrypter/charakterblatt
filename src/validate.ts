@@ -5,6 +5,7 @@
  */
 import { CONFIG, difficultyByKey } from './config';
 import type { Outcome } from './dice';
+import { sanitizeItemIcon } from './item-icons';
 
 export type Cat = (typeof CONFIG.talents)[number]['key'];
 export const CATS: Cat[] = CONFIG.talents.map((t) => t.key);
@@ -13,7 +14,7 @@ export interface Talent { value: number; gbp: number; gbpMax: number }
 export type Talents = Record<Cat, Talent>;
 export interface Skill { name: string; value: number; cat: Cat }
 /** key = Katalog-ID oder (bei eigenen Gegenständen) der Name */
-export interface Item { key: string; qty: number }
+export interface Item { key: string; qty: number; icon?: string }
 export interface Group { gold: number; items: Item[] }
 export interface Character {
   id: string;
@@ -209,7 +210,8 @@ export function sanitizeItems(raw: unknown, max: number = L.maxItems): Item[] {
     const r = i as Record<string, unknown>;
     const key = typeof r.key === 'string' ? sanitizeText(r.key, L.itemNameLength) : (sanitizeId(r.id) ?? sanitizeText(r.name, L.itemNameLength));
     if (!key) continue;
-    out.push({ key, qty: r.qty === undefined ? 1 : clampQty(r.qty) });
+    const icon = sanitizeItemIcon(r.icon);
+    out.push({ key, qty: r.qty === undefined ? 1 : clampQty(r.qty), ...(icon ? { icon } : {}) });
   }
   return out;
 }
@@ -315,7 +317,7 @@ export type CompactChar = {
   g: number;
   t: [number, number, number][];
   s: [string, number, number][];
-  i: [string, number][];
+  i: CompactItem[];
 };
 
 export function encodeChar(c: Character): CompactChar {
@@ -329,7 +331,7 @@ export function encodeChar(c: Character): CompactChar {
     g: c.gold,
     t: CATS.map((k) => [c.talents[k].value, c.talents[k].gbp, c.talents[k].gbpMax]),
     s: c.skills.map((s) => [s.name, s.value, CATS.indexOf(s.cat)]),
-    i: c.items.map((i) => [i.key, i.qty]),
+    i: c.items.map(encodeItem),
   };
 }
 
@@ -354,14 +356,19 @@ export function decodeChar(id: string, raw: unknown): Character | null {
     gold: r.g,
     talents,
     skills: arr(r.s).map((t) => (Array.isArray(t) ? { name: t[0], value: t[1], cat: CATS[t[2] as number] } : null)),
-    items: arr(r.i).map((t) => (Array.isArray(t) ? { key: t[0], qty: t[1] } : null)),
+    items: arr(r.i).map(decodeItem),
   });
 }
 
-export type CompactGroup = { gold: number; items: [string, number][] };
+/** Gegenstand in der Metadata: `[Schlüssel, Menge]`, mit gewähltem Icon `[Schlüssel, Menge, Icon]`. */
+export type CompactItem = [string, number] | [string, number, string];
+const encodeItem = (i: Item): CompactItem => (i.icon ? [i.key, i.qty, i.icon] : [i.key, i.qty]);
+const decodeItem = (t: unknown) => (Array.isArray(t) ? { key: t[0], qty: t[1], icon: t[2] } : null);
+
+export type CompactGroup = { gold: number; items: CompactItem[] };
 
 export function encodeGroup(g: Group): CompactGroup {
-  return { gold: g.gold, items: g.items.map((i) => [i.key, i.qty]) };
+  return { gold: g.gold, items: g.items.map(encodeItem) };
 }
 
 export function decodeGroup(raw: unknown): Group {
@@ -369,7 +376,7 @@ export function decodeGroup(raw: unknown): Group {
   const r = raw as Record<string, unknown>;
   return sanitizeGroup({
     gold: r.gold,
-    items: Array.isArray(r.items) ? r.items.map((t) => (Array.isArray(t) ? { key: t[0], qty: t[1] } : null)) : [],
+    items: Array.isArray(r.items) ? r.items.map(decodeItem) : [],
   });
 }
 

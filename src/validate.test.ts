@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG } from './config';
 import { isLegacyRecord, upgradeFromTemplate,
   KEY, applyUpdate, checkSize, decodeChar, decodeCheck, decodeGroup, decodeLog, decodeLogEntry, defaultCheck, encodeChar, encodeCheck,
-  encodeGroup, encodeLog, encodeLogEntry, isNearLimit, makeId, parseImport, sanitizeCharacter, sanitizeGroup, sanitizeId, sanitizePortrait,
+  encodeGroup, encodeLog, encodeLogEntry, isNearLimit, makeId, parseImport, sanitizeCharacter, sanitizeGroup, sanitizeId, sanitizeItems, sanitizePortrait,
   sanitizeText, type Character, type LogEntry,
 } from './validate';
 
@@ -281,5 +281,27 @@ describe('Alte Raumdaten (Version 1)', () => {
     expect(up.owner).toBe('p1');
     expect(up.portrait).toBe('aren.jpg');
     expect(isLegacyRecord(encodeChar(up))).toBe(false);
+  });
+});
+
+describe('Gegenstands-Icons', () => {
+  const base = { id: 'c1', name: 'Test', items: [{ key: 'Seil', qty: 2, icon: 'hund' }, { key: 'Lampe', qty: 1, icon: '<script>' }, { key: 'Karte', qty: 1 }] };
+  it('behält gültige Icons und verwirft unbekannte', () => {
+    expect(sanitizeItems(base.items)).toEqual([{ key: 'Seil', qty: 2, icon: 'hund' }, { key: 'Lampe', qty: 1 }, { key: 'Karte', qty: 1 }]);
+  });
+  it('kodiert das Icon nur, wenn eines gewählt ist, und liest alte Einträge', () => {
+    const c = sanitizeCharacter(base)!;
+    const enc = encodeChar(c);
+    expect(enc.i).toEqual([['Seil', 2, 'hund'], ['Lampe', 1], ['Karte', 1]]);
+    expect(decodeChar('c1', enc)!.items).toEqual(c.items);
+    expect(decodeGroup(encodeGroup({ gold: 0, items: c.items })).items).toEqual(c.items);
+    expect(decodeGroup({ gold: 0, items: [['Alt', 3]] }).items).toEqual([{ key: 'Alt', qty: 3 }]);
+  });
+  it('jedes angebotene Icon hat eine Zeichnung', async () => {
+    const { ITEM_ICON_GROUPS, ITEM_SHAPES } = await import('./item-icons');
+    const basis = ['waffe', 'handeln', 'kopf', 'oberkoerper', 'haende', 'beine', 'schmuck', 'bot', 'bag', 'chip', 'ship'];
+    const ids = ITEM_ICON_GROUPS.flatMap(g => g.icons.map(([id]) => id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id in ITEM_SHAPES || basis.includes(id), id).toBe(true);
   });
 });

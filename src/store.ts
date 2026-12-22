@@ -6,6 +6,7 @@
 import { CONFIG, difficultyByKey } from './config';
 import { canReroll, evaluate, isSuccess, damageText, OUTCOME_LABEL, rollDamage, rollD100, type Outcome } from './dice';
 import { emptyCatalog, HERO_IDS, heroIdentity, loadCatalog, lookupItem, nameKey, reconcileInventory, type Catalog } from './catalog';
+import { sanitizeItemIcon } from './item-icons';
 import type { Backend, NotifyVariant, PartyMember, Role } from './backend';
 import {
   CATS, KEY, applyUpdate, byteSize, checkSize, clampGold, clampInt, clampQty, clampSkillValue, decodeChar, isLegacyRecord, upgradeFromTemplate,
@@ -338,17 +339,28 @@ export class Store {
   }
   setGold(id: string, gold: unknown) { return this.editChar(id, (c) => { c.gold = clampGold(gold); }); }
 
-  private static addTo(items: { key: string; qty: number }[], name: string, qty: unknown, max: number) {
+  private static addTo(items: Item[], name: string, qty: unknown, max: number, iconRaw?: unknown) {
+    const icon = sanitizeItemIcon(iconRaw);
     const n = sanitizeText(name, CONFIG.limits.itemNameLength);
     if (!n) return;
     const q = clampQty(qty);
     const same = items.find((i) => nameKey(i.key) === nameKey(n));
-    if (same) same.qty = clampQty(same.qty + q);
-    else if (items.length < max) items.push({ key: n, qty: q });
+    if (same) { same.qty = clampQty(same.qty + q); if (icon) same.icon = icon; }
+    else if (items.length < max) items.push({ key: n, qty: q, ...(icon ? { icon } : {}) });
   }
 
-  addItem(id: string, name: string, qty: unknown) {
-    return this.editChar(id, (c) => Store.addTo(c.items, name, qty, CONFIG.limits.maxItems));
+  addItem(id: string, name: string, qty: unknown, icon?: unknown) {
+    return this.editChar(id, (c) => Store.addTo(c.items, name, qty, CONFIG.limits.maxItems, icon));
+  }
+  /** Eigenes Icon setzen; ohne gültigen Namen gilt wieder das Icon des Gegenstandstyps. */
+  private static setIcon(items: Item[], key: string, iconRaw: unknown) {
+    const target = items.find((i) => i.key === key);
+    if (!target) return;
+    const icon = sanitizeItemIcon(iconRaw);
+    if (icon) target.icon = icon; else delete target.icon;
+  }
+  setItemIcon(id: string, key: string, icon: unknown) {
+    return this.editChar(id, (c) => Store.setIcon(c.items, key, icon));
   }
   setItemQty(id: string, item: number | string, qty: unknown) {
     return this.editChar(id, (c) => {
@@ -382,8 +394,11 @@ export class Store {
     return this.write({ [KEY.group]: encodeGroup(sanitizeGroup(draft)) });
   }
   setGroupGold(gold: unknown) { return this.editGroup((g) => { g.gold = clampGold(gold); }); }
-  addGroupItem(name: string, qty: unknown) {
-    return this.editGroup((g) => Store.addTo(g.items, name, qty, CONFIG.limits.maxGroupItems));
+  addGroupItem(name: string, qty: unknown, icon?: unknown) {
+    return this.editGroup((g) => Store.addTo(g.items, name, qty, CONFIG.limits.maxGroupItems, icon));
+  }
+  setGroupItemIcon(key: string, icon: unknown) {
+    return this.editGroup((g) => Store.setIcon(g.items, key, icon));
   }
   setGroupItemQty(item: number | string, qty: unknown) {
     return this.editGroup((g) => {
@@ -486,11 +501,11 @@ export class Store {
   }
 
   /** Gegenstände, die der Katalog nicht kennt, werden als eigene (Name) gespeichert, damit nie eine rohe ID erscheint. */
-  private resolveImportKeys(items: { key: string; qty: number }[], res: ImportResult) {
+  private resolveImportKeys(items: Item[], res: ImportResult) {
     const byId = new Map(res.items.map((i) => [i.id, i]));
     return items.map((it) => {
       const info = byId.get(it.key);
-      return info && !this.catalog.byId.has(info.id) ? { key: info.name, qty: it.qty } : it;
+      return info && !this.catalog.byId.has(info.id) ? { ...it, key: info.name } : it;
     });
   }
 

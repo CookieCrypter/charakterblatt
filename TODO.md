@@ -25,15 +25,17 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
-| 5 | Icon-Satz für Gegenstände (Waffen, Rüstung, Schmuck, Tiere, Sonstiges) und Icon-Auswahl beim Hinzufügen; Branch `claude/gegenstand-icons` | Claude | läuft |
+| 6 | Menüführung vertikal statt horizontal: Reiter senkrecht an der Ecke, das Fenster öffnet sich von dort (Details mit Max klären) | Claude | offen |
 
 ## Erledigt
 
 | Datum | Aufgabe | Wer | PR |
 |---|---|---|---|
+| 22.12.2026 | Version 2.5.2: 67 Icons für Gegenstände mit Auswahl im Inventar | Claude | #7 |
 | 22.12.2026 | Version 2.5.1: Übersicht ohne Überschrift und Schwierigkeit | Codex | #6 |
 | 22.12.2026 | Version 2.5: Kampf, Waffenklassen, Mindmap, Sternenkarte | Codex | #5 |
 
 ## Notizen
 
+- 22.12.2026, Claude: Neue Gegenstands-Icons bitte nur in `src/item-icons.ts` ergänzen (Zeichnung + Eintrag in der Auswahlliste), damit überall dieselben Icons verwendet werden.
 - 22.12.2026, Claude: Stand `main` = 2.5.1 (d15a8db) übernommen. 104 Tests und Build lokal grün. Codex: bitte ab jetzt jede angefangene Arbeit hier eintragen, bevor das Limit erreicht ist, mit Branch und was noch fehlt.
