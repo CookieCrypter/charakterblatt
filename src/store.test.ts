@@ -148,7 +148,7 @@ describe('Vereinfachte Kampfaktionen', () => {
 
 
 describe('Helden und Inventar des Kampagnenraums', () => {
-  it('ergänzt alle fünf Helden sowie belegte Funde einmalig, behält Spieler und Mengen und entfernt verbrauchte Güter', async () => {
+  it('ergänzt alle vier Helden sowie belegte Funde einmalig, behält Spieler und Mengen und entfernt verbrauchte Güter', async () => {
     const { store, meta } = await setup('GM', 'gm');
     const prior = sanitizeCharacter({ id: 'aren', name: 'Aren Valcor', owner: 'p3', skills: [{ name: 'Athletik', value: 42, cat: 'handeln' }], items: [{ key: 'werkzeug', qty: 3 }, { key: 'Chronostein', qty: 1 }] })!;
     await store.backend.setRoomMetadata({ [KEY.char('aren')]: encodeChar(prior), [KEY.group]: { gold: 15, items: [['Leuchtender Pilz', 2], ['Bomben', 4]] } });
@@ -157,12 +157,10 @@ describe('Helden und Inventar des Kampagnenraums', () => {
       { id: 'cosmo', name: 'Cosmo' },
       { id: 'scoria', name: 'Scoria', portrait: 'scoria.jpg', skills: [{ name: 'Medizin', value: 50, cat: 'wissen' }] },
       { id: 'elara', name: 'Elara Vex', portrait: 'elara.jpg' },
-      { id: 'roger', name: 'Roger' },
     ], group: { gold: 1000, items: [{ id: 'pilz', name: 'Leuchtender Pilz', qty: 1 }, { id: 'c2', name: 'C-2', qty: 1 }] }, inventoryReconciliation: { removeKeys: ['Chronostein'], removeGroupKeys: ['Bomben'] } });
     await store.ensureRoster();
     expect(store.chars.get('scoria')?.skills[0].value).toBe(50);
     expect(store.chars.get('elara')?.name).toBe('Elara Vex');
-    expect(store.chars.has('roger')).toBe(true);
     expect(store.chars.get('mine')?.owner).toBe('p1');
     expect(store.chars.get('aren')).toMatchObject({ owner: 'p3', skills: [{ name: 'Athletik', value: 42, cat: 'handeln' }], items: [{ key: 'werkzeug', qty: 3 }, { key: 'anzug', qty: 1 }] });
     expect(store.group).toEqual({ gold: 15, items: [{ key: 'pilz', qty: 2 }, { key: 'c2', qty: 1 }] });
@@ -269,5 +267,20 @@ describe('Passwort für den SL-Bereich', () => {
     const { store } = await setup('PLAYER', 'p1');
     expect(store.gmOpen).toBe(false);
     expect(await store.setGmPassword('geheim-42')).toBe(false);
+  });
+});
+
+describe('Aus dem Charakterblatt genommene Figuren', () => {
+  it('Roger wird nicht mehr angezeigt oder angeboten, sein Blatt bleibt im Raum gespeichert', async () => {
+    const { store, meta } = await setup('PLAYER', 'p9');
+    const roger = sanitizeCharacter({ id: 'roger', name: 'Roger', owner: 'p9' })!;
+    const copy = sanitizeCharacter({ id: 'abc123', name: 'Roger der Zweite' })!;
+    await store.backend.setRoomMetadata({ [KEY.char('roger')]: encodeChar(roger), [KEY.char('abc123')]: encodeChar(copy) });
+    expect(store.chars.has('roger')).toBe(false);
+    expect(store.chars.has('abc123')).toBe(false);
+    expect(store.owned).toBeUndefined();
+    expect(store.sortedChars().some((c) => /roger/i.test(c.name))).toBe(false);
+    expect(store.unclaimed().some((c) => /roger/i.test(c.name))).toBe(false);
+    expect(meta[KEY.char('roger')]).toBeDefined();
   });
 });

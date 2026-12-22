@@ -19,7 +19,17 @@ export interface Catalog {
   aliases: Map<string, string>;
 }
 
-export const HERO_IDS = ['aren', 'cosmo', 'elara', 'scoria', 'roger'] as const;
+export const HERO_IDS = ['aren', 'cosmo', 'elara', 'scoria'] as const;
+
+/**
+ * Aus dem Charakterblatt genommene Figuren. Ihre Blätter bleiben in bestehenden Räumen gespeichert,
+ * werden aber nicht mehr angezeigt, nicht mehr angeboten und in neuen Räumen nicht mehr angelegt.
+ */
+const RETIRED_HERO_IDS = ['roger'];
+export function isRetiredHero(c: Pick<Character, 'id' | 'name'>): boolean {
+  const words = c.name.toLowerCase().split(/[^a-z]+/);
+  return RETIRED_HERO_IDS.some((id) => c.id.toLowerCase() === id || words.includes(id));
+}
 
 /** Recognize the built-in heroes even when older room records used another ID or portrait filename. */
 export function heroIdentity(c: Pick<Character, 'id' | 'name' | 'portrait'>): (typeof HERO_IDS)[number] | undefined {

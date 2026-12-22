@@ -664,9 +664,10 @@ body:has(.testmode) {
 .group-art { max-height:clamp(240px,58vh,520px); margin:0 auto 6px; }
 
 /* Figuren: Abstand zur Linie, eigene Größe je Figur */
-.inv .avatar { --fig:1; min-height:calc(clamp(230px,56vh,460px) + 16px); }
-.inv .avatar .hero-img { margin-bottom:16px; height:calc(clamp(230px,56vh,460px) * var(--fig)); }
-.inv .avatar[data-hero=aren] { --fig:.86; }
+/* Die neuen Animationen bringen unten schon etwas Rand mit, deshalb hier nur wenig Abstand zur Linie */
+.inv .avatar { --fig:1; min-height:calc(clamp(230px,56vh,460px) + 10px); }
+.inv .avatar .hero-img { margin-bottom:10px; height:calc(clamp(230px,56vh,460px) * var(--fig)); }
+.inv .avatar[data-hero=aren] { --fig:.93; }
 /* Büste (Scoria): Reiter als Zeile oben, Bild darunter über die ganze Breite, steht auf der Linie */
 .inv .avatar[data-shape=wide] { grid-template-columns:minmax(0,1fr); min-height:0; }
 .inv .avatar[data-shape=wide] .gear-side { flex-direction:row; align-items:flex-end; justify-content:space-between; }
@@ -674,6 +675,6 @@ body:has(.testmode) {
 .inv .avatar[data-shape=wide] .gear-side h2 { margin:0 0 4px; }
 .inv .avatar[data-shape=wide] .hero-img { width:100%; height:auto; max-height:clamp(200px,48vh,400px); margin:6px 0 0; }
 @media(max-width:610px) {
-  .inv .avatar { min-height:calc(clamp(170px,36vh,300px) + 12px); }
-  .inv .avatar .hero-img { margin-bottom:12px; height:calc(clamp(170px,36vh,300px) * var(--fig)); }
+  .inv .avatar { min-height:calc(clamp(170px,36vh,300px) + 8px); }
+  .inv .avatar .hero-img { margin-bottom:8px; height:calc(clamp(170px,36vh,300px) * var(--fig)); }
 }

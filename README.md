@@ -30,7 +30,7 @@ Push auf `main` startet `.github/workflows/deploy.yml` (npm ci, Tests, Build, Gi
 
 ## JSON-Import (nur GM)
 
-Beim ersten Aufruf von Version 2.4 durch den SL werden alle fünf im Vault als Helden geführten Charaktere ergänzt: Aren, Cosmo, Elara Vex, Scoria und Roger. Vorhandene Blätter, Spielerzuweisungen und Mengen bleiben erhalten. Belegte fehlende Inventargegenstände werden ergänzt, dokumentiert verbrauchte Einträge entfernt. Die Gruppenliste wird ebenfalls einmalig abgeglichen. Danach werden normale Inventaränderungen live gespeichert.
+Beim ersten Aufruf von Version 2.4 durch den SL werden alle vier im Vault als Helden geführten Charaktere ergänzt: Aren, Cosmo, Elara Vex und Scoria. Roger ist seit Version 2.6.4 aus dem Charakterblatt genommen: er wird nicht mehr angelegt, angezeigt oder angeboten, sein Blatt bleibt in bestehenden Räumen aber gespeichert (`RETIRED_HERO_IDS` in `src/catalog.ts`). Vorhandene Blätter, Spielerzuweisungen und Mengen bleiben erhalten. Belegte fehlende Inventargegenstände werden ergänzt, dokumentiert verbrauchte Einträge entfernt. Die Gruppenliste wird ebenfalls einmalig abgeglichen. Danach werden normale Inventaränderungen live gespeichert.
 
 Bereich "SL" → "Verwaltung" → "Import":
 
@@ -54,7 +54,7 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 
 - In der Room-Metadata (Limit 16 KB) liegen nur Name, Besitzer, Porträt-Dateiname, LP, Credits, Begabungen, Fertigkeiten und Gegenstände als `[ID oder Name, Menge]`. Die Gruppe liegt unter `com.max.charsheet/group`.
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
-- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die fünf mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Die fünf transparenten Atemanimationen wurden aus freigestellten Varianten der Vorlagen neu erstellt.
+- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die vier mitgelieferten Charaktere haben eine animierte Ganzfigur als WebP mit weicher Transparenz (`<held>-loop.webp`, 480 × 720, 80 Bilder, 6,4 Sekunden, je eine eigene Geste). Das Inventar lädt sie zuerst, danach die ältere `<held>-loop.gif`, dann die Standbilder.
 
 ## Gold
 
@@ -65,7 +65,7 @@ Das eigene Inventar zeigt über der Liste das Gold des Charakters (änderbar) un
 - Angelegte Ausrüstung (Waffen, Rüstung, Kleidung, Artefakte, Schmuck) steht links unter Ausrüstung und erscheint nicht im Inventar. Abgelegte Teile stehen im Inventar mit dem Knopf "Anlegen".
 - Je Körperstelle wird nur ein Teil getragen: Wer Kleidung oder Rüstung anlegt, legt das bisherige Teil derselben Stelle ab, es erscheint dann wieder im Inventar. Waffen und Schmuck lassen sich einzeln ablegen. Abgelegte Waffen stehen im Kampf nicht zur Wahl.
 - Ohne eigene Angabe gilt der Slot aus dem Katalog (`inventar` = abgelegt). Gespeichert wird die Angabe als viertes Feld des Gegenstands: `[ID oder Name, Menge, Icon oder '', 1 = angelegt | 0 = abgelegt]`.
-- Fähigkeiten (Typ `Fähigkeit`, zum Beispiel bei Roger) gehören zum Charakter und stehen nicht im Inventar, nur unter Kampf.
+- Fähigkeiten (Typ `Fähigkeit`) gehören zum Charakter und stehen nicht im Inventar, nur unter Kampf.
 
 ## Icons für Gegenstände
 
@@ -109,7 +109,7 @@ Alles in `src/config.ts`: Schwierigkeitsstufen und Zielwerte, Bonus-Stufen, Krit
 
 ## Charakterbilder im Inventar
 
-Die Figuren stehen knapp über der Linie unter "Ausrüstung". Die Größe je Figur regelt `--fig` in `src/style.css` (`.avatar[data-hero=…]`). Breite Bilder wie Scorias Büste bekommen von selbst ein eigenes Layout: Reiter als Zeile oben, Bild darunter über die ganze Breite.
+Die Figuren stehen knapp über der Linie unter "Ausrüstung". Die Größe je Figur regelt `--fig` in `src/style.css` (`.avatar[data-hero=…]`). Breite Bilder (zum Beispiel eine Büste als Ersatzbild) bekommen von selbst ein eigenes Layout: Reiter als Zeile oben, Bild darunter über die ganze Breite.
 
 ## Gruppenbild
 
