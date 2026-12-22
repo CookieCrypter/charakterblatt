@@ -4,7 +4,7 @@ import { CONFIG } from '../config';
 import type { Character, Item } from '../validate';
 import { heroIdentity } from '../catalog';
 import { byName } from '../store';
-import { charSwitcher, noCharacterView, numberInput, segmented, type Ctx } from './common';
+import { noCharacterView, numberInput, segmented, type Ctx } from './common';
 import { confirmButton, h } from './dom';
 
 const BASE = import.meta.env.BASE_URL;
@@ -30,6 +30,17 @@ function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
   });
   cachedPortrait = { key, image };
   return image;
+}
+
+/** Gruppenbild über dem Gruppeninventar. Fehlt die Datei, bleibt der Platz leer. */
+let groupArt: HTMLImageElement | null | undefined;
+function groupImage(): HTMLImageElement | null {
+  if (groupArt === undefined) {
+    const image = h('img', { class: 'group-art', src: `${BASE}portraits/gruppe.png?v=1`, alt: 'Die Gruppe: Aren, Cosmo, Elara, Scoria und Roger' });
+    image.addEventListener('error', () => { groupArt = null; image.remove(); });
+    groupArt = image;
+  }
+  return groupArt;
 }
 
 function equipment(ctx: Ctx, src: Source): Node {
@@ -155,12 +166,12 @@ export function inventoryView(ctx: Ctx): Node {
   }
   const count = pack.reduce((sum, item) => sum + item.qty, 0);
   return h('div', { class: 'page inv' },
-    h('div', { class: 'inv-top' }, seg, group ? null : charSwitcher(store) ?? h('h1', { text: store.current!.name })),
+    h('div', { class: 'inv-top' }, seg),
     group ? null : h('div', { class: 'compact-only' },
       segmented('Ansicht', [{ value: 'gear', text: 'Ausrüstung' }, { value: 'pack', text: 'Inventar' }],
         ui.pack ? 'pack' : 'gear', v => { ui.pack = v === 'pack'; ctx.render(); })),
     h('div', { class: group ? 'inventory-group' : 'inventory-layout', 'data-pack': String(!!ui.pack) },
-      group ? null : equipment(ctx, { ...src, items: equipped }),
+      group ? groupImage() : equipment(ctx, { ...src, items: equipped }),
       h('section', { class: 'inventory-content' },
         h('h2', { class: 'inventory-summary' }, group ? 'Gruppeninventar' : 'Inventar', h('span', { text: String(count) })),
         itemList(ctx, { ...src, items: pack }), addRow(src))));

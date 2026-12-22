@@ -2,6 +2,7 @@ import { CONFIG, difficultyByKey } from '../config';
 import { isNearLimit, parseImport, type ImportResult } from '../validate';
 import { recentList, segmented, sign, type Ctx } from './common';
 import { confirmButton, h } from './dom';
+import { LOCK_MIN_LENGTH } from '../lock';
 
 const MAX_IMPORT_BYTES = 1_000_000;
 
@@ -124,10 +125,44 @@ function storage(ctx: Ctx): Node {
   return h('div', { class: 'storage' }, h('span', { class: 'muted', text: 'Speicher' }), bar, h('span', { class: 'muted', text: `${pct} %` }));
 }
 
+/** Gesperrter SL-Bereich: nur die Passwortabfrage. */
+function lockView(ctx: Ctx): Node {
+  const input = h('input', { type: 'password', class: 'text grow', autocomplete: 'off', 'aria-label': 'Passwort für den SL-Bereich', placeholder: 'Passwort' });
+  const hint = h('p', { class: 'muted', role: 'status' });
+  const form = h('form', { class: 'row' }, input, h('button', { type: 'submit', class: 'btn primary', text: 'Öffnen' }));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    void ctx.store.unlockGm(input.value).then((ok) => { if (!ok) { hint.textContent = 'Falsches Passwort.'; input.select(); } });
+  });
+  return h('div', { class: 'page narrow-page gm-lock' }, h('h1', { text: 'SL-Bereich' }),
+    h('p', { class: 'muted', text: 'Dieser Bereich ist mit einem Passwort geschützt.' }), form, hint);
+}
+
+function password(ctx: Ctx): Node {
+  const { store } = ctx;
+  const input = h('input', { type: 'password', class: 'text grow', autocomplete: 'new-password', minlength: LOCK_MIN_LENGTH,
+    'aria-label': 'Neues Passwort', placeholder: store.gmLock ? 'Neues Passwort' : 'Passwort festlegen' });
+  const form = h('form', { class: 'row' }, input, h('button', { type: 'submit', class: 'btn', text: store.gmLock ? 'Ändern' : 'Festlegen' }));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!input.value) return;
+    void store.setGmPassword(input.value).then((ok) => { if (ok) { store.say('Passwort für den SL-Bereich gespeichert.', 'SUCCESS'); ctx.render(); } });
+  });
+  return h('section', {}, h('h2', { text: 'Passwort für den SL-Bereich' }),
+    h('p', { class: 'muted', text: store.gmLock
+      ? 'Der SL-Bereich ist geschützt. Schwierigkeit und Zielwerte sieht nur, wer ihn geöffnet hat.'
+      : 'Noch kein Passwort. Jeder mit SL-Rolle in Owlbear kann den Bereich öffnen.' }),
+    form,
+    store.gmLock ? h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn small', text: 'Jetzt sperren', on: { click: () => store.lockGm() } }),
+      confirmButton('Passwort entfernen', 'Wirklich entfernen?', () => { void store.setGmPassword('').then(() => ctx.render()); }, 'btn small danger')) : null);
+}
+
 export function gmView(ctx: Ctx): Node {
+  if (!ctx.store.gmOpen) return lockView(ctx);
   const toggle = h('button', { class: 'link', text: ctx.ui.management ? 'Zurück zur Probe' : 'Verwaltung',
     on: { click: () => { ctx.ui.management = !ctx.ui.management; ctx.render(); } } });
-  if (ctx.ui.management) return h('div', { class: 'page' }, toggle, characters(ctx), importSection(ctx), storage(ctx));
+  if (ctx.ui.management) return h('div', { class: 'page' }, toggle, password(ctx), characters(ctx), importSection(ctx), storage(ctx));
   const recent = recentList(ctx.store);
   const history = recent && h('button', { class: 'compact-only link', text: ctx.ui.history ? 'Zur Probe' : 'Wurfprotokoll',
     on: { click: () => { ctx.ui.history = !ctx.ui.history; ctx.render(); } } });

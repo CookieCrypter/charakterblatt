@@ -2,7 +2,9 @@
 
 Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 mit Fertigkeit und Modifikator), animierten Porträts im Inventar, 3D-Würfeln und gemeinsamem Inventar im monochromen Raumschiff-Interface.
 
-**Würfeln** öffnet die vier Bereiche Handeln, Wissen, Soziales und Kampf als Mindmap. Ein Klick öffnet den Zweig, ein weiterer auf die Mitte würfelt die Begabung. **Kampf** gruppiert die Aktionen um Athletik. **Inventar** zeigt Ausrüstung und gemeinsame Gegenstände. **Sternenkarte** öffnet die integrierte Proxus-Karte aus CookieCrypter/sternenkarte (Stand e13fc58). Freischaltungen bleiben lokal unter `sternenkarte.frei`. Die **SL** steuert die Proben und sieht das Protokoll.
+Die Leiste steht senkrecht am linken Rand: oben der gespielte Charakter (die SL wechselt dort zwischen allen), darunter Würfeln, Inventar, Karte und für die SL der Bereich SL. **Würfeln** öffnet die vier Bereiche Handeln, Wissen, Soziales und Kampf als Mindmap. Ein Klick öffnet den Zweig, ein weiterer auf die Mitte würfelt die Begabung. **Kampf** ist ein Bereich unter Würfeln und gruppiert die Aktionen um Athletik. **Inventar** zeigt Ausrüstung und gemeinsame Gegenstände. **Karte** öffnet die integrierte Proxus-Karte aus CookieCrypter/sternenkarte (Stand e13fc58). Freischaltungen bleiben lokal unter `sternenkarte.frei`. Die **SL** steuert die Proben und sieht das Protokoll. Schwierigkeit und Zielwert einer Probe sieht nur die SL, auch in der Ergebniskarte, der Meldung und der Würfelanimation.
+
+Jede Fertigkeit hat ein eigenes Icon. Die Zuordnung steht nur in `src/skill-icons.ts` (`skillIcon`), Fertigkeiten ohne Treffer zeigen das Icon ihrer Begabung.
 
 ## Setup
 
@@ -86,6 +88,16 @@ Die Inventare berücksichtigen die Heldenblätter, die Spieler-App, die Sitzungs
 ## Konfiguration ändern
 
 Alles in `src/config.ts`: Schwierigkeitsstufen und Zielwerte, Bonus-Stufen, Krit-/Patzerbereich, Länge des Protokolls, Begabungen, Metadata-Limit, Warnschwelle, Skill-Grenzen, Längen- und Mengenlimits. Die Würfelregeln selbst stehen in `src/dice.ts`.
+
+## Passwort für den SL-Bereich
+
+- Unter **SL → Verwaltung** legt die SL ein Passwort fest (mindestens 4 Zeichen). Danach fragt der Reiter SL in jeder neuen Sitzung danach. Solange er gesperrt ist, zeigt auch die SL-Ansicht keine Schwierigkeit und keine Zielwerte.
+- Gespeichert wird nur ein gesalzener PBKDF2-Wert unter `com.max.charsheet/gmlock` in der Room-Metadata, nie das Passwort. Der Wert ist für alle im Raum lesbar: ein kurzes Passwort lässt sich durch Ausprobieren finden.
+- Passwort vergessen: den Schlüssel `com.max.charsheet/gmlock` aus der Room-Metadata entfernen (als SL in der Browser-Konsole von Owlbear), danach ist der Bereich wieder offen.
+
+## Gruppenbild
+
+Das Gruppeninventar zeigt `public/portraits/gruppe.png` (freigestellt, transparenter Hintergrund), sobald die Datei vorhanden ist. Ohne Datei bleibt der Platz leer.
 
 ## Sicherheitshinweis
 

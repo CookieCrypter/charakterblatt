@@ -84,6 +84,7 @@ export const KEY = {
   weapon: (id: string) => `${CONFIG.namespace}/weapon.${id}`,
   roster: `${CONFIG.namespace}/roster.2.4`,
   check: `${CONFIG.namespace}/check`,
+  gmLock: `${CONFIG.namespace}/gmlock`,
   log: `${CONFIG.namespace}/log`,
   playerChar: `${CONFIG.namespace}/charId`,
 };

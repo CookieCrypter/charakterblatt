@@ -1,16 +1,10 @@
 import { CONFIG } from '../config';
 import { byName } from '../store';
 import type { Cat, Character } from '../validate';
-import { charSwitcher, checkLine, noCharacterView, numberInput, resultCard, sign, type Ctx } from './common';
+import { checkLine, noCharacterView, numberInput, resultCard, sign, type Ctx } from './common';
+import { skillIcon } from '../skill-icons';
 import { h } from './dom';
 import { icon } from './icons';
-
-function header(ctx: Ctx, c: Character): Node {
-  return h('header', { class: 'sheet-profile roll-profile' },
-    h('div', { class: 'who-wrap' }, h('h1', { class: 'name', text: c.name }),
-      h('div', { class: 'sub muted', text: ctx.store.subtitleOf(c) })),
-    charSwitcher(ctx.store));
-}
 
 function pips(ctx: Ctx, c: Character, cat: Cat, can: boolean): Node {
   const t = c.talents[cat];
@@ -32,6 +26,7 @@ function pips(ctx: Ctx, c: Character, cat: Cat, can: boolean): Node {
 
 function skillEditor(ctx: Ctx, c: Character, skill: Character['skills'][number]): Node {
   return h('li', { class: 'skill-tile skill-editor' },
+    h('span', { class: 'skill-glyph' }, icon(skillIcon(skill.name, skill.cat))),
     h('span', { class: 'skill-name', text: skill.name }),
     numberInput({ value: skill.value, min: CONFIG.skill.min, max: CONFIG.skill.max, label: `${skill.name} Wert`, onChange: v => void ctx.store.setSkillValue(c.id, skill.name, v) }),
     ctx.store.isGM ? h('button', { type: 'button', class: 'skill-remove', text: '×', 'aria-label': `${skill.name} entfernen`, on: { click: () => void ctx.store.removeSkill(c.id, skill.name) } }) : null);
@@ -82,13 +77,22 @@ function constellation(hub: Node, nodes: HTMLElement[]): HTMLElement {
   lines.setAttribute('viewBox', '0 0 100 100');
   lines.setAttribute('preserveAspectRatio', 'none');
   lines.setAttribute('aria-hidden', 'true');
+  const draw = (tag: string, attrs: Record<string, string | number>) => {
+    const el = document.createElementNS(lines.namespaceURI, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    lines.append(el);
+  };
+  // Ringe durch die Satelliten und Flügelbögen wie in der Übersicht
+  draw('ellipse', { class: 'ring', cx: 50, cy: 50, rx: 34, ry: 34 });
+  draw('ellipse', { class: 'ring dotted', cx: 50, cy: 50, rx: 37, ry: 38.5 });
+  draw('ellipse', { class: 'ring faint', cx: 50, cy: 50, rx: 15, ry: 19 });
+  draw('path', { class: 'ring faint', d: 'M50 3Q84 6 97 50Q84 94 50 97M50 3Q16 6 3 50Q16 94 50 97' });
+  draw('path', { class: 'ring faint', d: 'M93 44L97 50L93 56M7 44L3 50L7 56M97 50H100M0 50H3' });
   map.prepend(lines);
   nodes.forEach((node, i) => {
     const angle = (2 * i / nodes.length + (nodes.length === 4 ? .25 : nodes.length % 2 ? -.5 : 0)) * Math.PI;
     const x = 50 + 34 * Math.cos(angle), y = 50 + 34 * Math.sin(angle);
-    const line = document.createElementNS(lines.namespaceURI, 'line');
-    for (const [k,v] of Object.entries({ x1: 50, y1: 50, x2: x, y2: y })) line.setAttribute(k, String(v));
-    lines.append(line);
+    draw('line', { x1: 50, y1: 50, x2: x, y2: y });
     node.style.cssText = `left:${x}%;top:${y}%;--i:${i}`;
     map.append(node);
   });
@@ -107,9 +111,9 @@ function changeBranch(ctx: Ctx, branch?: Cat | 'combat') {
 }
 
 function overview(ctx: Ctx, c: Character): HTMLElement {
-  const title = h('strong', { text: c.name });
+  const title = h('strong', { text: 'Würfeln' });
   const detail = h('span', { text: 'Bereich wählen' });
-  const reset = () => { title.textContent = c.name; detail.textContent = 'Bereich wählen'; };
+  const reset = () => { title.textContent = 'Würfeln'; detail.textContent = 'Bereich wählen'; };
   const wheel = h('div', { class: 'wheel' },
     h('img', { class: 'orbit-lines', alt: '', src: import.meta.env.BASE_URL + 'orbit.svg' }),
     h('div', { class: 'wheel-center' }, title, detail));
@@ -143,7 +147,7 @@ function mindMap(ctx: Ctx, c: Character, can: boolean): HTMLElement {
   return constellation(hub, skills.map(s =>
     h('button', { class: 'orb satellite roll-tile', disabled: !can, 'aria-label': s.name + ' würfeln, Wert ' + s.value,
       on: { click: () => void store.rollSkill(c.id, s.name) } },
-      h('span', { text: s.name }), h('strong', { text: String(s.value) }))));
+      icon(skillIcon(s.name, cat)), h('span', { text: s.name }), h('strong', { text: String(s.value) }))));
 }
 
 function combat(ctx: Ctx, c: Character, can: boolean): HTMLElement {
@@ -151,7 +155,7 @@ function combat(ctx: Ctx, c: Character, can: boolean): HTMLElement {
   const hub = h('div', { class: 'hub' }, athletics
     ? h('button', { class: 'orb roll-tile', disabled: !can,
       on: { click: () => void ctx.store.rollSkill(c.id, athletics.name) } },
-      icon('handeln'), athletics.name, h('strong', { text: String(athletics.value) }))
+      icon(skillIcon(athletics.name, 'handeln')), athletics.name, h('strong', { text: String(athletics.value) }))
     : h('div', { class: 'orb' }, icon('target'), 'Kampf'),
     pips(ctx, c, 'handeln', can));
   const actions = ctx.store.weapons(c).map(w => {
@@ -160,7 +164,7 @@ function combat(ctx: Ctx, c: Character, can: boolean): HTMLElement {
     return h('button', { class: 'orb satellite action roll-tile', disabled: !can,
       title: `${w.label} · ${skill} · W100 + ${w.dice}${mod}`,
       on: { click: () => void ctx.store.rollWeapon(c.id, w.key) } },
-      h('span', { text: w.label }), h('small', { text: skill }),
+      icon(skillIcon(w.skill, 'handeln')), h('span', { text: w.label }), h('small', { text: skill }),
       h('strong', { text: String(w.dice) + mod }),
       w.attack ? h('small', { text: w.damage || 'Schaden offen' }) : null);
   });
@@ -191,13 +195,14 @@ export function rollView(ctx: Ctx): Node {
   const result = home ? null : resultCard(ctx, c);
   const toolbar = h('div', { class: 'toolbar' },
     home ? null : !editing
-      ? h('button', { class: 'link', text: '‹ Übersicht', on: { click: () => changeBranch(ctx) } })
+      ? h('button', { type: 'button', class: 'tool-btn', 'aria-label': 'Zurück zur Übersicht', on: { click: () => changeBranch(ctx) } }, h('span', { class: 'chev', text: '‹' }), 'Übersicht')
       : h('h2', { text: fighting ? 'Kampfhandlungen' : 'Begabungen' }),
-    home ? charSwitcher(store) : h('p', { class: 'checkline', text: checkLine(store) }),
-    (!fighting || store.isGM) && can ? h('button', { class: 'link', 'aria-pressed': String(editing), text: editing ? 'Fertig' : 'Bearbeiten',
+    // Die Schwierigkeit der Probe sieht nur die Spielleitung.
+    !home && store.gmOpen ? h('p', { class: 'checkline', text: checkLine(store) }) : null,
+    (!fighting || store.isGM) && can ? h('button', { type: 'button', class: 'tool-btn', 'aria-pressed': String(editing), text: editing ? 'Fertig' : 'Bearbeiten',
       on: { click: () => { ui.edit = !editing; ctx.render(); } } }) : null);
   return h('div', { class: home ? 'page sheet overview' : 'page sheet' },
-    home ? null : h('div', { class: `sheet-top${result ? ' has-result' : ''}` }, header(ctx, c), result),
-    toolbar, editing ? (fighting ? combatEditor(ctx, c) : talentColumns(ctx, c, can)) : fighting ? combat(ctx, c, can) : mindMap(ctx, c, can),
+    toolbar, result ? h('div', { class: 'sheet-top has-result' }, result) : null,
+    editing ? (fighting ? combatEditor(ctx, c) : talentColumns(ctx, c, can)) : fighting ? combat(ctx, c, can) : mindMap(ctx, c, can),
     editing && !fighting ? addSkillRow(ctx, c) : null);
 }

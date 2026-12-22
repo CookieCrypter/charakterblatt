@@ -33,19 +33,37 @@ export function mountApp(root: HTMLElement, store: Store) {
 
   const ctx: Ctx = { store, ui, render: () => render(), get wide() { return mq.matches; } };
 
+  /** Gespielter Charakter oben in der Leiste; die Spielleitung wechselt hier zwischen allen. */
+  function railCharacter(): Node | null {
+    const c = store.current;
+    if (!c) return null;
+    const file = store.portraitOf(c);
+    const face = file ? h('img', { class: 'rail-face', alt: '', src: `${import.meta.env.BASE_URL}portraits/${file}` }) : h('span', { class: 'rail-face' });
+    const box = h('div', { class: 'rail-char', title: c.name }, face, h('span', { class: 'rail-name', text: c.name.split(' ')[0] }));
+    if (store.isGM && store.chars.size > 1) {
+      const sel = h('select', { class: 'rail-select', 'aria-label': 'Charakter wählen' });
+      for (const ch of store.sortedChars()) sel.append(h('option', { value: ch.id, text: ch.name, selected: ch.id === c.id }));
+      sel.addEventListener('change', () => store.setView(sel.value));
+      box.classList.add('can-switch');
+      box.append(sel);
+    }
+    return box;
+  }
+
   function render() {
     pending = false;
     const scroll = root.querySelector('main')?.scrollTop ?? 0;
     if (!store.isGM && ui.tab === 'gm') ui.tab = 'roll';
 
-    const tabs: [Tab, string, 'dice' | 'target' | 'star' | 'bag' | 'gm'][] = [['roll', 'Würfeln', 'dice'], ['combat', 'Kampf', 'target'], ['inv', 'Inventar', 'bag'], ['map', 'Sternenkarte', 'star']];
+    // Kampf ist ein Bereich unter Würfeln und hat keinen eigenen Reiter.
+    const tabs: [Tab, string, 'dice' | 'star' | 'bag' | 'gm'][] = [['roll', 'Würfeln', 'dice'], ['inv', 'Inventar', 'bag'], ['map', 'Karte', 'star']];
     if (store.isGM) tabs.push(['gm', 'SL', 'gm']);
 
-    const nav = h('nav', { class: 'rail', 'aria-label': 'Bereiche' });
+    const nav = h('nav', { class: 'rail', 'aria-label': 'Bereiche' }, railCharacter());
     for (const [id, label, ic] of tabs) {
       nav.append(h('button', {
         type: 'button', class: 'rail-btn',
-        'aria-current': ui.tab === id ? 'page' : false,
+        'aria-current': ui.tab === id || (id === 'roll' && ui.tab === 'combat') ? 'page' : false,
         on: { click: () => { ui.tab = id; ui.panel = undefined; ui.edit = false; if (id === 'gm') void store.refreshParty(); render(); } },
       }, icon(ic), h('span', { text: label })));
     }

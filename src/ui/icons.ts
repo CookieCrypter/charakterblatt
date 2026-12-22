@@ -1,10 +1,12 @@
 /** Inline-SVG-Icons (24er Raster, Linien). Gebaut per DOM, nie per innerHTML. */
 import { ITEM_SHAPES, type Shape } from '../item-icons';
+import { SKILL_SHAPES } from '../skill-icons';
 
 const NS = 'http://www.w3.org/2000/svg';
 
 const SHAPES: Record<string, Shape[]> = {
   ...ITEM_SHAPES,
+  ...SKILL_SHAPES,
   schmuck: [
     ['path', { d: 'M2 9l5-6h10l5 6-10 12zM2 9h20M12 21L8 9l4-6 4 6z' }],
   ],

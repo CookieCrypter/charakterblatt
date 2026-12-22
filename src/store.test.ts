@@ -245,3 +245,29 @@ describe('Icons für Gegenstände', () => {
     expect(store.group.items.find(i => i.key === 'Zelt')!.icon).toBe('kiste');
   });
 });
+
+describe('Passwort für den SL-Bereich', () => {
+  it('sperrt den Bereich, öffnet nur mit dem richtigen Passwort und lässt sich entfernen', async () => {
+    const { store } = await setup('GM', 'gm');
+    expect(store.gmOpen).toBe(true);
+    expect(await store.setGmPassword('abc')).toBe(false); // zu kurz
+    expect(await store.setGmPassword('geheim-42')).toBe(true);
+    expect(store.gmLock).toMatch(/^[0-9a-f]{32}:[0-9a-f]{64}$/);
+    expect(store.gmLock).not.toContain('geheim');
+    expect(store.gmOpen).toBe(true); // wer es setzt, bleibt offen
+    store.lockGm();
+    expect(store.gmOpen).toBe(false);
+    expect(await store.setGmPassword('anderes')).toBe(false); // gesperrt: kein Ändern
+    expect(await store.unlockGm('falsch')).toBe(false);
+    expect(store.gmOpen).toBe(false);
+    expect(await store.unlockGm('geheim-42')).toBe(true);
+    expect(store.gmOpen).toBe(true);
+    expect(await store.setGmPassword('')).toBe(true);
+    expect(store.gmLock).toBe('');
+  });
+  it('Spieler öffnen den Bereich nie', async () => {
+    const { store } = await setup('PLAYER', 'p1');
+    expect(store.gmOpen).toBe(false);
+    expect(await store.setGmPassword('geheim-42')).toBe(false);
+  });
+});
