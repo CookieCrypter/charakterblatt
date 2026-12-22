@@ -25,7 +25,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
-| 17 | **Scoria als ganze Figur** wie die anderen: freigestellte Atem-Animation `public/portraits/scoria-loop.gif`, Hochformat 240 × 360, von Kopf bis Fuß. Die jetzige Datei ist eine breite Büste (380 × 252). Sobald die neue Datei hochkant ist, nimmt die App von selbst das normale Layout | Codex | offen |
+| 17 | **Scoria als ganze Figur** wie die anderen: freigestellte Atem-Animation `public/portraits/scoria-loop.gif`, Hochformat 240 × 360, von Kopf bis Fuß. Die jetzige Datei ist eine breite Büste (380 × 252). Sobald die neue Datei hochkant ist, nimmt die App von selbst das normale Layout | Codex | läuft |
 
 ## Erledigt
 
