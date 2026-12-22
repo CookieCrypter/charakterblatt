@@ -1,8 +1,8 @@
 # Charakterblatt
 
-Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 + Skill + Rollenspiel-Bonus), animierten Porträts im Inventar, 3D-Würfeln und gemeinsamem Inventar im monochromen Raumschiff-Interface.
+Owlbear-Rodeo-2.0-Erweiterung: Charakterblatt mit eingebautem Würfeln (W100 mit Fertigkeit und Modifikator), animierten Porträts im Inventar, 3D-Würfeln und gemeinsamem Inventar im monochromen Raumschiff-Interface.
 
-Bereiche: **Würfeln** (drei Begabungsspalten mit Würfel-Kacheln, Fertigkeiten, Kampfaktionen und eigenes Ergebnis), **Inventar** (eigene Gegenstände und animiertes Porträt, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter, inklusive Würfelprotokoll). Das Fenster ist 960 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, eine Spalte).
+Bereiche: **Würfeln** (drei Begabungsspalten mit Würfel-Kacheln, Fertigkeiten, Kampfaktionen und eigenes Ergebnis), **Inventar** (eigene Gegenstände und animiertes Porträt, gemeinsame Gegenstände live im Raum), **SL** (nur Spielleiter, inklusive Würfelprotokoll). Das Fenster ist 840 × 640 px groß (`public/manifest.json`, `action.width/height`) und funktioniert bis ca. 380 px Breite herunter (Leiste unten, umschaltbare Kategorien).
 
 ## Setup
 
@@ -28,9 +28,9 @@ Push auf `main` startet `.github/workflows/deploy.yml` (npm ci, Tests, Build, Gi
 
 ## JSON-Import (nur GM)
 
-Beim ersten Aufruf von Version 2.3 durch den SL werden alle fünf im Vault als Helden geführten Charaktere ergänzt: Aren, Cosmo, Elara Vex, Scoria und Roger. Vorhandene Blätter, Spielerzuweisungen und Mengen bleiben erhalten. Belegte fehlende Inventargegenstände werden ergänzt, dokumentiert verbrauchte Einträge entfernt. Die Gruppenliste wird ebenfalls einmalig abgeglichen. Danach werden normale Inventaränderungen live gespeichert.
+Beim ersten Aufruf von Version 2.4 durch den SL werden alle fünf im Vault als Helden geführten Charaktere ergänzt: Aren, Cosmo, Elara Vex, Scoria und Roger. Vorhandene Blätter, Spielerzuweisungen und Mengen bleiben erhalten. Belegte fehlende Inventargegenstände werden ergänzt, dokumentiert verbrauchte Einträge entfernt. Die Gruppenliste wird ebenfalls einmalig abgeglichen. Danach werden normale Inventaränderungen live gespeichert.
 
-Bereich "SL", Abschnitt "Import":
+Bereich "SL" → "Verwaltung" → "Import":
 
 - "Aus Repo laden" liest `data/characters.json` aus dem Deployment.
 - "Datei wählen" liest eine lokale JSON-Datei.
@@ -52,17 +52,20 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 
 - In der Room-Metadata (Limit 16 KB) liegen nur Name, Besitzer, Porträt-Dateiname, LP, Credits, Begabungen, Fertigkeiten und Gegenstände als `[ID oder Name, Menge]`. Die Gruppe liegt unter `com.max.charsheet/group`.
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
-- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die fünf mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Scorias Loop stammt aus der bereitgestellten GIF-Datei. Aren, Cosmo, Elara und Roger nutzen animierte Ausschnitte der bestehenden Illustrationen.
+- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die fünf mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Die fünf transparenten Atemanimationen wurden aus freigestellten Varianten der Vorlagen neu erstellt.
 
 ## Inventarstand der Kampagne
 
-Abgleich mit `01 Atlas/Helden`, `01 Atlas/Figuren/Roger.md`, `01 Atlas/Gegenstände`, den Spieler-App-Beständen sowie den gespielten Sitzungsprotokollen 1–11 im Vault. Nicht bezifferte Funde werden ohne erfundene Einzelmengen geführt. Die Schiffe C-2 und F-1, eingelagerten T-2 / T-1-Teile und das MG stammen aus Session 11. Die Echse liegt noch am T-1-Wrack, der Hund wurde in Session 6 erworben, sein späterer Verbleib ist offen. Der Servoschädel von Scoria wird entsprechend der neueren Bezeichnung als Patient 213 geführt. Cosmos Schrotflinte und Scorias Gehstock sind ohne erfundenen Angriffswert erfasst.
+Die Inventare berücksichtigen die Heldenblätter, die Spieler-App, die Sitzungsprotokolle 1–11 und vier ergänzende Mitschriften bis 08.12.2026. In Räumen mit Version 2.3 werden die Rüstungsteile zusammengefasst und nur die neuen Funde nachgetragen. Entfernte Altbestände bleiben entfernt.
 
-Die verwendeten Verbrauchsgüter Chronostein, Betäubungsmittel, Abführmittel sowie die abgegebenen Heilmittel werden nicht als verfügbar hinzugefügt. Die Gruppe besitzt laut C-2-Notiz keine losen Schiffsbomben mehr. Nicht belegte Käufe, nur geliehene Ausrüstung, ungespielte Beutelisten und bisher nicht geborgene Schiffe bzw. unbekannte Restmengen werden nicht als gesicherter Bestand geführt. Die Fußsalbe und Kräuter sind wegen ihres unklaren Restbestands nicht neu erfasst. Der Abgleich basiert auf den im Vault abgelegten Sitzungsprotokollen.
+- Aren hat die leere Schatulle, Cosmo das Metzgermesser. Seine Schrotflinte verwendet Fernkampf oder ersatzweise Handeln. Scorias Gehstock verwendet Waffenkunst-NK, Patient 213 die Servitor-Kontrolle. Für die Schrotflinte und den Gehstock ist kein Schaden belegt.
+- Vier Sauerstofftanks und die Funkhupe gehören zum Gruppenbestand. Das Schiff der Hupe ist ungeklärt. Der Gleiter ist bei der C-2 vermerkt und wird wegen der möglichen Überschneidung mit der F-1 nicht doppelt gezählt.
+- Die T-1-Karosse und die Handelswaren wurden verkauft. Das erbeutete MG blieb auf der Plattform. Bereits verabreichte oder verarbeitete Mittel zählen nicht zum Bestand.
 
 ## Würfeln, Geistesblitz, Neuer Abend
 
-- Fertigkeiten, Begabungen und Kampfaktionen (Gegenstände mit Würfelwert) sind antippbar. Die Kampfaktionen zeigen Würfelwert und Schaden mit kurzen allgemeinen Bezeichnungen. Würfelregeln wie bisher (W100 + Wert + Bonus gegen Ziel, Crit 96–100, Patzer 1–5).
+- Die SL stellt die Probe per Schieberegler ein. Rechts ist schwer. Beim Unterwürfeln gilt W100 − Fertigkeit − Bonus ≤ Ziel (150 bis 0). Ziel 0 entspricht der klassischen Fertigkeitsprobe. Beim Überwürfeln gilt W100 + Fertigkeit + Bonus ≥ Ziel (0 bis 150). Alte Schwierigkeitsstufen bleiben im bisherigen Modus. Die besten und schlechtesten fünf natürlichen Würfe je Richtung sind Krit bzw. Patzer.
+- Modifikatoren sind einmalig. Erneutes Antippen deaktiviert eine Vorgabe. Eigene Werte sind zwischen −150 und +150 möglich.
 - Geistesblitz: Nach einem eigenen normalen Misserfolg (kein Patzer) bietet die Ergebniskarte "Geistesblitz · neu würfeln", sofern die zugehörige Begabung (Fertigkeit: ihre Kategorie, Waffe: Handeln) noch einen Punkt hat. Verbraucht 1 Punkt, gleiches Ziel und gleicher Bonus, im Protokoll mit Marke "Geistesblitz". Ein Neuwurf kann nicht erneut gewürfelt werden. Regel: `canReroll` in `src/dice.ts`.
 - "Neuer Abend" (SL) setzt die Geistesblitzpunkte aller Charaktere auf ihr Maximum.
 - Spieler ändern bei ihrem Charakter Geistesblitzpunkte, Fertigkeitswerte (über "Bearbeiten") und Gegenstände. GM und Spieler mit Charakter pflegen gemeinsam die Gruppe. Änderungen werden über `OBR.room.onMetadataChange` empfangen.

@@ -26,14 +26,16 @@ export interface EvalInput {
   skill: number;
   bonus: number;
   target: number;
+  under?: boolean;
 }
 
-export function evaluate({ natural, skill, bonus, target }: EvalInput): { total: number; outcome: Outcome } {
-  const total = natural + skill + bonus;
+export function evaluate({ natural, skill, bonus, target, under }: EvalInput): { total: number; outcome: Outcome } {
+  const total = under ? natural - skill - bonus : natural + skill + bonus;
+  const rank = under ? 101 - natural : natural;
   let outcome: Outcome;
-  if (natural >= CONFIG.crit.min) outcome = 'crit';
-  else if (natural <= CONFIG.fumble.max) outcome = 'fumble';
-  else outcome = total >= target ? 'success' : 'fail';
+  if (rank >= CONFIG.crit.min) outcome = 'crit';
+  else if (rank <= CONFIG.fumble.max) outcome = 'fumble';
+  else outcome = (under ? total <= target : total >= target) ? 'success' : 'fail';
   return { total, outcome };
 }
 

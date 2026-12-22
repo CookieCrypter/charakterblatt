@@ -12,7 +12,7 @@ import {
   decodeCheck, decodeGroup, decodeLog, decodeLogEntry, defaultCheck, defaultTalents, encodeChar, encodeCheck,
   encodeGroup, encodeLog, encodeLogEntry, makeId, sanitizeCat, sanitizeCharacter, sanitizeGroup, sanitizeSkills,
   sanitizeText,
-  type Cat, type Character, type CatalogItem, type Check, type Group, type ImportResult, type LogEntry,
+  type Cat, type Item, type Character, type CatalogItem, type Check, type Group, type ImportResult, type LogEntry,
 } from './validate';
 
 export const ROLL_CHANNEL = `${CONFIG.namespace}/roll`;
@@ -83,6 +83,10 @@ export class Store {
     if (!this.isGM) return;
     const meta = await this.b.getRoomMetadata();
     if (meta[KEY.roster]) return;
+    // Never refill items removed during play after the 2.3 import.
+    const delta = meta[CONFIG.namespace + '/roster.2.3'];
+    const additions = new Set(['schatulle', 'metzgermesser', 'sauerstofftank', 'funkhupe']);
+    const missing = (items: Item[]) => delta ? items.filter(i => additions.has(i.key)) : items;
     const templates = HERO_IDS.map((id) => this.catalog.chars.get(id)?.template);
     const groupTemplate = this.catalog.group;
     if (templates.some((template) => !template) || !groupTemplate) return;
@@ -98,13 +102,13 @@ export class Store {
         update[KEY.char(template.id)] = encodeChar({ ...template, owner: '', ownerName: '' });
         continue;
       }
-      const items = reconcileInventory(this.catalog, current.items, template.items, CONFIG.limits.maxItems);
+      const items = reconcileInventory(this.catalog, current.items, missing(template.items), CONFIG.limits.maxItems);
       if (JSON.stringify(items) !== JSON.stringify(current.items)) {
         update[KEY.char(current.id)] = encodeChar({ ...current, items });
       }
     }
     const group = KEY.group in meta ? decodeGroup(meta[KEY.group]) : groupTemplate;
-    const items = reconcileInventory(this.catalog, group.items, groupTemplate.items, CONFIG.limits.maxGroupItems, true);
+    const items = reconcileInventory(this.catalog, group.items, missing(groupTemplate.items), CONFIG.limits.maxGroupItems, true);
     if (!(KEY.group in meta) || JSON.stringify(items) !== JSON.stringify(group.items)) {
       update[KEY.group] = encodeGroup({ ...group, items });
     }
@@ -175,14 +179,22 @@ export class Store {
   /** Waffen = gehaltene Gegenstände mit Würfelwert im Katalog. */
   weapons(c: Character): Weapon[] {
     const out: Weapon[] = [];
-    const counts = new Map<string, number>();
+
     c.items.forEach((it, index) => {
       const info = this.itemInfo(it.key);
-      if (!info || info.dice <= 0) return;
-      const type = info.type === 'Waffe' ? 'Angriff' : info.type === 'Begleiter' ? 'Begleiter' : 'Fähigkeit';
-      const number = (counts.get(type) ?? 0) + 1;
-      counts.set(type, number);
-      out.push({ index, key: it.key, name: info.name, label: `${type} ${number}`, dice: info.dice, damage: info.damage });
+      if (!info) return;
+      const linked: Record<string, string> = {
+        'patient-213': 'Servitor Kontrolle', 'gehstock-stossklinge': 'Waffenkunst-NK',
+        'skalpell': 'Waffenkunst-NK', 'toasty': 'Nahkampf', 'schrotflinte': 'Fernkampf',
+        'laserwaffe': 'Fernkampf (LK)', 'messer': 'Nahkampf (Messer)',
+        'exo-faeuste': 'Nahkampf', 'flammenwerfer': 'Fernkampf', 'unterarm-laser': 'Fernkampf',
+        'schulter-raketen': 'Fernkampf', 'rogers-klauen': 'Nahkampf', 'rogers-spinnennetz': 'Fallen stellen',
+      };
+      const dice = c.skills.find(s => s.name === linked[info.id])?.value
+        ?? (info.id === 'schrotflinte' ? c.talents.handeln.value : info.dice);
+      if (dice <= 0) return;
+      const label = info.id === 'patient-213' ? 'Patient 213 · Auskundschaften' : info.name;
+      out.push({ index, key: it.key, name: info.name, label, dice, damage: info.damage });
     });
     return out;
   }
@@ -508,16 +520,18 @@ export class Store {
     return this.perform(id, { label: action.label, value: action.dice, cat: 'handeln', damage: action.damage });
   }
 
-  private async perform(id: string, spec: RollSpec, opts: { bonus?: number; target?: number; reroll?: boolean } = {}): Promise<LogEntry | null> {
+  private async perform(id: string, spec: RollSpec, opts: { under?: boolean; bonus?: number; target?: number; reroll?: boolean } = {}): Promise<LogEntry | null> {
     if (!this.canEdit(id)) { this.deny(); return null; }
     const c = this.chars.get(id);
     if (!c) return null;
     const diff = difficultyByKey(this.check.difficulty) ?? difficultyByKey(CONFIG.defaultDifficulty)!;
     const bonus = opts.bonus ?? this.check.bonus;
     const target = opts.target ?? diff.target;
+    const under = opts.under ?? this.check.difficulty.startsWith('under-');
     const natural = rollD100();
-    const { total, outcome } = evaluate({ natural, skill: spec.value, bonus, target });
+    const { total, outcome } = evaluate({ natural, skill: spec.value, bonus, target, under });
     const entry: LogEntry = { ts: Date.now(), char: c.name, skill: sanitizeText(spec.label, CONFIG.limits.labelLength), natural, value: spec.value, bonus, total, target, outcome };
+    if (under) entry.under = true;
     if (opts.reroll) entry.reroll = true;
     this.last = { charId: id, entry, cat: spec.cat, damage: spec.damage ?? '', reroll: !!opts.reroll };
     this.emit();
@@ -543,7 +557,7 @@ export class Store {
     if (!cur || !canReroll(l.entry.outcome, cur.talents[l.cat].gbp, l.reroll)) return null;
     if (!(await this.adjustGbp(l.charId, l.cat, -1))) return null;
     const e = l.entry;
-    return this.perform(l.charId, { label: e.skill, value: e.value, cat: l.cat, damage: l.damage }, { bonus: e.bonus, target: e.target, reroll: true });
+    return this.perform(l.charId, { label: e.skill, value: e.value, cat: l.cat, damage: l.damage }, { bonus: e.bonus, target: e.target, under: !!e.under, reroll: true });
   }
 
   private async appendLog(entry: LogEntry) {

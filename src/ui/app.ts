@@ -33,7 +33,7 @@ export function mountApp(root: HTMLElement, store: Store) {
     const scroll = root.querySelector('main')?.scrollTop ?? 0;
     if (!store.isGM && ui.tab === 'gm') ui.tab = 'roll';
 
-    const tabs: [Tab, string, 'dice' | 'bag' | 'gm'][] = [['roll', 'Würfeln', 'dice'], ['inv', 'Inventar', 'bag']];
+    const tabs: [Tab, string, 'target' | 'bag' | 'gm'][] = [['roll', 'Würfeln', 'target'], ['inv', 'Inventar', 'bag']];
     if (store.isGM) tabs.push(['gm', 'SL', 'gm']);
 
     const nav = h('nav', { class: 'rail', 'aria-label': 'Bereiche' });

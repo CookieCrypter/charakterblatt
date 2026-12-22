@@ -25,8 +25,8 @@ describe('Schwierigkeitsstufen', () => {
   }
 
   it('Zielwerte entsprechen der Vorgabe', () => {
-    expect(CONFIG.difficulties.map((d) => d.target)).toEqual([80, 100, 120, 140, 160]);
-    expect(CONFIG.bonuses).toEqual([0, 10, 20]);
+    expect(CONFIG.difficulties.map((d) => d.target)).toEqual([80, 100, 120, 140, 150]);
+    expect(CONFIG.bonuses).toEqual([-20, -15, -10, -5, 5, 10, 15, 20]);
   });
 
   it('Bonus fließt in die Summe ein', () => {
@@ -107,5 +107,17 @@ describe('Geistesblitz', () => {
   });
   it('ein Neuwurf kann nicht erneut gewürfelt werden', () => {
     expect(canReroll('fail', 5, true)).toBe(false);
+  });
+});
+
+describe('Unterwürfeln', () => {
+  const probe = (natural: number, bonus = 0, target = 0) => evaluate({ natural, bonus, skill: 40, target, under: true });
+  it('wertet die Grenze einschließlich Fertigkeit und Modifikator aus', () => {
+    expect(probe(40)).toEqual({ total: 0, outcome: 'success' });
+    expect(probe(41).outcome).toBe('fail');
+    expect(probe(50, 5, 5).outcome).toBe('success');
+    expect(probe(40, -5).outcome).toBe('fail');
+    expect(probe(1, -150).outcome).toBe('crit');
+    expect(probe(100, 150, 150).outcome).toBe('fumble');
   });
 });

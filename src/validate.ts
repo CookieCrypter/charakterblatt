@@ -56,6 +56,7 @@ export interface LogEntry {
   total: number;
   target: number;
   outcome: Outcome;
+  under?: boolean;
   /** Wurf war ein Geistesblitz-Neuwurf */
   reroll?: boolean;
 }
@@ -71,7 +72,7 @@ export const KEY = {
   char: (id: string) => `${CONFIG.namespace}/char.${id}`,
   charPrefix: `${CONFIG.namespace}/char.`,
   group: `${CONFIG.namespace}/group`,
-  roster: `${CONFIG.namespace}/roster.2.3`,
+  roster: `${CONFIG.namespace}/roster.2.4`,
   check: `${CONFIG.namespace}/check`,
   log: `${CONFIG.namespace}/log`,
   playerChar: `${CONFIG.namespace}/charId`,
@@ -363,7 +364,7 @@ export type CompactCheck = { d: string; b: number };
 
 export function sanitizeCheck(v: { difficulty?: unknown; bonus?: unknown }): Check {
   const diff = typeof v.difficulty === 'string' && difficultyByKey(v.difficulty) ? v.difficulty : CONFIG.defaultDifficulty;
-  const bonus = (CONFIG.bonuses as readonly number[]).includes(v.bonus as number) ? (v.bonus as number) : 0;
+  const bonus = clampInt(v.bonus, -150, 150) ?? 0;
   return { difficulty: diff, bonus };
 }
 
@@ -389,30 +390,33 @@ export function sanitizeLogEntry(e: LogEntry): LogEntry | null {
   const ts = clampInt(e.ts, 0, 8.64e15);
   const natural = typeof e.natural === 'number' && Number.isInteger(e.natural) && e.natural >= 1 && e.natural <= 100 ? e.natural : null;
   const value = clampInt(e.value, 0, 1000);
-  const bonus = clampInt(e.bonus, 0, 1000);
-  const total = clampInt(e.total, 0, 5000);
+  const bonus = clampInt(e.bonus, -150, 1000);
+  const total = clampInt(e.total, -250, 5000);
   const target = clampInt(e.target, 0, 5000);
   const char = sanitizeText(e.char, L.nameLength);
   const skill = sanitizeText(e.skill, L.labelLength);
   if ([ts, natural, value, bonus, total, target].some((x) => x === null) || !char || !skill) return null;
   if (!OUTCOMES.includes(e.outcome)) return null;
   const out: LogEntry = { ts: ts!, char, skill, natural: natural!, value: value!, bonus: bonus!, total: total!, target: target!, outcome: e.outcome };
+  if (e.under === true) out.under = true;
   if (e.reroll === true) out.reroll = true;
   return out;
 }
 
 export function encodeLogEntry(e: LogEntry): CompactLogEntry {
-  const base: CompactLogEntry = [e.ts, e.char, e.skill, e.natural, e.value, e.bonus, e.total, e.target, OUTCOME_CODE[e.outcome]];
+  const base: CompactLogEntry = [e.ts, e.char, e.skill, e.natural, e.value, e.bonus, e.total, e.target, (e.under ? '<' : '') + OUTCOME_CODE[e.outcome]];
   return e.reroll ? [...base, 1] as CompactLogEntry : base;
 }
 
 export function decodeLogEntry(raw: unknown): LogEntry | null {
   if (!Array.isArray(raw) || raw.length < 9) return null;
-  const outcome = CODE_OUTCOME[String(raw[8])];
+  const code = String(raw[8]);
+  const under = code.startsWith('<');
+  const outcome = CODE_OUTCOME[under ? code.slice(1) : code];
   if (!outcome) return null;
   return sanitizeLogEntry({
     ts: raw[0], char: raw[1], skill: raw[2], natural: raw[3], value: raw[4],
-    bonus: raw[5], total: raw[6], target: raw[7], outcome, reroll: raw[9] === 1,
+    bonus: raw[5], total: raw[6], target: raw[7], outcome, under, reroll: raw[9] === 1,
   } as LogEntry);
 }
 

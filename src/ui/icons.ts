@@ -4,11 +4,24 @@ const NS = 'http://www.w3.org/2000/svg';
 type Shape = [tag: 'path' | 'rect' | 'circle' | 'line', attrs: Record<string, string>];
 
 const SHAPES: Record<string, Shape[]> = {
-  dice: [
-    ['rect', { x: '3.5', y: '3.5', width: '17', height: '17', rx: '4' }],
-    ['circle', { cx: '8.5', cy: '8.5', r: '1.1', fill: 'currentColor', stroke: 'none' }],
-    ['circle', { cx: '15.5', cy: '15.5', r: '1.1', fill: 'currentColor', stroke: 'none' }],
-    ['circle', { cx: '12', cy: '12', r: '1.1', fill: 'currentColor', stroke: 'none' }],
+  schmuck: [
+    ['path', { d: 'M2 9l5-6h10l5 6-10 12zM2 9h20M12 21L8 9l4-6 4 6z' }],
+  ],
+  target: [
+    ['circle', { cx: '12', cy: '12', r: '8' }],
+    ['circle', { cx: '12', cy: '12', r: '3' }],
+    ['path', { d: 'M12 1v5M12 18v5M1 12h5M18 12h5' }],
+  ],
+  bot: [
+    ['rect', { x: '3', y: '7', width: '18', height: '13', rx: '4' }],
+    ['path', { d: 'M12 7V3M10 3h4M8 12v2M16 12v2M10 17h4' }],
+  ],
+  ship: [
+    ['path', { d: 'M12 2l10 18-10-4-10 4zM12 16V9M10 20l2 2 2-2' }],
+  ],
+  chip: [
+    ['rect', { x: '5', y: '5', width: '14', height: '14', rx: '2' }],
+    ['path', { d: 'M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3' }],
   ],
   handeln: [
     ['path', { d: 'M6 13V6a1.6 1.6 0 0 1 3.2 0v3.5-5a1.6 1.6 0 0 1 3.2 0v5-4a1.6 1.6 0 0 1 3.2 0v5-3a1.6 1.6 0 0 1 3.2 0v6c0 3-1.6 4.7-3 6V22H8v-3L4.5 15a2 2 0 0 1 1.5-3.1l3 2.8' }],
