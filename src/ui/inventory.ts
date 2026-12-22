@@ -13,7 +13,8 @@ let cachedPortrait: { key: string; image: HTMLImageElement } | undefined;
 function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
   const portrait = ctx.store.portraitOf(c);
   const hero = heroIdentity({ ...c, portrait });
-  const files = hero ? [`${hero}-loop.gif`, `${hero}-full.jpg`, portrait] : [portrait];
+  // Zuerst die neue Animation mit weicher Transparenz, dann die alte, dann Standbilder
+  const files = hero ? [`${hero}-loop.webp`, `${hero}-loop.gif`, `${hero}-full.jpg`, portrait] : [portrait];
   const sources = [...new Set(files)].filter(Boolean);
   if (!sources.length) return null;
   const key = `${c.id}:${sources.join(',')}`;
@@ -21,7 +22,7 @@ function portraitImage(ctx: Ctx, c: Character): HTMLImageElement | null {
     cachedPortrait.image.alt = `Porträt von ${c.name}`;
     return cachedPortrait.image;
   }
-  const url = (file: string) => `${BASE}portraits/${file}?v=2.4.0`;
+  const url = (file: string) => `${BASE}portraits/${file}?v=2.6.4`;
   const image = h('img', { class: 'hero-img', src: url(sources[0]), alt: `Porträt von ${c.name}` });
   let next = 1;
   image.addEventListener('error', () => {

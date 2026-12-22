@@ -54,7 +54,7 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 
 - In der Room-Metadata (Limit 16 KB) liegen nur Name, Besitzer, Porträt-Dateiname, LP, Credits, Begabungen, Fertigkeiten und Gegenstände als `[ID oder Name, Menge]`. Die Gruppe liegt unter `com.max.charsheet/group`.
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
-- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die vier mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Die transparenten Atemanimationen wurden aus freigestellten Varianten der Vorlagen neu erstellt.
+- Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die vier mitgelieferten Charaktere haben eine animierte Ganzfigur als WebP mit weicher Transparenz (`<held>-loop.webp`, 480 × 720, 80 Bilder, 6,4 Sekunden, je eine eigene Geste). Das Inventar lädt sie zuerst, danach die ältere `<held>-loop.gif`, dann die Standbilder.
 
 ## Gold
 
@@ -109,7 +109,7 @@ Alles in `src/config.ts`: Schwierigkeitsstufen und Zielwerte, Bonus-Stufen, Krit
 
 ## Charakterbilder im Inventar
 
-Die Figuren stehen knapp über der Linie unter "Ausrüstung". Die Größe je Figur regelt `--fig` in `src/style.css` (`.avatar[data-hero=…]`). Breite Bilder wie Scorias Büste bekommen von selbst ein eigenes Layout: Reiter als Zeile oben, Bild darunter über die ganze Breite.
+Die Figuren stehen knapp über der Linie unter "Ausrüstung". Die Größe je Figur regelt `--fig` in `src/style.css` (`.avatar[data-hero=…]`). Breite Bilder (zum Beispiel eine Büste als Ersatzbild) bekommen von selbst ein eigenes Layout: Reiter als Zeile oben, Bild darunter über die ganze Breite.
 
 ## Gruppenbild
 
