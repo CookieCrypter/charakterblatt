@@ -523,8 +523,7 @@ body:has(.testmode) {
   .roll-profile .name { font-size:18px; margin-bottom:2px; }
 }
 .sheet.overview { grid-template-rows:auto minmax(0,1fr); max-width:none; }
-.overview .toolbar { justify-content:flex-start; gap:18px; }
-.overview .checkline { flex:1; }
+.overview .toolbar { justify-content:flex-end; gap:18px; }
 .overview .select { width:auto; font-size:12px; padding:5px 8px; }
 .branches { overflow:hidden; }
 .wheel { width:min(100cqh,98cqw); aspect-ratio:1; position:relative; container-type:inline-size; }
@@ -554,7 +553,6 @@ body:has(.testmode) {
 .wheel .root-orb span { font-size:2.65cqw; font-weight:500; color:#d5e4f3; }
 @media(max-width:610px) {
   .overview .toolbar { gap:8px; padding:0; }
-  .overview .toolbar h2 { display:none; }
   .overview .select { max-width:40%; }
   .wheel .root-orb { width:29cqw; }
   .wheel .root-orb span { font-size:3cqw; }

@@ -190,11 +190,10 @@ export function rollView(ctx: Ctx): Node {
   const home = !(ui.panel || fighting) && !editing;
   const result = home ? null : resultCard(ctx, c);
   const toolbar = h('div', { class: 'toolbar' },
-    (ui.panel || fighting) && !editing
+    home ? null : !editing
       ? h('button', { class: 'link', text: '‹ Übersicht', on: { click: () => changeBranch(ctx) } })
       : h('h2', { text: fighting ? 'Kampfhandlungen' : 'Begabungen' }),
-    h('p', { class: 'checkline', text: checkLine(store) }),
-    home ? charSwitcher(store) : null,
+    home ? charSwitcher(store) : h('p', { class: 'checkline', text: checkLine(store) }),
     (!fighting || store.isGM) && can ? h('button', { class: 'link', 'aria-pressed': String(editing), text: editing ? 'Fertig' : 'Bearbeiten',
       on: { click: () => { ui.edit = !editing; ctx.render(); } } }) : null);
   return h('div', { class: home ? 'page sheet overview' : 'page sheet' },
