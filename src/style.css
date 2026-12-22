@@ -658,3 +658,22 @@ body:has(.testmode) {
 .gold-chip .gold-num { width:66px; padding:2px 6px; font-size:14px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; color:#f8e7b0; }
 .gold-chip strong.gold-num { width:auto; min-width:24px; padding-right:8px; }
 @media(max-width:610px) { .gold-chip { font-size:11px; padding-left:7px; } .gold-chip .gold-num { width:54px; font-size:13px; } }
+
+/* Gruppeninventar: nur Gruppengold in der Zeile des Umschalters, das Bild nutzt den Platz */
+.inv .inv-top { flex-wrap:nowrap; align-items:center; }
+.group-art { max-height:clamp(240px,58vh,520px); margin:0 auto 6px; }
+
+/* Figuren: Abstand zur Linie, eigene Größe je Figur */
+.inv .avatar { --fig:1; min-height:calc(clamp(230px,56vh,460px) + 16px); }
+.inv .avatar .hero-img { margin-bottom:16px; height:calc(clamp(230px,56vh,460px) * var(--fig)); }
+.inv .avatar[data-hero=aren] { --fig:.86; }
+/* Büste (Scoria): Reiter als Zeile oben, Bild darunter über die ganze Breite, steht auf der Linie */
+.inv .avatar[data-shape=wide] { grid-template-columns:minmax(0,1fr); min-height:0; }
+.inv .avatar[data-shape=wide] .gear-side { flex-direction:row; align-items:flex-end; justify-content:space-between; }
+.inv .avatar[data-shape=wide] .gear-tabs { display:flex; gap:14px; }
+.inv .avatar[data-shape=wide] .gear-side h2 { margin:0 0 4px; }
+.inv .avatar[data-shape=wide] .hero-img { width:100%; height:auto; max-height:clamp(200px,48vh,400px); margin:6px 0 0; }
+@media(max-width:610px) {
+  .inv .avatar { min-height:calc(clamp(170px,36vh,300px) + 12px); }
+  .inv .avatar .hero-img { margin-bottom:12px; height:calc(clamp(170px,36vh,300px) * var(--fig)); }
+}

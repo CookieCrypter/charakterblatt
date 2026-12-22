@@ -23,6 +23,9 @@ async function start() {
   }
 }
 
+// Nur in der Entwicklung: Würfelbild an einer festen Stelle der Animation ansehen.
+if (import.meta.env.DEV) (window as unknown as { diceAt: unknown }).diceAt = (entry: unknown, at?: number) => { const e = decodeLogEntry(entry); return e ? playDice(e, undefined, at) : null; };
+
 start().catch((e) => {
   const el = document.getElementById('app');
   if (el) el.textContent = 'Konnte nicht gestartet werden.';
