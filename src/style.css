@@ -645,3 +645,16 @@ body:has(.testmode) {
 @media(max-width:610px) { .inv .avatar .hero-img { height:clamp(170px,36vh,300px); } }
 .inv .avatar .gear-side h2 { border-bottom:0; padding-bottom:0; }
 .inv .avatar .hero-img { margin-bottom:-5px; }
+
+/* Gold der Gruppe und jedes Einzelnen */
+.inv .inv-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.gold-bar { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; margin-left:auto; color:#f3d98b; }
+.gold-bar > svg { width:22px; height:22px; flex:none; }
+.gold-bar.own { justify-content:flex-start; margin:0 0 10px; }
+.gold-chip { display:inline-flex; align-items:center; gap:6px; padding:3px 4px 3px 10px; border:1px solid var(--line); border-radius:16px;
+  background:linear-gradient(145deg,#daeaff1c,#c5dfff08 58%,#b5cbdd19),#0b17246e; color:var(--text); font-size:12px; }
+.gold-chip.group { border-color:#f3d98b99; }
+.gold-name { color:var(--text2); font-weight:600; }
+.gold-chip .gold-num { width:66px; padding:2px 6px; font-size:14px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; color:#f8e7b0; }
+.gold-chip strong.gold-num { width:auto; min-width:24px; padding-right:8px; }
+@media(max-width:610px) { .gold-chip { font-size:11px; padding-left:7px; } .gold-chip .gold-num { width:54px; font-size:13px; } }

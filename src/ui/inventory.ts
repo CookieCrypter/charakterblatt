@@ -143,6 +143,21 @@ function itemList(ctx: Ctx, src: Source, gear = false): Node {
   return src.items.length ? rows : h('p', { class: 'empty', text: 'Leer.' });
 }
 
+/** Ein Geldbetrag mit Namen: änderbar für alle, die den Charakter oder die Gruppe bearbeiten dürfen. */
+function goldChip(label: string, value: number, can: boolean, onChange: (v: string) => void, cls = ''): Node {
+  return h('label', { class: `gold-chip ${cls}`.trim() }, h('span', { class: 'gold-name', text: label }),
+    can ? numberInput({ value, min: 0, max: CONFIG.limits.goldMax, label: `Gold ${label}`, cls: 'num bare gold-num', onChange })
+      : h('strong', { class: 'gold-num', text: String(value) }));
+}
+
+/** Gruppeninventar: Gold der Gruppe und jedes Einzelnen auf einen Blick. */
+function goldBar(ctx: Ctx): Node {
+  const { store } = ctx;
+  return h('div', { class: 'gold-bar', role: 'group', 'aria-label': 'Gold' }, icon('muenze'),
+    goldChip('Gruppe', store.group.gold, store.canEditGroup, (v) => { void store.setGroupGold(v); }, 'group'),
+    ...store.sortedChars().map((c) => goldChip(c.name.split(' ')[0], c.gold, store.canEdit(c.id), (v) => { void store.setGold(c.id, v); })));
+}
+
 function addRow(src: Source): Node | null {
   if (!src.can || src.items.length >= src.max) return null;
   const name = h('input', { type: 'text', class: 'text grow', placeholder: 'Neuer Gegenstand', maxlength: CONFIG.limits.itemNameLength, 'aria-label': 'Neuer Gegenstand' });
@@ -173,13 +188,16 @@ export function inventoryView(ctx: Ctx): Node {
   }
   const count = pack.reduce((sum, item) => sum + item.qty, 0);
   return h('div', { class: 'page inv' },
-    h('div', { class: 'inv-top' }, seg),
+    h('div', { class: 'inv-top' }, seg, group ? goldBar(ctx) : null),
     group ? null : h('div', { class: 'compact-only' },
       segmented('Ansicht', [{ value: 'gear', text: 'Ausrüstung' }, { value: 'pack', text: 'Inventar' }],
         ui.pack ? 'pack' : 'gear', v => { ui.pack = v === 'pack'; ctx.render(); })),
     h('div', { class: group ? 'inventory-group' : 'inventory-layout', 'data-pack': String(!!ui.pack) },
       group ? groupImage() : equipment(ctx, { ...src, items: equipped }),
       h('section', { class: 'inventory-content' },
+        group ? null : h('div', { class: 'gold-bar own', role: 'group', 'aria-label': 'Gold' }, icon('muenze'),
+          goldChip('Gold', store.current!.gold, src.can, (v) => { void store.setGold(store.current!.id, v); }, 'group'),
+          goldChip('Gruppe', store.group.gold, false, () => {})),
         h('h2', { class: 'inventory-summary' }, group ? 'Gruppeninventar' : 'Inventar', h('span', { text: String(count) })),
         itemList(ctx, { ...src, items: pack }), addRow(src))));
 }

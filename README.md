@@ -56,6 +56,10 @@ Vorhandene Charaktere mit gleicher ID (und die Gruppe) werden nach Rückfrage ü
 - Gegenstandsdetails (Typ, Slot, Effekt, Beschreibung, Würfelwert, Schaden) und der Untertitel kommen aus dem Katalog: jeder Client lädt beim Start `data/characters.json` und schlägt Gegenstände per ID, ersatzweise per Name nach. Was dort fehlt, ist ein eigener Gegenstand (nur Name und Menge). Schlägt das Laden fehl, zeigt die App nur Namen.
 - Porträts liegen in `public/portraits/<datei>` (nur `[a-z0-9._-]`). Die fünf mitgelieferten Charaktere haben GIF-Loops (`*-loop.gif`) und statische Ersatzbilder. Die fünf transparenten Atemanimationen wurden aus freigestellten Varianten der Vorlagen neu erstellt.
 
+## Gold
+
+Das eigene Inventar zeigt über der Liste das Gold des Charakters (änderbar) und das der Gruppe. Das Gruppeninventar zeigt oben rechts das Gold der Gruppe und das jedes Einzelnen. Ändern darf, wer den Charakter oder die Gruppe bearbeiten darf.
+
 ## Ausrüstung anlegen und ablegen
 
 - Angelegte Ausrüstung (Waffen, Rüstung, Kleidung, Artefakte, Schmuck) steht links unter Ausrüstung und erscheint nicht im Inventar. Abgelegte Teile stehen im Inventar mit dem Knopf "Anlegen".
