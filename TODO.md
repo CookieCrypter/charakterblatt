@@ -25,17 +25,7 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 | 2 | Waffenklassen prüfen: Startwerte sind laut README Annahmen | Max | offen |
 | 3 | Waffen ohne Schadenswert ("Schaden offen" in der Würfelansicht) ergänzen | Claude | offen |
 | 4 | Alte gemergte `codex/*`-Branches löschen | Claude | wartet auf Freigabe von Max |
-| 6 | Menüführung vertikal statt horizontal: Reiter senkrecht an der Ecke, das Fenster öffnet sich von dort | Claude | fertig, wartet auf Merge (PR #8) |
-| 7 | Kampf als eigener Menüpunkt entfällt, Kampf bleibt als Bereich unter Würfeln | Claude | fertig, wartet auf Merge (PR #8) |
-| 8 | Charakterauswahl aus den einzelnen Ansichten nach oben auf die Ebene der Menüs | Claude | fertig, wartet auf Merge (PR #8) |
-| 9 | Hintergrund durchsichtig im Glas-Look (ersatzweise halbtransparentes Technik-Raster), außer Sternenkarte | Claude | fertig, wartet auf Merge (PR #8) |
-| 10 | Würfel- und Kampfansicht aufpolieren: Blasen bleiben, mehr Dekoration wie in der Übersicht | Claude | fertig, wartet auf Merge (PR #8) |
-| 11 | Eigenes Icon für jede Fertigkeit, überall dasselbe | Claude | fertig, wartet auf Merge (PR #8) |
-| 12 | Knöpfe "Zur Übersicht" und "Bearbeiten" größer, Überschrift mit dem Charakternamen entfernen | Claude | fertig, wartet auf Merge (PR #8) |
-| 13 | Spieler sehen die Schwierigkeit der Probe nicht | Claude | fertig, wartet auf Merge (PR #8) |
 | 14 | **Gruppenbild der ganzen Gruppe erstellen** (Auftrag siehe unten) | Codex | offen |
-| 15 | Zugriff auf das SL-Board mit Passwort schützen | Claude | fertig, wartet auf Merge (PR #8) |
-| 16 | Gruppenbild im Gruppeninventar anzeigen (lädt `public/portraits/gruppe.png`, sobald die Datei da ist) | Claude | fertig, wartet auf Merge (PR #8) |
 
 ## Auftrag 14 für Codex: Gruppenbild
 
@@ -50,13 +40,13 @@ Gemeinsame Liste für alle, die an diesem Repository arbeiten: Max, Codex (ChatG
 
 | Datum | Aufgabe | Wer | PR |
 |---|---|---|---|
+| 22.12.2026 | Version 2.6.0: senkrechte Leiste, Kampf unter Würfeln, Charakterwahl oben, Fertigkeits-Icons, Glas-Hintergrund, große Knöpfe, Schwierigkeit nur für die SL, Passwort für den SL-Bereich, Platz für das Gruppenbild (Aufgaben 6 bis 13, 15, 16) | Claude | #8 |
 | 22.12.2026 | Version 2.5.2: 67 Icons für Gegenstände mit Auswahl im Inventar | Claude | #7 |
 | 22.12.2026 | Version 2.5.1: Übersicht ohne Überschrift und Schwierigkeit | Codex | #6 |
 | 22.12.2026 | Version 2.5: Kampf, Waffenklassen, Mindmap, Sternenkarte | Codex | #5 |
 
 ## Notizen
 
-- 22.12.2026, Claude: Version 2.6.0 liegt als PR #8 bereit. Neue Fertigkeits-Icons nur in `src/skill-icons.ts` ergänzen. Die Glas-Optik ist nur im Testmodus geprüft, nicht in Owlbear selbst.
-- 22.12.2026, Claude: Aufgaben 6 bis 13 laufen zusammen auf Branch `claude/oberflaeche-26`. Bitte bis zum Merge nichts an `src/ui/*` und `src/style.css` ändern.
+- 22.12.2026, Claude: Version 2.6.0 ist auf `main` und live. Neue Fertigkeits-Icons nur in `src/skill-icons.ts` ergänzen. Die Glas-Optik ist nur im Testmodus geprüft, nicht in Owlbear selbst.
 - 22.12.2026, Claude: Neue Gegenstands-Icons bitte nur in `src/item-icons.ts` ergänzen (Zeichnung + Eintrag in der Auswahlliste), damit überall dieselben Icons verwendet werden.
 - 22.12.2026, Claude: Stand `main` = 2.5.1 (d15a8db) übernommen. 104 Tests und Build lokal grün. Codex: bitte ab jetzt jede angefangene Arbeit hier eintragen, bevor das Limit erreicht ist, mit Branch und was noch fehlt.
